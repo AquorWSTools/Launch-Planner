@@ -2011,7 +2011,7 @@ const CHECKLIST_TASKS = [
   { text: 'Approve website listing', assignees: ['kamil'], stage: 'production' },
   { text: 'Confirm shipping date and method', assignees: ['kamil', 'owner'], stage: 'shipping' },
   { text: 'Confirm landing in PT', assignees: ['madison', 'kamil'], stage: 'shipping' },
-].map((t, i) => ({ id: 't' + (i + 1), ...t }));
+].map((t, i) => ({ id: 't' + (i + 1), ...t, assignees: ['owner'] }));
 
 function resolveAssignee(key, ownerKey) { return key === 'owner' ? ownerKey : key; }
 
@@ -2119,7 +2119,7 @@ function deadlineBadge(endDate, complete) {
   return null;
 }
 function lpSpan(n) { const a = Math.abs(n); const u = (k, w) => k + ' ' + w + (k === 1 ? '' : 's'); return a < 7 ? u(a, 'day') : a < 30 ? u(Math.floor(a / 7), 'week') : u(Math.floor(a / 30.44), 'month'); }
-const PERSISTED_KEYS = ['ownerOverride', 'productName', 'targetLaunch', 'projectStart', 'planMode', 'goalLaunch', 'amounts', 'units', 'stageComplete', 'startOverrides', 'stageAdjustMode', 'stageProgress', 'isLaunched', 'postLaunch', 'customStages', 'tab', 'doneTasks', 'secondaryAssignees', 'removedAssignees', 'checklistView', 'customTasks', 'dateChangeLog', 'challengeLog', 'stageDateOverrides', 'substages', 'sku', 'msrp', 'description', 'productImage', 'pricingTooling', 'pricingCogs', 'pricingSell', 'pricingMsrp', 'pricingUnitsPerMo', 'pricingMoq', 'pricingCalcMargin', 'pricingCalcCogs', 'pricingCalcRetail', 'pricingCalcVolume', 'category', 'productInfo', 'altTimelines', 'holidays', 'skipWeekends', 'launchManual', 'stageOwners', 'projectOwner', 'taskDue', 'dueDateLog', 'reminderLog'];
+const PERSISTED_KEYS = ['ownerOverride', 'productName', 'targetLaunch', 'projectStart', 'planMode', 'goalLaunch', 'amounts', 'units', 'stageComplete', 'startOverrides', 'stageAdjustMode', 'stageProgress', 'isLaunched', 'postLaunch', 'customStages', 'tab', 'doneTasks', 'secondaryAssignees', 'removedAssignees', 'checklistView', 'customTasks', 'dateChangeLog', 'challengeLog', 'stageDateOverrides', 'substages', 'sku', 'msrp', 'description', 'productImage', 'pricingTooling', 'pricingCogs', 'pricingSell', 'pricingMsrp', 'pricingUnitsPerMo', 'pricingMoq', 'pricingCalcMargin', 'pricingCalcCogs', 'pricingCalcRetail', 'pricingCalcVolume', 'category', 'productInfo', 'altTimelines', 'holidays', 'skipWeekends', 'launchManual', 'stageOwners', 'projectOwner', 'taskDue', 'dueDateLog', 'reminderLog', 'todoAssignReset'];
 // Optional: fill in to enable in-app Drive browsing + one-click file creation (Google Cloud OAuth client + API key with Drive & Picker APIs enabled).
 const DRIVE_CONFIG = { clientId: '', apiKey: '', appId: '' };
 const DRIVE_SLOTS = {
@@ -2264,6 +2264,7 @@ class Component extends DCLogic {
     doneTasks: {},
     taskDue: {},
     todoDrafts: {}, todoOwnerDrafts: {},
+    todoAssignReset: true,
     dueDateLog: [],
     reminderLog: [],
     secondaryAssignees: {},
@@ -2488,7 +2489,7 @@ class Component extends DCLogic {
       const { getProject } = await import('./firebase-db.js');
       const proj = await getProject(id);
       if (proj) this.loadRelated(proj);
-      if (proj) this.setState({ projectId: id, lastSavedAt: proj.updatedAt, archived: !!proj.archived, parentId: proj.parentId || null, influencesLaunch: proj.influencesLaunch !== false, ...proj.state, ...((proj.state && Array.isArray(proj.state.customStages)) ? { customStages: proj.state.customStages.map(s => Array.isArray(s.detail) ? s : { ...s, detail: [...(((STAGE_DEFS.find(d => d.key === s.key) || {}).detail) || [])] }) } : {}), tab: new URLSearchParams(window.location.search).get('tab') === 'checklist' ? 'checklist' : (proj.state && proj.state.isLaunched) ? 'postlaunch' : 'timeline', productImage: (proj.state && proj.state.productImage) || '' }, () => this.ensureGoalLaunchSeeded(() => this.setState({ lastSavedSnapshot: this.snapshotOf(this.state) })));
+      if (proj) this.setState({ projectId: id, lastSavedAt: proj.updatedAt, archived: !!proj.archived, parentId: proj.parentId || null, influencesLaunch: proj.influencesLaunch !== false, ...proj.state, ...((proj.state && Array.isArray(proj.state.customStages)) ? { customStages: proj.state.customStages.map(s => Array.isArray(s.detail) ? s : { ...s, detail: [...(((STAGE_DEFS.find(d => d.key === s.key) || {}).detail) || [])] }) } : {}), ...(proj.state && !proj.state.todoAssignReset && Array.isArray(proj.state.customTasks) ? { customTasks: proj.state.customTasks.map(t => /^a/.test(String(t.id)) ? t : { ...t, assignees: ['owner'] }) } : {}), todoAssignReset: true, tab: new URLSearchParams(window.location.search).get('tab') === 'checklist' ? 'checklist' : (proj.state && proj.state.isLaunched) ? 'postlaunch' : 'timeline', productImage: (proj.state && proj.state.productImage) || '' }, () => this.ensureGoalLaunchSeeded(() => this.setState({ lastSavedSnapshot: this.snapshotOf(this.state) })));
       else this.ensureGoalLaunchSeeded(() => this.setState({ projectId: id }, () => this.setState({ lastSavedSnapshot: this.snapshotOf(this.state) })));
     } catch (e) {
       this.setState({ projectId: id, loadError: 'Could not load this project: ' + e.message }, () => this.setState({ lastSavedSnapshot: this.snapshotOf(this.state) }));

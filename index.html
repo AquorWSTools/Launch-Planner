@@ -589,7 +589,7 @@
                 <sc-if value="{{ vc.showToday }}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:6px;"><span style="width:2px;height:12px;background:var(--text-primary);"></span>Today</span></sc-if>
               </div>
               <sc-if value="{{ vc.hasNotes }}" hint-placeholder-val="{{ false }}">
-                <div style="display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid var(--border-default);">
+                <div data-png-skip="1" style="display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid var(--border-default);">
                   <button onClick="{{ vc.onToggleNotes }}" aria-expanded="{{ vc.notesOpen }}" style="display:flex;align-items:center;gap:8px;align-self:flex-start;background:none;border:none;padding:0;cursor:pointer;font-family:var(--font-body);font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">
                     <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate({{ vc.notesChevron }});transition:transform 0.15s;"><path d="M3 4.5l3 3 3-3"></path></svg>
                     Notes · {{ vc.notesCount }}
@@ -1263,7 +1263,9 @@ class Component extends DCLogic {
   componentDidUpdate() { if (this.state.viewMode === 'visuals') this.measureVis(); }
   visPng = async (el) => {
     if (!window.htmlToImage) await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
-    const w = el.scrollWidth || el.offsetWidth || 1, h = el.scrollHeight || el.offsetHeight || 1;
+    // Sections left out of pictures (the Notes list) should not leave an empty band where they were.
+    const skipped = Array.from(el.querySelectorAll('[data-png-skip]')).filter(n => n.offsetWidth >= el.clientWidth * 0.8 && !n.parentElement.closest('[data-png-skip]')).reduce((a, n) => a + n.offsetHeight, 0);
+    const w = el.scrollWidth || el.offsetWidth || 1, h = Math.max(1, (el.scrollHeight || el.offsetHeight || 1) - skipped);
     const ratio = Math.max(0.5, Math.min(2, 16000 / w, 16000 / h, Math.sqrt(120000000 / (w * h))));
     const url = await window.htmlToImage.toPng(el, { pixelRatio: ratio, backgroundColor: '#ffffff', width: w, height: h, cacheBust: true, filter: n => !(n.dataset && n.dataset.pngSkip) });
     if (!url || url.length < 2000) throw new Error('Empty image');

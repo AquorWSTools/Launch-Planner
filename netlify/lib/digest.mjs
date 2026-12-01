@@ -25,7 +25,11 @@ export function readProject(p) {
   const tasks = (Array.isArray(s.customTasks) ? s.customTasks : []).filter((t) => t && t.id && !(s.doneTasks || {})[t.id]).map((t) => {
     const st = stages.find((x) => x.key === t.stage);
     // "owner" on a checklist task means whoever owns that task's stage.
-    const who = (Array.isArray(t.assignees) ? t.assignees : []).map((a) => (a === 'owner' ? (st && st.owner) || '' : a)).filter(Boolean);
+    // Names that came pre-filled with the old starting checklist do not count as assignments. A project that has
+    // been opened and saved since (todoAssignReset) no longer carries them; until then they are ignored here.
+    // Tasks handed out through the "Assign to" pop-up have ids starting with "a" and always count.
+    const given = s.todoAssignReset || /^a/.test(String(t.id)) ? (Array.isArray(t.assignees) ? t.assignees : []) : ['owner'];
+    const who = given.map((a) => (a === 'owner' ? (st && st.owner) || '' : a)).filter(Boolean);
     return { text: String(t.text || ''), stage: st ? st.label : '', stageDone: !st || st.done, due: (s.taskDue || {})[t.id] || (st ? st.end : ''), who: [...new Set(who)] };
   });
   return { id: p.id, name: p.name || s.productName || 'Project', live: !p.archived && !s.isLaunched, launched: !!s.isLaunched, archived: !!p.archived,
