@@ -674,6 +674,7 @@
               <div class="lp-more-menu">
                 <button onClick="{{ onExportTodo }}" style="display:block;width:100%;text-align:left;padding:10px 14px;border:none;background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">Download CSV</button>
                 <div data-slack-send="1" style="padding:10px 14px 4px;border-top:1px solid var(--border-default); font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">Send in Slack</div>
+                <button onClick="{{ onPostTodo }}" data-slack-send="1" style="display:block;width:100%;text-align:left;padding:8px 14px 8px 22px;border:none;background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">Readable message</button>
                 <button onClick="{{ onExportTodo }}" data-slack-send="1" style="display:block;width:100%;text-align:left;padding:8px 14px 8px 22px;border:none;background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">CSV spreadsheet</button>
               </div>
             </details>
@@ -3415,6 +3416,43 @@ class Component extends DCLogic {
     st.customTasks.filter(t => !stages.some(s => s.key === t.stage)).forEach(t => line(t, null));
     this.downloadCsv((st.productName || 'New Product').replace(/\s+/g, '-').toLowerCase() + '-to-do-list.csv', rows.map(r => r.map(csvField).join(',')).join('\n'));
   };
+  // The To-Do List as a readable Slack message: what's left (default), everything, or one stage.
+  onPostTodo = () => {
+    const st = this.state, stages = this.computeStages(false), name = (st.productName || 'Project').trim() || 'Project';
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const short = (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+    const build = (choice) => {
+      const openOnly = choice === 'open', only = choice.indexOf('stage:') === 0 ? choice.slice(6) : '';
+      const sections = [];
+      stages.forEach(s => {
+        if (only && s.key !== only) return;
+        const oi = this.ownerInfo(s.key, s.start, s.end);
+        const lines = st.customTasks.filter(t => t.stage === s.key && !(openOnly && st.doneTasks[t.id])).map(t => {
+          const done = !!st.doneTasks[t.id];
+          const k = (t.assignees || []).find(a => a !== 'owner' && TEAM[a] && a !== oi.key);
+          const due = new Date(((st.taskDue || {})[t.id] || fmtISO(s.end)) + 'T00:00:00');
+          const late = !done && due < today;
+          const bits = [k ? TEAM[k].name.split(' ')[0] : '', late ? 'late by ' + plural(diffDays(today, due), 'day') : (st.taskDue || {})[t.id] ? 'due ' + short(due) : ''].filter(Boolean);
+          return { text: t.text, done, note: done ? '' : bits.join(', ') };
+        });
+        if (!lines.length && !only) return;
+        sections.push({ heading: (s.label || '').trim() || 'Stage', sub: 'due ' + short(s.end) + ' · ' + (oi.key ? oi.ownerLabel.split(' · ')[0] : 'no owner yet'), lines });
+      });
+      const all = st.customTasks.filter(t => stages.some(s => s.key === t.stage) && (!only || t.stage === only));
+      const done = all.filter(t => st.doneTasks[t.id]).length;
+      return { sections, summary: done + ' of ' + plural(all.length, 'task') + ' done' + (openOnly ? ' · showing what\u2019s left' : '') };
+    };
+    window.lpSlackShareDialog({ title: 'Post to-do list in Slack', note: name + ' — as a message people can read in Slack',
+      optionsLabel: 'Include', options: [{ value: 'open', label: 'What\u2019s left (open tasks)' }, { value: 'all', label: 'Everything (open and done)' },
+        ...stages.filter(s => st.customTasks.some(t => t.stage === s.key)).map(s => ({ value: 'stage:' + s.key, label: 'Only ' + ((s.label || '').trim() || 'Stage') }))],
+      send: async (comment, toEmail, choice) => {
+        const b = build(choice || 'open');
+        if (!b.sections.length) return { ok: false, error: 'There are no tasks to post for that choice.' };
+        const link = st.projectId && /^https:/.test(location.href) ? new URL('planner.html?project=' + encodeURIComponent(st.projectId) + '&tab=checklist', location.href).href : '';
+        return window.lpSlack('post', { title: name + ' — To-do list', summary: b.summary, sections: b.sections, comment, toEmail, link });
+      } });
+  };
   // Picture of the Timeline Progress card, handed to the Slack pop-up (the button that starts this is a Slack one).
   onProgressPicture = async () => {
     try {
@@ -4736,7 +4774,7 @@ class Component extends DCLogic {
       onCancelEditTasks: this.onCancelEditTasks,
       onSaveEditTasksClick: this.onSaveEditTasksClick,
       editSections,
-      onExportChecklist: this.onExportChecklist, onExportTodo: this.onExportTodo, onProgressPicture: this.onProgressPicture,
+      onExportChecklist: this.onExportChecklist, onExportTodo: this.onExportTodo, onPostTodo: this.onPostTodo, onProgressPicture: this.onProgressPicture,
       onExportAll: this.onExportAll,
       onSaveProject: this.onSaveProject,
       onUndo: this.onUndo,

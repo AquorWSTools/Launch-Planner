@@ -253,6 +253,14 @@
     var cancel = el('button', btnCss, 'Cancel'); cancel.type = 'button';
     var ok = el('button', btnCss + 'background:var(--water-blue);border-color:var(--water-blue);color:#fff;', 'Post to channel'); ok.type = 'button';
     actions.appendChild(cancel); actions.appendChild(ok);
+    // Optional choice of what to include (o.options: [{ value, label }]).
+    var pick = null;
+    if (o.options && o.options.length) {
+      pick = el('select', 'box-sizing:border-box;width:100%;height:38px;padding:0 10px;border:1px solid var(--neutral-300);border-radius:var(--radius-sm);background:var(--surface-page);font-family:var(--font-body);font-size:14px;color:var(--text-primary);cursor:pointer;');
+      o.options.forEach(function (x) { var op = el('option', '', x.label); op.value = x.value; pick.appendChild(op); });
+      var pickLab = el('label', 'display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--text-primary);', o.optionsLabel || 'Include'); pickLab.appendChild(pick);
+      box.appendChild(pickLab);
+    }
     box.appendChild(toLab); box.appendChild(msg); box.appendChild(err); box.appendChild(actions); overlay.appendChild(box); document.body.appendChild(overlay);
     var toNote = el('span', 'font-size:12px;font-weight:600;');
     toLab.appendChild(toNote);
@@ -281,7 +289,7 @@
       var res;
       // The pop-up is hidden while the picture is taken so it is not in the way.
       overlay.style.visibility = 'hidden';
-      try { res = await o.send(msg.value.trim(), toEmail); } catch (e) { res = { ok: false, error: 'The picture could not be made.' }; }
+      try { res = await o.send(msg.value.trim(), toEmail, pick ? pick.value : ''); } catch (e) { res = { ok: false, error: 'The picture could not be made.' }; }
       overlay.style.visibility = 'visible';
       if (res && res.ok) { close(); window.lpToast(toEmail ? 'Sent in Slack' : 'Posted to Slack'); }
       else { ok.disabled = false; cancel.disabled = false; setOk(); err.textContent = (res && res.error) || 'That could not be posted.'; }

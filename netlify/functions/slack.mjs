@@ -8,6 +8,7 @@
 // Actions (POST JSON { action, ... }):
 //   "ping"   -> reports whether the two variables are set (no Slack call)
 //   "dm"     -> direct-messages a teammate, found by their sign-in email
+//   "post"   -> posts a readable list (the to-do list) as a message to the team channel or one teammate
 //   "share"  -> uploads an export file (picture, CSV or Word plan) to the team channel, or to one teammate, with a comment
 
 const PROJECT_ID = 'launch-planner-ed4d7';
@@ -142,6 +143,41 @@ async function shareFile(caller, body) {
   return { ok: true };
 }
 
+// A readable list posted as a message (the to-do list): a title, then one block per group with its lines.
+// The page sends plain text and flags; all Slack formatting is added here.
+async function postList(caller, body) {
+  let channel = process.env.SLACK_CHANNEL_ID;
+  const to = String(body.toEmail || '').trim().toLowerCase();
+  if (to) {
+    if (!to.endsWith('@' + TEAM_DOMAIN)) throw new Refused(400, 'Messages can only go to team email addresses.');
+    channel = (await slack('users.lookupByEmail', { email: to })).user.id;
+  } else if (!channel) throw new Refused(500, 'Slack is not set up yet: SLACK_CHANNEL_ID is missing in Netlify.');
+  const title = clip(body.title, 150);
+  const sections = (Array.isArray(body.sections) ? body.sections : []).slice(0, 30);
+  if (!title || !sections.length) throw new Refused(400, 'There is nothing to post.');
+  const fromName = clip(body.fromName, 60) || caller.split('@')[0];
+  const link = safeLink(body.link);
+  const blocks = [{ type: 'section', text: { type: 'mrkdwn', text: '*' + esc(title) + '*' + (body.summary ? '\n' + esc(clip(body.summary, 200)) : '') } }];
+  const comment = clip(body.comment, 600);
+  if (comment) blocks.push({ type: 'section', text: { type: 'mrkdwn', text: esc(comment) } });
+  for (const sec of sections) {
+    const lines = (Array.isArray(sec.lines) ? sec.lines : []).slice(0, 60).map((l) => {
+      const text = esc(clip(l.text, 200)), note = l.note ? ' — _' + esc(clip(l.note, 80)) + '_' : '';
+      return l.done ? '☑ ~' + text + '~' : '☐ ' + text + note;
+    });
+    let text = '*' + esc(clip(sec.heading, 120)) + '*' + (sec.sub ? '  ·  ' + esc(clip(sec.sub, 120)) : '');
+    // Slack allows about 3000 characters in one block, so a long group continues in the next one.
+    for (const line of lines.length ? lines : ['_No tasks_']) {
+      if (text.length + line.length + 1 > 2800) { blocks.push({ type: 'section', text: { type: 'mrkdwn', text } }); text = line; }
+      else text += '\n' + line;
+    }
+    blocks.push({ type: 'section', text: { type: 'mrkdwn', text } });
+  }
+  blocks.push({ type: 'context', elements: [{ type: 'mrkdwn', text: '_Posted by ' + esc(fromName) + ' from Launch Planner_' + (link ? ' · <' + link + '|Open project>' : '') }] });
+  await slack('chat.postMessage', { channel, text: esc(title), blocks: JSON.stringify(blocks.slice(0, 49)), unfurl_links: 'false' });
+  return { ok: true };
+}
+
 export default async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
   if (req.method !== 'POST') return reply(req, 405, { ok: false, error: 'Use POST.' });
@@ -152,6 +188,7 @@ export default async (req) => {
     if (body.action === 'ping') return reply(req, 200, { ok: true, tokenSet: !!process.env.SLACK_BOT_TOKEN, channelSet: !!process.env.SLACK_CHANNEL_ID });
     if (body.action === 'dm') return reply(req, 200, await sendDm(caller, body));
     if (body.action === 'share') return reply(req, 200, await shareFile(caller, body));
+    if (body.action === 'post') return reply(req, 200, await postList(caller, body));
     throw new Refused(400, 'Unknown action.');
   } catch (e) {
     if (e instanceof Refused) return reply(req, e.status, { ok: false, error: e.message });
