@@ -227,7 +227,7 @@
             </sc-if>
             <sc-if value="{{ r.hasTasks }}" hint-placeholder-val="{{ false }}">
               <div style="grid-column:1 / -1;display:flex;flex-direction:column;gap:6px;margin-top:2px;">
-                <button onClick="{{ r.onToggleTasks }}" style="align-self:flex-start;background:none;border:none;padding:0;font-family:var(--font-body);font-size:12px;font-weight:700;color:var(--text-secondary);cursor:pointer;">{{ r.tasksLabel }}</button>
+                <div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;"><button onClick="{{ r.onToggleTasks }}" style="align-self:flex-start;background:none;border:none;padding:0;font-family:var(--font-body);font-size:12px;font-weight:700;color:var(--text-secondary);cursor:pointer;">{{ r.tasksLabel }}</button><a href="{{ r.editTasksHref }}" style="font-size:12px;font-weight:600;text-decoration:none;">Edit list</a></div>
                 <sc-if value="{{ r.tasksOpen }}" hint-placeholder-val="{{ true }}">
                   <div style="display:flex;flex-direction:column;gap:6px;padding-left:4px;">
                     <sc-for list="{{ r.tasks }}" as="t" hint-placeholder-count="2">
@@ -594,7 +594,7 @@ class Component extends DCLogic {
             nextCur: next && next.owner ? 'pointer' : 'default', onAssignNext: next ? assignTo(next.owner, p, stages, next.key).onAssign : () => {},
             // Any time off an owner has scheduled during their stage is spelled out under the bar.
             bar, outLines: bar.filter(b => b.hasOut).map(b => ({ key: b.key, text: b.outLine })), hasOut: bar.some(b => b.hasOut),
-            tasks, hasTasks: tasks.length > 0, tasksOpen: open,
+            tasks, hasTasks: tasks.length > 0, tasksOpen: open, editTasksHref: href(p) + '&tab=checklist',
             tasksLabel: (open ? '▾ ' : '▸ ') + 'Tasks · ' + tasks.filter(t => t.done).length + ' of ' + tasks.length + ' done',
             onToggleTasks: () => this.setState(o => ({ tasksClosed: { ...o.tasksClosed, [rowKey]: open } })),
           });

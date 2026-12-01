@@ -410,8 +410,14 @@
       <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" id="timeline-print-area" style="min-width:0;" hint-size="100%,auto">
         <div style="display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-bottom:16px;">
           <sc-if value="{{ tlExportError }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;font-weight:600;color:var(--status-danger);">{{ tlExportError }}</span></sc-if>
-          <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="secondary" size="sm" onClick="{{ onExportTimelinePng }}" hint-size="auto,32px"><span style="white-space:nowrap;">{{ tlExportLabel }}</span></x-import>
-          <button data-slack-send="1" data-png-skip="1" onClick="{{ onExportTimelinePng }}" style="height:32px;padding:0 12px;border:1px solid var(--border-default);border-radius:var(--radius-sm);background:var(--surface-page);font-family:var(--font-body);font-size:13px;font-weight:600;color:var(--text-primary);cursor:pointer;white-space:nowrap;">Send in Slack</button>
+          <details class="lp-more" data-png-skip="1">
+            <summary title="Export" aria-label="Export">•••</summary>
+            <div class="lp-more-menu">
+              <button onClick="{{ onExportTimelinePng }}" style="display:block;width:100%;text-align:left;padding:10px 14px;border:none;background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">{{ tlExportLabel }}</button>
+              <div data-slack-send="1" style="padding:10px 14px 4px;border-top:1px solid var(--border-default);font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">Send in Slack</div>
+              <button onClick="{{ onExportTimelinePng }}" data-slack-send="1" style="display:block;width:100%;text-align:left;padding:8px 14px 8px 22px;border:none;background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">PNG picture</button>
+            </div>
+          </details>
         </div>
         <div id="lp-tl-export" style="background:var(--surface-page);">
         <sc-if value="{{ tlExporting }}" hint-placeholder-val="{{ false }}">
@@ -484,8 +490,14 @@
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="secondary" size="sm" onClick="{{ onToggleSelectMode }}" hint-size="auto,32px"><span style="white-space:nowrap;">Compare projects</span></x-import>
               <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="secondary" size="sm" onClick="{{ onSnapPickOpen }}" hint-size="auto,32px"><span style="white-space:nowrap;">Select Snapshot</span></x-import>
-              <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="primary" size="sm" onClick="{{ onVisSnapshot }}" hint-size="auto,32px"><span style="white-space:nowrap;">{{ visDownloadLabel }}</span></x-import>
-              <button data-slack-send="1" data-png-skip="1" onClick="{{ onVisSnapshot }}" style="height:32px;padding:0 12px;border:1px solid var(--border-default);border-radius:var(--radius-sm);background:var(--surface-page);font-family:var(--font-body);font-size:13px;font-weight:600;color:var(--text-primary);cursor:pointer;white-space:nowrap;">Send in Slack</button>
+              <details class="lp-more" data-png-skip="1">
+                <summary title="Export" aria-label="Export">•••</summary>
+                <div class="lp-more-menu">
+                  <button onClick="{{ onVisSnapshot }}" style="display:block;width:100%;text-align:left;padding:10px 14px;border:none;background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">{{ visDownloadLabel }}</button>
+                  <div data-slack-send="1" style="padding:10px 14px 4px;border-top:1px solid var(--border-default);font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">Send in Slack</div>
+                  <button onClick="{{ onVisSnapshot }}" data-slack-send="1" style="display:block;width:100%;text-align:left;padding:8px 14px 8px 22px;border:none;background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">PNG picture</button>
+                </div>
+              </details>
             </div>
           </sc-if>
         </div>
@@ -518,6 +530,7 @@
               <div style="padding:16px 24px;display:flex;justify-content:flex-end;gap:8px;">
                 <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="secondary" size="sm" onClick="{{ onSnapPickClose }}" hint-size="auto,32px">Cancel</x-import>
                 <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="primary" size="sm" disabled="{{ snapPickEmpty }}" onClick="{{ onSnapPickDownload }}" hint-size="auto,32px"><span style="white-space:nowrap;">{{ snapPickDownloadLabel }}</span></x-import>
+                <button data-slack-send="1" disabled="{{ snapPickEmpty }}" onClick="{{ onSnapPickDownload }}" style="height:32px;padding:0 12px;border:1px solid var(--border-default);border-radius:var(--radius-sm);background:var(--surface-page);font-family:var(--font-body);font-size:13px;font-weight:600;color:var(--text-primary);cursor:pointer;white-space:nowrap;">Send in Slack</button>
               </div>
             </div>
           </div>
@@ -532,8 +545,14 @@
                 </div>
                 <div style="display:flex;align-items:center;gap:12px;">
                   <span style="font-size:13px;font-weight:600;color:var(--text-primary);background:var(--surface-sunken);padding:4px 10px;border-radius:var(--radius-pill);white-space:nowrap;">{{ vc.launchLabel }}</span>
-                  <button data-png-skip="1" onClick="{{ vc.onDownload }}" title="Download PNG" style="height:30px;padding:0 12px;border:1px solid var(--border-default);border-radius:var(--radius-sm);background:var(--surface-page);font-size:13px;font-weight:600;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;" style-hover="background:var(--surface-sunken);">Download PNG</button>
-                  <button data-png-skip="1" data-slack-send="1" onClick="{{ vc.onDownload }}" title="Send this chart in Slack" style="height:30px;padding:0 12px;border:1px solid var(--border-default);border-radius:var(--radius-sm);background:var(--surface-page);font-size:13px;font-weight:600;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;" style-hover="background:var(--surface-sunken);">Send in Slack</button>
+                  <details class="lp-more" data-png-skip="1">
+                    <summary title="Export" aria-label="Export">•••</summary>
+                    <div class="lp-more-menu">
+                      <button onClick="{{ vc.onDownload }}" style="display:block;width:100%;text-align:left;padding:10px 14px;border:none;background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">Download PNG</button>
+                      <div data-slack-send="1" style="padding:10px 14px 4px;border-top:1px solid var(--border-default);font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">Send in Slack</div>
+                      <button onClick="{{ vc.onDownload }}" data-slack-send="1" style="display:block;width:100%;text-align:left;padding:8px 14px 8px 22px;border:none;background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">PNG picture</button>
+                    </div>
+                  </details>
                 </div>
               </div>
               <div style="display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);">

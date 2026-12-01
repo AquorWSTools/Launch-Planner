@@ -113,8 +113,8 @@ async function sendDm(caller, body) {
   return { ok: true };
 }
 
-// Export files the planner may send: pictures, spreadsheets (CSV) and the Word launch plan.
-const FILE_TYPES = { 'image/png': 'png', 'image/jpeg': 'jpg', 'text/csv': 'csv', 'application/msword': 'doc', 'text/plain': 'txt' };
+// Export files the planner may send: pictures, spreadsheets (CSV), PDFs, text briefs and the Word launch plan.
+const FILE_TYPES = { 'image/png': 'png', 'image/jpeg': 'jpg', 'text/csv': 'csv', 'application/msword': 'doc', 'text/plain': 'txt', 'application/pdf': 'pdf' };
 
 async function shareFile(caller, body) {
   const m = /^data:([a-z]+\/[a-z0-9.+-]+)(?:;charset=[^;,]+)?;base64,([A-Za-z0-9+/=]+)$/i.exec(String(body.file || body.image || ''));

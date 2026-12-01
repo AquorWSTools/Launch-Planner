@@ -51,7 +51,14 @@
             <button onClick="{{ onViewVisual }}" style="{{ viewVisualStyle }}">Visual timeline</button>
             <button onClick="{{ onViewDates }}" style="{{ viewDatesStyle }}">Dates chart</button>
           </div>
-          <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="secondary" size="sm" onClick="{{ onExportPdf }}" hint-size="auto,32px"><span style="white-space:nowrap;">Export as PDF</span></x-import>
+          <details class="lp-more" data-png-skip="1">
+            <summary title="Export" aria-label="Export">•••</summary>
+            <div class="lp-more-menu">
+              <button onClick="{{ onExportPdf }}" style="display:block;width:100%;text-align:left;padding:10px 14px;border:none;background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">Download PDF</button>
+              <div data-slack-send="1" style="padding:10px 14px 4px;border-top:1px solid var(--border-default);font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">Send in Slack</div>
+              <button onClick="{{ onExportPdf }}" data-slack-send="1" style="display:block;width:100%;text-align:left;padding:8px 14px 8px 22px;border:none;background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">PDF document</button>
+            </div>
+          </details>
         </div>
       </div>
     </div>

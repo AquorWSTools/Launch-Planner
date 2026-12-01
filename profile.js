@@ -6,6 +6,18 @@
   if (window.customElements.get('lp-profile')) return;
   window.LP_PROFILES = window.LP_PROFILES || {};
   var LOGIN_DOMAIN = 'aquorwatersystems.com';
+  // Team sign-in names (the part before the @). Keep in sync with OWNER_KEYS in planner.html.
+  var TEAM_KEYS = ['leif', 'cameron', 'ronan', 'bailey', 'kamil', 'megan', 'aiyoko'];
+  // "@meg" -> 'megan' when exactly one teammate matches by sign-in name or preferred name; '' when none or several.
+  window.lpMatchTeammate = function (text) {
+    var t = String(text || '').trim().replace(/^@+/, '').toLowerCase().split('@')[0];
+    if (!t) return '';
+    var names = function (k) { var p = window.lpProfile(k); return [k].concat(p && p.name ? [String(p.name).toLowerCase()] : []); };
+    var exact = TEAM_KEYS.filter(function (k) { return names(k).indexOf(t) >= 0; });
+    if (exact.length === 1) return exact[0];
+    var pre = TEAM_KEYS.filter(function (k) { return names(k).some(function (n) { return n.indexOf(t) === 0; }); });
+    return pre.length === 1 ? pre[0] : '';
+  };
   // Look up a profile by sign-in email or by team key (the part before the @).
   window.lpProfile = function (who) {
     var k = String(who || '').trim().toLowerCase();
@@ -242,17 +254,29 @@
     var ok = el('button', btnCss + 'background:var(--water-blue);border-color:var(--water-blue);color:#fff;', 'Post to channel'); ok.type = 'button';
     actions.appendChild(cancel); actions.appendChild(ok);
     box.appendChild(toLab); box.appendChild(msg); box.appendChild(err); box.appendChild(actions); overlay.appendChild(box); document.body.appendChild(overlay);
-    var setOk = function () { ok.textContent = toIn.value.trim() ? 'Send' : 'Post to channel'; }; toIn.oninput = setOk;
+    var toNote = el('span', 'font-size:12px;font-weight:600;');
+    toLab.appendChild(toNote);
+    // Says where it will go as you type: the channel, a recognised teammate, or nobody.
+    var setOk = function () {
+      var raw = toIn.value.trim(), k = window.lpMatchTeammate(raw), p = k ? window.lpProfile(k) : null;
+      var name = k ? ((p && p.name) || k.replace(/^./, function (c) { return c.toUpperCase(); })) : '';
+      if (!raw.replace(/^@+/, '')) { toNote.textContent = '✓ Goes to the team channel'; toNote.style.color = 'var(--text-secondary)'; toIn.style.borderColor = 'var(--neutral-300)'; }
+      else if (k) { toNote.textContent = '✓ Goes to ' + name + ' as a direct message'; toNote.style.color = 'var(--status-success)'; toIn.style.borderColor = 'var(--status-success)'; }
+      else { toNote.textContent = '✗ No teammate matches “' + raw + '”'; toNote.style.color = 'var(--status-danger)'; toIn.style.borderColor = 'var(--status-danger)'; }
+      ok.textContent = raw ? 'Send' : 'Post to channel';
+      ok.disabled = !!raw.replace(/^@+/, '') && !k; ok.style.opacity = ok.disabled ? '0.5' : '1';
+    };
+    toIn.oninput = setOk; setOk();
     var close = function () { overlay.remove(); document.removeEventListener('keydown', onKey); };
     var onKey = function (e) { if (e.key === 'Escape') close(); };
     document.addEventListener('keydown', onKey);
     overlay.addEventListener('mousedown', function (e) { if (e.target === overlay) close(); });
     cancel.onclick = close;
     ok.onclick = async function () {
-      // "@megan" or "megan" -> that person's team email; blank -> the team channel.
-      var who = toIn.value.trim().replace(/^@+/, '').toLowerCase();
-      if (who && !/^[a-z0-9._-]+(@[a-z0-9.-]+)?$/.test(who)) { err.textContent = 'Type a teammate’s @name, or leave it blank for the team channel.'; return; }
-      var toEmail = !who ? '' : who.indexOf('@') >= 0 ? who : who + '@' + LOGIN_DOMAIN;
+      // A recognised teammate -> their team email; blank -> the team channel.
+      var raw = toIn.value.trim().replace(/^@+/, ''), who = window.lpMatchTeammate(raw);
+      if (raw && !who) { setOk(); return; }
+      var toEmail = who ? who + '@' + LOGIN_DOMAIN : '';
       ok.disabled = true; cancel.disabled = true; ok.textContent = 'Sending…'; err.textContent = '';
       var res;
       // The pop-up is hidden while the picture is taken so it is not in the way.
@@ -265,14 +289,34 @@
     setTimeout(function () { msg.focus(); }, 0);
   };
 
+  // Three-dot export menus (<details class="lp-more">): same look everywhere, closed again after a choice
+  // or a click elsewhere.
+  (function () {
+    var css = document.createElement('style');
+    css.textContent = '.lp-more{position:relative;flex-shrink:0;display:inline-block;}'
+      + '.lp-more>summary{list-style:none;width:32px;height:32px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:1px solid var(--border-default);background:var(--surface-page);border-radius:var(--radius-sm);font-size:16px;line-height:1;letter-spacing:1px;color:var(--text-secondary);font-family:var(--font-body);cursor:pointer;user-select:none;}'
+      + '.lp-more>summary::-webkit-details-marker{display:none;}'
+      + '.lp-more>summary:hover,.lp-more[open]>summary{background:var(--surface-sunken);color:var(--text-primary);}'
+      + '.lp-more-menu{position:absolute;right:0;top:38px;background:var(--surface-page);border:1px solid var(--border-default);border-radius:var(--radius-md);box-shadow:0 4px 16px rgba(0,0,0,0.12);min-width:180px;z-index:40;overflow:hidden;text-align:left;}'
+      + '.lp-more-menu button:hover{background:var(--surface-sunken) !important;}';
+    document.head.appendChild(css);
+    document.addEventListener('click', function (e) {
+      var inside = e.target && e.target.closest ? e.target.closest('details.lp-more') : null;
+      var picked = inside && e.target.closest('.lp-more-menu button');
+      Array.prototype.forEach.call(document.querySelectorAll('details.lp-more[open]'), function (d) { if (d !== inside || picked) setTimeout(function () { d.removeAttribute('open'); }, 0); });
+    });
+  })();
+
   // "Send in Slack" for anything the tool can download. A button marked data-slack-send runs the very same
   // export as its Download twin; the file that export would have saved is caught here and offered to Slack instead.
   var armedUntil = 0;
   (function () {
     var css = document.createElement('style');
-    css.textContent = 'html:not(.lp-slack-on) [data-slack-send]{display:none !important;}';
+    // The rule lives in its own style tag and does not depend on a class on the page, because the page
+    // template rewrites the page's classes when it redraws (which made these options vanish after one use).
+    window.lpSlackRefresh = function () { css.textContent = window.lpSlackOn() ? '' : '[data-slack-send]{display:none !important;}'; };
+    window.lpSlackRefresh();
     document.head.appendChild(css);
-    document.documentElement.classList.toggle('lp-slack-on', window.lpSlackOn());
     document.addEventListener('click', function (e) {
       var b = e.target && e.target.closest ? e.target.closest('[data-slack-send]') : null;
       if (b && window.lpSlackOn()) armedUntil = Date.now() + 20000;
@@ -282,16 +326,79 @@
       if (this.download && this.href && Date.now() < armedUntil) { armedUntil = 0; sendDownload(this.href, this.download); return; }
       return realClick.apply(this, arguments);
     };
+    // PDF exports do not make a file: they open a print window (or print the page). When a Slack button
+    // started the export, that content is turned into a real PDF here instead of going to the printer.
+    var realOpen = window.open;
+    window.open = function () {
+      if (Date.now() >= armedUntil) return realOpen.apply(window, arguments);
+      armedUntil = 0;
+      var html = '';
+      return { document: { write: function (h) { html += h; }, close: function () { var t = /<title>([^<]*)<\/title>/i.exec(html); openSend(cleanName(t ? t[1] : document.title) + '.pdf', pdfFromHtml(html)); } }, focus: function () {}, print: function () {}, close: function () {} };
+    };
+    var realPrint = window.print;
+    window.print = function () {
+      if (Date.now() >= armedUntil) return realPrint.apply(window, arguments);
+      armedUntil = 0;
+      openSend(cleanName(document.title || 'Launch Planner') + '.pdf', pdfFromElement(document.body));
+    };
   })();
+  function cleanName(n) { return (String(n || '').replace(/[^\w\- ]+/g, ' ').replace(/\s+/g, ' ').trim() || 'export').slice(0, 70); }
+  function loadScript(src) { return new Promise(function (res, rej) { var x = document.createElement('script'); x.src = src; x.onload = res; x.onerror = function () { rej(new Error('Could not load ' + src)); }; document.head.appendChild(x); }); }
+  async function pdfTools() {
+    if (!window.html2canvas) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+    if (!window.jspdf) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  }
+  // A picture of the content, cut into US Letter pages. Returns a data: URL of the PDF.
+  async function pdfFromCanvas(canvas) {
+    var pdf = new window.jspdf.jsPDF({ unit: 'pt', format: 'letter', compress: true });
+    var PW = 612, PH = 792, M = 28, w = PW - 2 * M, pagePx = Math.floor(canvas.width * (PH - 2 * M) / w);
+    for (var y = 0, page = 0; y < canvas.height; y += pagePx, page++) {
+      var h = Math.min(pagePx, canvas.height - y), slice = document.createElement('canvas');
+      slice.width = canvas.width; slice.height = h;
+      var ctx = slice.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, slice.width, h); ctx.drawImage(canvas, 0, y, canvas.width, h, 0, 0, canvas.width, h);
+      if (page) pdf.addPage();
+      pdf.addImage(slice.toDataURL('image/jpeg', 0.82), 'JPEG', M, M, w, h * w / canvas.width);
+    }
+    return pdf.output('datauristring').replace(/^data:application\/pdf;[^,]*base64,/, 'data:application/pdf;base64,');
+  }
+  async function pdfFromHtml(html) {
+    await pdfTools();
+    var frame = document.createElement('iframe');
+    frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:900px;height:1200px;border:0;visibility:hidden;';
+    document.body.appendChild(frame);
+    try {
+      await new Promise(function (res) { frame.onload = res; frame.srcdoc = html; });
+      var doc = frame.contentDocument;
+      await Promise.all(Array.prototype.map.call(doc.images, function (im) { return im.complete ? null : new Promise(function (r) { im.onload = im.onerror = r; }); }));
+      frame.style.height = Math.max(1200, doc.documentElement.scrollHeight) + 'px';
+      return await pdfFromCanvas(await window.html2canvas(doc.body, { backgroundColor: '#ffffff', scale: 1.5, windowWidth: 900 }));
+    } finally { frame.remove(); }
+  }
+  async function pdfFromElement(node) {
+    await pdfTools();
+    // The pages use newer CSS colours that html2canvas cannot read, so the live page is captured with the
+    // same picture library the PNG exports use.
+    if (!window.htmlToImage) await loadScript('https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js');
+    var skip = function (n) { return !(n.id === 'lp-share' || (n.dataset && (n.dataset.slackSend || n.dataset.pngSkip)) || (n.tagName && /^(LP-SETTINGS|LP-PROFILE)$/.test(n.tagName))); };
+    return pdfFromCanvas(await window.htmlToImage.toCanvas(node, { pixelRatio: 1.5, backgroundColor: '#ffffff', filter: skip, width: node.scrollWidth, height: node.scrollHeight }));
+  }
+  // Text that is normally copied or emailed (the packaging brief) goes to Slack as a small text file.
+  window.lpSlackSendText = function (filename, text) {
+    openSend(cleanName(filename) + '.txt', Promise.resolve('data:text/plain;base64,' + btoa(unescape(encodeURIComponent(String(text || ''))))));
+  };
   function sendDownload(href, filename) {
     // Read the file now: some exports discard it as soon as the "download" has been clicked.
-    var reading = fetch(href).then(function (r) { return r.blob(); }).then(function (blob) {
+    openSend(filename, fetch(href).then(function (r) { return r.blob(); }).then(function (blob) {
       return new Promise(function (resolve, reject) { var fr = new FileReader(); fr.onload = function () { resolve(String(fr.result)); }; fr.onerror = reject; fr.readAsDataURL(blob); });
-    });
+    }));
+  }
+  // The "Send in Slack" pop-up for a file that is being prepared (reading is a promise of its data: URL).
+  function openSend(filename, reading) {
+    reading.catch(function (e) { console.warn('Slack export could not be prepared', e); });
     var pm = /[?&]project=([^&]+)/.exec(location.search);
     var link = pm && /^https:/.test(location.href) ? new URL('planner.html?project=' + pm[1], location.href).href : '';
     window.lpSlackShareDialog({ title: 'Send in Slack', note: filename, send: async function (comment, toEmail) {
-      var data; try { data = await reading; } catch (e) { return { ok: false, error: 'The export could not be read.' }; }
+      var data; try { data = await reading; } catch (e) { return { ok: false, error: 'The export could not be prepared.' }; }
       if (data.length > 5200000) return { ok: false, error: 'That export is too large to send in Slack. Download it instead.' };
       return window.lpSlack('share', { file: data, filename: filename, title: filename.replace(/\.[a-z0-9]+$/i, ''), comment: comment, toEmail: toEmail, link: link });
     } });
