@@ -3650,7 +3650,7 @@ class Component extends DCLogic {
   onTimelineShareSlack = () => {
     this.setState({ timelineMenuOpen: false });
     const name = (this.state.productName || 'Project').trim() || 'Project';
-    window.lpSlackShareDialog({ title: 'Send in Slack', note: name + ' — Projected Timeline (picture)', send: async (comment, toEmail) => {
+    window.lpSlackShareDialog({ title: 'Send in Slack', note: name + ' — Projected Timeline (picture)', defaultMessage: window.lpSlackDefaultMessage(name + ' - Projected Timeline'), send: async (comment, toEmail) => {
       // Keep the picture under the bridge's size limit: PNG first, then JPEG, then a smaller JPEG.
       const fits = (u) => u && u.length < 5000000;
       let img = await this.captureTimelineImage('png', 2);
@@ -4090,6 +4090,8 @@ class Component extends DCLogic {
     const targetLaunchDate = st.targetLaunch ? new Date(st.targetLaunch + 'T00:00:00') : null;
 
     const stagesComputed = this.computeStages();
+    // What Slack posts from this page say by default: the product and its launch date.
+    window.LP_SLACK_CONTEXT = { product: (st.productName || '').trim(), launch: stagesComputed.length ? fmtDate(stagesComputed[stagesComputed.length - 1].end) : '' };
     const plannedStages = this.computeStages(false);
     const mainCal = this.mainCal(), calcCal = this.calcCal();
     const launchDate = stagesComputed[stagesComputed.length - 1].end;

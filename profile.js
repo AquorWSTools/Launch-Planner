@@ -245,6 +245,7 @@
     box.appendChild(el('div', 'font-size:13px;color:var(--text-secondary);margin-top:-6px;', o.note || ''));
     var msg = el('textarea', 'box-sizing:border-box;width:100%;min-height:80px;padding:10px;border:1px solid var(--neutral-300);border-radius:var(--radius-sm);background:var(--surface-page);font-family:var(--font-body);font-size:14px;color:var(--text-primary);resize:vertical;');
     msg.placeholder = 'Add a message (optional)'; msg.setAttribute('aria-label', 'Message');
+    if (o.defaultMessage) msg.value = o.defaultMessage;
     var toIn = el('input', 'box-sizing:border-box;width:100%;height:38px;padding:0 10px;border:1px solid var(--neutral-300);border-radius:var(--radius-sm);background:var(--surface-page);font-family:var(--font-body);font-size:14px;color:var(--text-primary);');
     toIn.type = 'text'; toIn.placeholder = 'Team channel — or type @name to send to one person'; toIn.setAttribute('aria-label', 'Send to'); toIn.autocomplete = 'off'; toIn.spellcheck = false;
     var toLab = el('label', 'display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--text-primary);', 'Send to'); toLab.appendChild(toIn);
@@ -400,12 +401,29 @@
       return new Promise(function (resolve, reject) { var fr = new FileReader(); fr.onload = function () { resolve(String(fr.result)); }; fr.onerror = reject; fr.readAsDataURL(blob); });
     }));
   }
+  // The line that goes with a file by default, so the post says what it is: "Hose Reel Pro — Projected Timeline · Launch May 30, 2027".
+  // A project page publishes its product and launch date in window.LP_SLACK_CONTEXT; elsewhere the file name is used.
+  window.lpSlackDefaultMessage = function (filename) {
+    var c = window.LP_SLACK_CONTEXT || null;
+    var base = String(filename || '').replace(/\.[a-z0-9]{2,5}$/i, '');
+    // Dashes become spaces only in dashed file names ("launch-plan"); names with spaces keep theirs ("Launch Status 2026-12-01").
+    var words = function (x) { return (/\s/.test(x.trim()) ? x : x.replace(/[-_]+/g, ' ')).replace(/\s+/g, ' ').trim(); };
+    if (c && c.product) {
+      var slug = c.product.replace(/\s+/g, '-').toLowerCase();
+      var rest = base.toLowerCase().indexOf(slug) === 0 ? base.slice(slug.length) : base.toLowerCase().indexOf(c.product.toLowerCase()) === 0 ? base.slice(c.product.length) : '';
+      rest = words(rest.replace(/^[\s\-_]+/, ''));
+      rest = rest ? rest.charAt(0).toUpperCase() + rest.slice(1) : '';
+      return c.product + (rest ? ' \u2014 ' + rest : '') + (c.launch ? ' \u00b7 Launch ' + c.launch : '');
+    }
+    var parts = base.split(' - ');
+    return parts.length > 1 ? parts[0] + ' \u2014 ' + parts.slice(1).join(' - ') : words(base);
+  };
   // The "Send in Slack" pop-up for a file that is being prepared (reading is a promise of its data: URL).
   function openSend(filename, reading) {
     reading.catch(function (e) { console.warn('Slack export could not be prepared', e); });
     var pm = /[?&]project=([^&]+)/.exec(location.search);
     var link = pm && /^https:/.test(location.href) ? new URL('planner.html?project=' + pm[1], location.href).href : '';
-    window.lpSlackShareDialog({ title: 'Send in Slack', note: filename, send: async function (comment, toEmail) {
+    window.lpSlackShareDialog({ title: 'Send in Slack', note: filename, defaultMessage: window.lpSlackDefaultMessage(filename), send: async function (comment, toEmail) {
       var data; try { data = await reading; } catch (e) { return { ok: false, error: 'The export could not be prepared.' }; }
       if (data.length > 5200000) return { ok: false, error: 'That export is too large to send in Slack. Download it instead.' };
       return window.lpSlack('share', { file: data, filename: filename, title: filename.replace(/\.[a-z0-9]+$/i, ''), comment: comment, toEmail: toEmail, link: link });
