@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+<script src="./profile.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="aquor-ds/tokens/colors.css">
+  <link rel="stylesheet" href="aquor-ds/tokens/typography.css">
+  <link rel="stylesheet" href="aquor-ds/tokens/spacing.css">
+  <link rel="stylesheet" href="aquor-ds/tokens/base.css">
+  <link rel="stylesheet" href="aquor-ds/styles.css">
+  <script src="aquor-ds/_ds_bundle.js"></script>
+  <style>
+    body{margin:0;background:var(--surface-sunken);font-family:var(--font-body);}
+    a{color:var(--text-link);}
+    a:hover{color:var(--text-link-hover);}
+    .mw-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.3fr);gap:8px 20px;align-items:center;padding:14px 0;border-top:1px solid var(--border-default);}
+    .mw-head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.3fr);gap:8px 20px;padding:0 0 8px;font-size:11px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:var(--text-secondary);}
+    .mw-main{font-size:14px;font-weight:600;color:var(--text-primary);}
+    .mw-sub{font-size:12px;color:var(--text-secondary);}
+    .mw-cell{display:flex;flex-direction:column;gap:3px;min-width:0;}
+    .mw-title{font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);}
+    .mw-empty{font-size:14px;color:var(--text-secondary);padding:14px;border:1px dashed var(--neutral-300);border-radius:var(--radius-md);}
+    .mw-field{box-sizing:border-box;height:36px;padding:0 10px;border:1px solid var(--neutral-300);border-radius:var(--radius-sm);background:var(--surface-page);font-family:var(--font-body);font-size:14px;color:var(--text-primary);min-width:0;}
+    .mw-btn{height:32px;padding:0 14px;border-radius:var(--radius-md);border:1px solid var(--border-default);background:var(--surface-page);font-family:var(--font-body);font-size:13px;font-weight:600;color:var(--text-primary);cursor:pointer;white-space:nowrap;}
+    .mw-btn:hover{border-color:var(--water-blue);color:var(--water-blue);}
+    .mw-btn[disabled]{opacity:0.55;cursor:default;border-color:var(--border-default);color:var(--text-secondary);}
+    .mw-btn-primary{background:var(--water-blue);border-color:var(--water-blue);color:#fff;}
+    .mw-btn-primary:hover{color:#fff;opacity:0.9;}
+    .mw-task{display:flex;align-items:flex-start;gap:10px;padding:12px 10px;border-top:1px solid var(--border-default);}
+    .mw-task:first-child{border-top:none;}
+    .mw-task:hover{background:var(--surface-sunken);}
+    .mw-item{display:flex;flex-direction:column;gap:8px;padding:16px 0;border-top:1px solid var(--border-default);}
+    .mw-item:first-child{border-top:none;padding-top:4px;}
+    .mw-l1{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap;font-size:15px;line-height:22px;color:var(--text-primary);}
+    .mw-l1 > *{font-size:15px;line-height:22px;}
+    .mw-l1 > * + *::before{content:'•';margin-right:10px;color:var(--neutral-300);font-weight:400;}
+    .mw-l1 .p{flex:0 1 auto;min-width:0;font-weight:700;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .mw-l1 .s{flex:0 1 auto;min-width:0;font-weight:500;color:#5A6472;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .mw-l1 .d{white-space:nowrap;color:var(--text-primary);}
+    .mw-l2{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;font-size:13px;line-height:18px;color:var(--text-secondary);}
+    .mw-seg{position:relative;}
+    .mw-check{margin:0;accent-color:var(--water-blue);width:16px;height:16px;flex-shrink:0;cursor:pointer;}
+    .mw-x{background:none;border:none;padding:0 4px;font-size:18px;line-height:1;color:var(--text-secondary);cursor:pointer;}
+    .mw-x:hover{color:var(--status-danger);}
+    @media (max-width:760px){
+      div[style*="max-width:1000px"]{padding-left:16px!important;padding-right:16px!important;}
+      div[style*="font-size:var(--text-h2-size)"]{font-size:26px!important;}
+      .mw-row{grid-template-columns:1fr;gap:6px;}
+      .mw-head{display:none;}
+      .mw-l1{gap:2px 8px;}
+      .mw-l1 > * + *::before{margin-right:8px;}
+    }
+  </style>
+</helmet>
+<div style="min-height:100vh;background:var(--surface-sunken);">
+  <div style="background:var(--surface-page);border-bottom:1px solid var(--border-default);">
+    <div style="max-width:1000px;margin:0 auto;padding:24px 32px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+      <a href="index.html" title="Back to all projects" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--text-primary);cursor:pointer;" style-hover="color:var(--water-blue);">
+        <img src="aquor-ds/aquor-logo-primary.png" alt="Aquor" style="height:28px;width:auto;display:block;">
+        <div style="width:1px;height:24px;background:var(--border-default);"></div>
+        <div style="font-family:var(--font-display);font-weight:600;font-size:23px;color:inherit;">Launch Planner</div>
+      </a>
+      <sc-if value="{{ authUser }}" hint-placeholder-val="{{ false }}">
+        <div style="margin-left:auto;display:flex;align-items:center;gap:16px;">
+          <a href="index.html" title="Planner home" aria-label="Planner home" style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;box-sizing:border-box;border:1px solid var(--border-default);border-radius:var(--radius-sm);background:var(--surface-page);color:var(--text-secondary);text-decoration:none;" style-hover="background:var(--surface-sunken);color:var(--text-primary);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"></path><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"></path></svg></a>
+          <lp-settings></lp-settings>
+          <lp-profile></lp-profile>
+          <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="secondary" size="sm" onClick="{{ onSignOut }}" hint-size="auto,32px">Sign out</x-import>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+
+  <div style="max-width:1000px;margin:0 auto;padding:32px;display:flex;flex-direction:column;gap:20px;box-sizing:border-box;">
+
+    <sc-if value="{{ needsAuth }}" hint-placeholder-val="{{ false }}">
+      <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" hint-size="100%,auto">
+        <div style="text-align:center;padding:24px;color:var(--text-secondary);font-size:15px;">You're signed out. <a href="index.html">Sign in on the projects page</a> to see your work.</div>
+      </x-import>
+    </sc-if>
+
+    <sc-if value="{{ authUser }}" hint-placeholder-val="{{ true }}">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;">
+      <div>
+        <div style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h2-size);color:var(--text-primary);">{{ heading }}</div>
+        <div style="font-size:14px;color:var(--text-secondary);margin-top:4px;">{{ subtitle }}</div>
+      </div>
+    </div>
+
+    <sc-if value="{{ loadError }}" hint-placeholder-val="{{ false }}">
+      <div style="padding:12px 16px;border-radius:var(--radius-md);background:#fdecea;color:var(--status-danger);font-size:14px;">{{ loadError }}</div>
+    </sc-if>
+
+    <sc-if value="{{ needsMe }}" hint-placeholder-val="{{ false }}">
+      <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" hint-size="100%,auto">
+        <div style="padding:8px 0;color:var(--text-secondary);font-size:15px;"><strong style="color:var(--text-primary);">{{ authUserEmail }}</strong> isn't linked to a team member yet, so there is no My Work page for this account. Ask Bailey to link it. You can still see everything under <a href="index.html">All projects</a>.</div>
+      </x-import>
+    </sc-if>
+
+    <sc-if value="{{ hasMe }}" hint-placeholder-val="{{ true }}">
+
+    <sc-if value="{{ confirmOpen }}" hint-placeholder-val="{{ false }}">
+      <div role="dialog" aria-modal="true" aria-label="Confirm completed" style="position:fixed;inset:0;z-index:100;background:rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;padding:16px;">
+        <div style="width:100%;max-width:420px;background:var(--surface-page);border-radius:var(--radius-lg);box-shadow:0 12px 40px rgba(0,0,0,0.25);padding:24px;display:flex;flex-direction:column;gap:10px;">
+          <div class="mw-title">{{ confirmTitle }}</div>
+          <div style="font-size:15px;font-weight:600;color:var(--text-primary);overflow-wrap:anywhere;">{{ confirmText }}</div>
+          <div style="font-size:13px;color:var(--text-secondary);">{{ confirmNote }}</div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;">
+            <button class="mw-btn" onClick="{{ onCancelComplete }}">Cancel</button>
+            <button class="mw-btn mw-btn-primary" onClick="{{ onConfirmComplete }}">Yes, completed</button>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ actionError }}" hint-placeholder-val="{{ false }}">
+      <div style="padding:12px 16px;border-radius:var(--radius-md);background:#fdecea;color:var(--status-danger);font-size:14px;">{{ actionError }}</div>
+    </sc-if>
+
+    <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" hint-size="100%,auto">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+        <div class="mw-title">Tasks</div>
+        <button class="mw-btn" onClick="{{ onToggleAddReminder }}" title="{{ addReminderLabel }}" aria-label="{{ addReminderLabel }}" aria-expanded="{{ remAddOpen }}" style="width:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;">
+          <sc-if value="{{ !remAddOpen }}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></sc-if>
+          <sc-if value="{{ remAddOpen }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></sc-if>
+        </button>
+      </div>
+      <sc-if value="{{ remHasSummary }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;align-items:center;gap:8px;margin:18px 0 18px;flex-wrap:wrap;font-size:13px;color:var(--text-secondary);">
+          <sc-for list="{{ remSummary }}" as="x" hint-placeholder-count="3"><button onClick="{{ x.onClick }}" aria-pressed="{{ x.on }}" title="Show these" style="white-space:nowrap;padding:5px 12px;border-radius:var(--radius-pill);border:1.5px solid {{ x.border }};background:{{ x.bg }};color:{{ x.color }};font-family:var(--font-body);font-size:13px;cursor:pointer;"><strong style="font-weight:700;">{{ x.n }}</strong> {{ x.label }}</button></sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{ remAddOpen }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;padding:12px;background:var(--surface-sunken);border-radius:var(--radius-md);">
+          <input id="mw-rem-text" class="mw-field" type="text" value="{{ remText }}" onChange="{{ onRemText }}" onKeyDown="{{ onRemKeyDown }}" placeholder="What do you need to remember?" aria-label="Reminder" style="flex:2 1 220px;">
+          <select class="mw-field" value="{{ remProject }}" onChange="{{ onRemProject }}" aria-label="Project (optional)" style="flex:1 1 150px;cursor:pointer;">
+            <sc-for list="{{ remProjectOptions }}" as="opt" hint-placeholder-count="2"><option value="{{ opt.value }}">{{ opt.label }}</option></sc-for>
+          </select>
+          <sc-if value="{{ remHasProject }}" hint-placeholder-val="{{ false }}">
+            <select class="mw-field" value="{{ remStage }}" onChange="{{ onRemStage }}" aria-label="Stage (optional)" style="flex:1 1 130px;cursor:pointer;">
+              <sc-for list="{{ remStageOptions }}" as="opt" hint-placeholder-count="2"><option value="{{ opt.value }}">{{ opt.label }}</option></sc-for>
+            </select>
+          </sc-if>
+          <label style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--text-secondary);">Due
+            <input class="mw-field" type="date" value="{{ remDue }}" onChange="{{ onRemDue }}" aria-label="Due date">
+          </label>
+          <button class="mw-btn mw-btn-primary" onClick="{{ onAddReminder }}" style="height:36px;">Add</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{ remEmpty }}" hint-placeholder-val="{{ false }}">
+        <div class="mw-empty">You have no tasks today.</div>
+      </sc-if>
+      <div style="display:flex;flex-direction:column;border:{{ remListBorder }};border-radius:var(--radius-md);overflow:hidden;">
+        <sc-for list="{{ reminderRows }}" as="m" hint-placeholder-count="2">
+          <div class="mw-task">
+            <input class="mw-check" type="checkbox" checked="{{ false }}" onChange="{{ m.onToggle }}" aria-label="Mark completed" style="margin-top:3px;">
+            <div style="display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap;flex:1;min-width:0;">
+              <sc-if value="{{ m.hasFrom }}" hint-placeholder-val="{{ false }}">
+                <span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:var(--radius-pill);background:#FFF4E0;color:#9A5B00;white-space:nowrap;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"></path><path d="M22 2l-7 20-4-9-9-4 20-7z"></path></svg>Reminder</span>
+              </sc-if>
+              <span style="font-size:14px;color:{{ m.color }};text-decoration:{{ m.deco }};overflow-wrap:anywhere;">{{ m.text }}</span>
+              <sc-if value="{{ m.hasSecond }}" hint-placeholder-val="{{ true }}">
+              <div style="flex-basis:100%;display:flex;align-items:baseline;gap:0 10px;flex-wrap:wrap;min-width:0;font-size:13px;line-height:18px;">
+              <sc-if value="{{ m.hasProject }}" hint-placeholder-val="{{ false }}">
+                <a href="{{ m.href }}" style="font-size:13px;line-height:18px;font-weight:600;text-decoration:none;">{{ m.project }}</a>
+              </sc-if>
+              <sc-if value="{{ m.hasStage }}" hint-placeholder-val="{{ false }}">
+                <span style="font-size:13px;line-height:18px;color:var(--text-secondary);white-space:nowrap;">{{ m.stage }}</span>
+              </sc-if>
+              <sc-if value="{{ m.hasFrom }}" hint-placeholder-val="{{ false }}">
+                <span style="font-size:13px;line-height:18px;color:var(--text-secondary);white-space:nowrap;">from {{ m.from }}</span>
+              </sc-if>
+              </div>
+              </sc-if>
+              <sc-if value="{{ m.hasMoved }}" hint-placeholder-val="{{ false }}"><span title="{{ m.movedTitle }}" style="flex-basis:100%;font-size:11px;color:var(--text-secondary);cursor:help;">{{ m.moved }}</span></sc-if>
+            </div>
+            <button onClick="{{ m.openPicker }}" title="Change due date" style="position:relative;background:none;border:none;padding:2px 0;flex-shrink:0;text-align:right;font-family:var(--font-body);font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer;color:{{ m.dueColor }};">{{ m.due }}<input type="date" value="{{ m.dueISO }}" onChange="{{ m.onDue }}" aria-label="Reminder due date" style="position:absolute;right:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0;" tabindex="-1"></button>
+          </div>
+        </sc-for>
+      </div>
+      <sc-if value="{{ remHasMore }}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{ onToggleRemMore }}" aria-expanded="{{ remShowAll }}" style="margin-top:6px;background:none;border:none;padding:4px 0;font-family:var(--font-body);font-size:13px;font-weight:700;color:var(--text-link);cursor:pointer;">{{ remMoreLabel }}</button>
+      </sc-if>
+    </x-import>
+
+    <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" hint-size="100%,auto">
+      <div class="mw-title">Your stages</div>
+      <sc-if value="{{ nowHas }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;align-items:center;gap:8px;margin:18px 0 10px;flex-wrap:wrap;">
+          <sc-for list="{{ stagePills }}" as="x" hint-placeholder-count="3"><button onClick="{{ x.onClick }}" aria-pressed="{{ x.on }}" title="Show these" style="white-space:nowrap;padding:5px 12px;border-radius:var(--radius-pill);border:1.5px solid {{ x.border }};background:{{ x.bg }};color:{{ x.color }};font-family:var(--font-body);font-size:13px;cursor:pointer;"><strong style="font-weight:700;">{{ x.n }}</strong> {{ x.label }}</button></sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{ nowEmpty }}" hint-placeholder-val="{{ false }}">
+        <div class="mw-empty">{{ nowEmptyText }}</div>
+      </sc-if>
+      <div>
+        <sc-for list="{{ nowRows }}" as="r" hint-placeholder-count="2">
+          <div class="mw-item">
+            <div class="mw-l1">
+              <a class="p" href="{{ r.href }}">{{ r.project }}</a>
+              <span class="s">{{ r.stage }}</span>
+              <span class="d">{{ r.range }}</span>
+            </div>
+            <div class="mw-l2">
+              <span style="font-weight:600;color:{{ r.whenColor }};">{{ r.when }}</span>
+              <span>Next: <strong style="font-weight:600;color:var(--text-primary);">{{ r.nextStage }}</strong> · <span title="Assign a reminder or task" onClick="{{ r.onAssignNext }}" style="cursor:{{ r.nextCur }};text-decoration:underline dotted;text-underline-offset:3px;">{{ r.nextOwner }}</span></span>
+            </div>
+            <div style="grid-column:1 / -1;display:flex;gap:3px;margin-top:4px;min-width:0;">
+              <sc-for list="{{ r.bar }}" as="b" hint-placeholder-count="3">
+                <div class="mw-seg" style="flex:{{ b.grow }} 1 0;min-width:48px;display:flex;flex-direction:column;gap:5px;">
+                  <span style="width:24px;height:24px;flex-shrink:0;border-radius:50%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;background:{{ b.bg }};color:{{ b.fg }};border:{{ b.ring }};box-sizing:border-box;font-size:10px;font-weight:700;line-height:1;cursor:{{ b.cur }};box-shadow:{{ b.outRing }};" title="{{ b.title }}" role="button" tabindex="0" onClick="{{ b.onAssign }}"><sc-if value="{{ b.hasPhoto }}" hint-placeholder-val="{{ false }}"><img src="{{ b.photo }}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;"></sc-if><sc-if value="{{ !b.hasPhoto }}" hint-placeholder-val="{{ true }}">{{ b.initials }}</sc-if></span>
+                  <div style="height:10px;border-radius:{{ b.radius }};background:var(--neutral-300);overflow:hidden;"><div style="height:100%;width:{{ b.fill }};background:{{ b.fillColor }};"></div></div>
+                  <span style="font-size:11px;color:{{ b.labelColor }};font-weight:{{ b.labelWeight }};overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ b.label }}</span>
+                </div>
+              </sc-for>
+            </div>
+            <sc-if value="{{ r.hasOut }}" hint-placeholder-val="{{ false }}">
+              <div style="grid-column:1 / -1;display:flex;gap:6px;flex-wrap:wrap;">
+                <sc-for list="{{ r.outLines }}" as="o" hint-placeholder-count="1"><span style="align-self:flex-start;display:inline-block;font-size:11px;font-weight:500;line-height:1.4;padding:2px 8px;border-radius:10px;background:var(--surface-sunken);color:var(--text-secondary);">OOO · {{ o.text }}</span></sc-for>
+              </div>
+            </sc-if>
+            <sc-if value="{{ r.hasTasks }}" hint-placeholder-val="{{ false }}">
+              <div style="grid-column:1 / -1;display:flex;flex-direction:column;gap:6px;margin-top:2px;">
+                <button onClick="{{ r.onToggleTasks }}" style="align-self:flex-start;background:none;border:none;padding:0;font-family:var(--font-body);font-size:12px;font-weight:700;color:var(--text-secondary);cursor:pointer;">{{ r.tasksLabel }}</button>
+                <sc-if value="{{ r.tasksOpen }}" hint-placeholder-val="{{ true }}">
+                  <div style="display:flex;flex-direction:column;gap:6px;padding-left:4px;">
+                    <sc-for list="{{ r.tasks }}" as="t" hint-placeholder-count="2">
+                      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;">
+                        <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13px;color:{{ t.color }};text-decoration:{{ t.deco }};flex:1 1 220px;min-width:0;">
+                          <input class="mw-check" type="checkbox" checked="{{ t.done }}" onChange="{{ t.onToggle }}" style="margin-top:1px;">{{ t.text }}
+                        </label>
+                        <sc-if value="{{ t.hasMoved }}" hint-placeholder-val="{{ false }}"><span title="{{ t.movedTitle }}" style="font-size:11px;color:var(--text-secondary);cursor:help;">{{ t.moved }}</span></sc-if>
+                        <button onClick="{{ t.openPicker }}" title="Change due date" style="position:relative;background:none;border:none;padding:2px 0;font-family:var(--font-body);font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;color:{{ t.dueColor }};">{{ t.dueText }}<input type="date" value="{{ t.due }}" onChange="{{ t.onDue }}" aria-label="Task due date" style="position:absolute;right:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0;" tabindex="-1"></button>
+                      </div>
+                    </sc-for>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+      <sc-if value="{{ stagesHasMore }}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{ onToggleStagesMore }}" aria-expanded="{{ stagesShowAll }}" style="margin-top:6px;background:none;border:none;padding:4px 0;font-family:var(--font-body);font-size:13px;font-weight:700;color:var(--text-link);cursor:pointer;">{{ stagesMoreLabel }}</button>
+      </sc-if>
+    </x-import>
+
+    <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" hint-size="100%,auto">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+        <div class="mw-title">Upcoming</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <sc-for list="{{ windowChips }}" as="chip" hint-placeholder-count="4"><button onClick="{{ chip.onClick }}" style="{{ chip.style }}">{{ chip.label }}</button></sc-for>
+        </div>
+      </div>
+      <sc-if value="{{ soonEmpty }}" hint-placeholder-val="{{ false }}">
+        <div class="mw-empty">{{ soonEmptyText }}</div>
+      </sc-if>
+      <div>
+        <sc-for list="{{ soonRows }}" as="r" hint-placeholder-count="2">
+          <div class="mw-item">
+            <div class="mw-l1">
+              <a class="p" href="{{ r.href }}">{{ r.project }}</a>
+              <span class="s">{{ r.stage }}</span>
+              <span class="d">{{ r.range }}</span>
+            </div>
+            <div class="mw-l2">
+              <span style="font-weight:600;color:{{ r.whenColor2 }};">{{ r.when }}</span>
+              <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:22px;height:22px;flex-shrink:0;border-radius:50%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;background:{{ r.bg }};color:{{ r.fg }};border:{{ r.ring }};box-sizing:border-box;font-size:10px;font-weight:700;line-height:1;cursor:{{ r.cur }};" title="{{ r.assignTitle }}" role="button" tabindex="0" onClick="{{ r.onAssign }}"><sc-if value="{{ r.hasPhoto }}" hint-placeholder-val="{{ false }}"><img src="{{ r.photo }}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;"></sc-if><sc-if value="{{ !r.hasPhoto }}" hint-placeholder-val="{{ true }}">{{ r.initials }}</sc-if></span><span>From <strong title="{{ r.assignTitle }}" onClick="{{ r.onAssign }}" style="font-weight:600;color:var(--text-primary);cursor:{{ r.cur }};">{{ r.fromWho }}</strong>, {{ r.fromStage }}</span></span>
+              <sc-if value="{{ r.out }}" hint-placeholder-val="{{ false }}"><span style="align-self:flex-start;display:inline-block;font-size:11px;font-weight:500;line-height:1.4;padding:2px 8px;border-radius:10px;background:var(--surface-sunken);color:var(--text-secondary);">OOO · {{ r.out }}</span></sc-if>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </x-import>
+
+    <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" hint-size="100%,auto">
+      <div class="mw-title" style="margin-bottom:12px;">Your projects</div>
+      <sc-if value="{{ projEmpty }}" hint-placeholder-val="{{ false }}">
+        <div class="mw-empty">{{ projEmptyText }}</div>
+      </sc-if>
+      <div>
+        <sc-for list="{{ projRows }}" as="r" hint-placeholder-count="2">
+          <div class="mw-item" style="flex-direction:row;align-items:center;gap:12px;">
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;">
+              <div class="mw-l1">
+                <a class="p" href="{{ r.href }}">{{ r.project }}</a>
+                <sc-if value="{{ r.current }}" hint-placeholder-val="{{ true }}"><span class="s">{{ r.current }}</span></sc-if>
+                <sc-if value="{{ r.dates }}" hint-placeholder-val="{{ true }}"><span class="d">{{ r.dates }}</span></sc-if>
+              </div>
+              <div class="mw-l2">
+                <span style="font-weight:600;color:{{ r.chipColor }};">{{ r.chip }}</span>
+                <sc-if value="{{ r.hasOwnerAv }}" hint-placeholder-val="{{ true }}">
+                  <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:22px;height:22px;flex-shrink:0;border-radius:50%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;background:{{ r.bg }};color:{{ r.fg }};border:{{ r.ring }};box-sizing:border-box;font-size:10px;font-weight:700;line-height:1;cursor:{{ r.cur }};" title="{{ r.assignTitle }}" role="button" tabindex="0" onClick="{{ r.onAssign }}"><sc-if value="{{ r.hasPhoto }}" hint-placeholder-val="{{ false }}"><img src="{{ r.photo }}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;"></sc-if><sc-if value="{{ !r.hasPhoto }}" hint-placeholder-val="{{ true }}">{{ r.initials }}</sc-if></span><span>With <strong title="{{ r.assignTitle }}" onClick="{{ r.onAssign }}" style="font-weight:600;color:var(--text-primary);cursor:{{ r.cur }};">{{ r.owner }}</strong></span></span>
+                </sc-if>
+                <span>{{ r.launch }}</span>
+                <sc-if value="{{ r.out }}" hint-placeholder-val="{{ false }}"><span style="align-self:flex-start;display:inline-block;font-size:11px;font-weight:500;line-height:1.4;padding:2px 8px;border-radius:10px;background:var(--surface-sunken);color:var(--text-secondary);">OOO · {{ r.out }}</span></sc-if>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </x-import>
+
+    <sc-if value="{{ hasUnowned }}" hint-placeholder-val="{{ false }}">
+      <div style="font-size:13px;color:var(--text-secondary);">{{ unownedNote }} Set stage owners on a project's Timeline tab and the project owner in its Product Summary tab.</div>
+    </sc-if>
+
+    </sc-if>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{}">
+(function () {
+  try { window.__LP_NUMERIC = localStorage.getItem('lp-numeric-dates') === '1'; } catch (e) { window.__LP_NUMERIC = false; }
+  if (Date.prototype.__lpOrigTLDS) return;
+  const orig = Date.prototype.toLocaleDateString;
+  Date.prototype.__lpOrigTLDS = orig;
+  Date.prototype.toLocaleDateString = function (loc, opts) {
+    if (window.__LP_NUMERIC && opts && opts.month && opts.day && !isNaN(this.getTime())) {
+      const m = String(this.getMonth() + 1).padStart(2, '0'), d = String(this.getDate()).padStart(2, '0');
+      return opts.year ? m + '.' + d + '.' + this.getFullYear() : m + '.' + d;
+    }
+    return orig.call(this, loc, opts);
+  };
+})();
+// Keep in sync with TEAM in planner.html.
+const TEAM = {
+  leif: { name: 'Leif Portmann-Bown', role: 'Product Designer' },
+  cameron: { name: 'Cameron Albright', role: 'Engineer — hose storage' },
+  ronan: { name: 'Ronan Kau', role: 'Engineer — hydrants & valves' },
+  bailey: { name: 'Bailey Dickey', role: 'PM' },
+  kamil: { name: 'Kamil', role: 'Manager' },
+  megan: { name: 'Megan', role: 'Marketing' },
+  elizabeth: { name: 'Elizabeth', role: 'Marketing — copy & proofing' },
+  madison: { name: 'Madison', role: 'Product ops' },
+  vanity: { name: 'Vanity', role: 'Marketing' },
+  phoebe: { name: 'Phoebe', role: 'Leadership — sales channels' },
+  aiyoko: { name: 'Aiyoko', role: 'Photography' },
+};
+function lpHomeIsMyWork() { try { return localStorage.getItem('lp-home') === 'mywork'; } catch (e) { return false; } }
+function diffDays(a, b) { return Math.round((a - b) / 86400000); }
+function dateLabel(d) { return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); }
+function shortLabel(d) { return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
+function isoOf(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function fromISO(v) { const d = new Date(String(v || '').slice(0, 10) + 'T00:00:00'); return isNaN(d) ? null : d; }
+function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+// The preferred name a person saved in their profile, else their first name.
+function personName(key) { const p = window.lpProfile ? window.lpProfile(key) : null; return (p && p.name) || (TEAM[key] ? TEAM[key].name.split(' ')[0] : ''); }
+function firstName(key) { return personName(key).split(' ')[0]; }
+// Sign-in email -> team member. Each person sees only their own page.
+const LOGIN_DOMAIN = 'aquorwatersystems.com';
+const LOGIN_KEYS = ['leif', 'cameron', 'ronan', 'bailey', 'kamil', 'megan', 'aiyoko'];
+function memberFor(email) {
+  const [local, domain] = String(email || '').trim().toLowerCase().split('@');
+  return domain === LOGIN_DOMAIN && LOGIN_KEYS.includes(local) && TEAM[local] ? local : '';
+}
+function stageDone(s, key, x) { const pr = ((s && s.stageProgress) || {})[key] || {}; return !!((x && x.done) || ((s && s.stageComplete) || {})[key] || pr.ended); }
+// Stages with dates as last saved from the planner, plus who owns each one.
+function projectStages(p) {
+  const s = p.state || {};
+  const defs = s.customStages || [];
+  const owners = s.stageOwners || {};
+  const po = s.projectOwner && TEAM[s.projectOwner] ? s.projectOwner : '';
+  if (!Array.isArray(p.schedule)) return [];
+  return p.schedule.filter(x => x && x.start && x.end).map(x => ({
+    key: x.key, label: (((defs.find(d => d.key === x.key) || {}).label) || x.key || 'Stage').trim(),
+    start: new Date(x.start + 'T00:00:00'), end: new Date(x.end + 'T00:00:00'),
+    done: stageDone(s, x.key, x), owner: owners[x.key] && TEAM[owners[x.key]] ? owners[x.key] : po,
+  }));
+}
+
+class Component extends DCLogic {
+  state = { projects: [], loaded: false, loadError: '', authChecked: false, authUser: null, me: '', windowDays: 30,
+    reminders: [], remAddOpen: false, remText: '', remProject: '', remStage: '', remDue: '', taskOverrides: {}, taskDueOverrides: {}, confirmRem: '', confirmTask: null, stagesShowAll: false, stageFilter: 'all', remShowAll: false, remFilter: 'all', tasksClosed: {}, sent: {}, actionError: '' };
+  async componentDidMount() {
+    this._onProfiles = () => this.setState({ profilesTick: Date.now() });
+    window.addEventListener('lp-profiles', this._onProfiles);
+    window.addEventListener('lp-settings', this._onProfiles);
+    this.db = await import('./firebase-db.js');
+    const { watchAuth, watchProjects, watchReminders } = this.db;
+    watchAuth((user) => {
+      this.setState({ authUser: user, authChecked: true, me: user ? memberFor(user.email) : '' });
+      if (user && !this._unsub) this._unsub = watchProjects((list) => this.setState({ projects: list, loaded: true, loadError: '' }), (e) => this.setState({ loaded: true, loadError: 'Could not load projects' + (e && e.message ? ': ' + e.message : '.') }));
+      if (user && !this._unsubRem && watchReminders) this._unsubRem = watchReminders(this.myEmail(user), (list) => this.setState({ reminders: list }), (e) => this.fail('Reminders could not be loaded', e));
+    });
+    // Keep the greeting right if the page stays open across noon or 5pm.
+    this._tick = setInterval(() => this.setState({ clockTick: Date.now() }), 5 * 60000);
+  }
+  componentWillUnmount() { if (this._unsub) this._unsub(); if (this._unsubRem) this._unsubRem(); clearInterval(this._tick); window.removeEventListener('lp-profiles', this._onProfiles); }
+  myEmail(user) { return String(((user || this.state.authUser) || {}).email || '').toLowerCase(); }
+  fail(what, e) { this.setState({ actionError: what + (e && e.message ? ': ' + e.message : '.') }); }
+  onToggleHomeMyWork = () => { const on = !lpHomeIsMyWork(); try { localStorage.setItem('lp-home', on ? 'mywork' : 'projects'); } catch (e) {} this.setState({ homeSel: on }); };
+  onSignOut = async () => { const { signOut } = await import('./firebase-db.js'); await signOut(); window.location.assign('index.html'); };
+
+  // Reminders: one small document each, addressed to a person's sign-in email.
+  newReminder(to, text, p, stageLabel, due) {
+    const me = this.myEmail();
+    const id = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    return this.db.saveReminder(id, { to, from: me, text, projectId: p ? p.id : '', projectName: p ? p.name : '', stage: stageLabel || '', due: due || isoOf(new Date()), done: false, createdAt: new Date().toISOString() });
+  }
+  onToggleAddReminder = () => this.setState(st => ({ remAddOpen: !st.remAddOpen, remText: '', remProject: '', remStage: '', remDue: isoOf(new Date()) }), () => { const el = document.getElementById('mw-rem-text'); if (el) el.focus(); });
+  onRemText = (e) => this.setState({ remText: e.target.value });
+  onRemProject = (e) => {
+    const id = e.target.value;
+    const p = this.state.projects.find(x => x.id === id);
+    const cur = p ? projectStages(p).find(x => !x.done) : null;
+    this.setState({ remProject: id, remStage: cur ? cur.label : '' });
+  };
+  onRemStage = (e) => this.setState({ remStage: e.target.value });
+  onRemDue = (e) => this.setState({ remDue: e.target.value });
+  onRemKeyDown = (e) => { if (e.key === 'Enter') this.onAddReminder(); else if (e.key === 'Escape') this.setState({ remAddOpen: false }); };
+  onAddReminder = async () => {
+    const st = this.state, text = (st.remText || '').trim();
+    if (!text) return;
+    const p = st.projects.find(x => x.id === st.remProject) || null;
+    this.setState({ remText: '', remProject: '', remStage: '', remAddOpen: false, actionError: '' });
+    try { await this.newReminder(this.myEmail(), text, p, p ? st.remStage : '', st.remDue); } catch (e) { this.fail('That reminder could not be saved', e); }
+  };
+  // Ticking a reminder asks first; once confirmed it leaves the list, and one linked to a project is recorded on that project.
+  askCompleteReminder = (m) => this.setState({ confirmRem: m.id });
+  onCancelComplete = () => this.setState({ confirmRem: '', confirmTask: null });
+  onConfirmComplete = async () => {
+    // A task: tick it on the project. It stays in the list, crossed out.
+    const ct = this.state.confirmTask;
+    if (ct) {
+      this.setState({ confirmTask: null });
+      await this.toggleTask(ct.pid, ct.tid, true);
+      // Let the project's owner know, if they asked to hear about completed work.
+      const proj = this.state.projects.find(x => x.id === ct.pid), po = proj && proj.state ? proj.state.projectOwner : '';
+      if (po && window.lpNotify && !this.state.actionError) window.lpNotify(po, 'ownerDone', 'Task completed: ' + ct.text, { heading: 'Task completed by {from}', projectId: ct.pid, projectName: ct.project });
+      return;
+    }
+    const m = this.state.reminders.find(x => x.id === this.state.confirmRem);
+    this.setState({ confirmRem: '', actionError: '' });
+    if (!m) return;
+    try {
+      if (m.projectId) {
+        const proj = await this.db.getProject(m.projectId);
+        if (proj) {
+          const state = { ...(proj.state || {}) }, at = new Date().toISOString();
+          state.reminderLog = [...(Array.isArray(state.reminderLog) ? state.reminderLog : []),
+            { id: m.id, text: m.text, stage: m.stage || '', due: String(m.due || '').slice(0, 10), from: memberFor(m.from) || m.from || '', completedBy: this.state.me || this.myEmail(), completedAt: at }];
+          await this.db.saveProject({ ...proj, state, updatedAt: at });
+        }
+      }
+      await this.db.deleteReminder(m.id);
+    } catch (e) { this.fail('That reminder could not be completed', e); }
+  };
+  removeReminder = async (m) => { try { await this.db.deleteReminder(m.id); } catch (e) { this.fail('That reminder could not be removed', e); } };
+
+  // Ticking a checklist task or changing its due date here saves it on the project, the same as editing it in the planner.
+  patchTask = async (pid, tid, field, overrides, value, logEntry) => {
+    const k = pid + '|' + tid;
+    this.setState(st => ({ [overrides]: { ...st[overrides], [k]: value }, actionError: '' }));
+    try {
+      const proj = await this.db.getProject(pid);
+      if (!proj) throw new Error('project not found');
+      const state = { ...(proj.state || {}) };
+      state[field] = { ...(state[field] || {}), [tid]: value };
+      if (logEntry) state.dueDateLog = [...(Array.isArray(state.dueDateLog) ? state.dueDateLog : []), logEntry];
+      await this.db.saveProject({ ...proj, state, updatedAt: new Date().toISOString() });
+    } catch (e) {
+      this.setState(st => { const o = { ...st[overrides] }; delete o[k]; return { [overrides]: o }; });
+      this.fail('That task could not be saved', e);
+    }
+  };
+  toggleTask = (pid, tid, done) => this.patchTask(pid, tid, 'doneTasks', 'taskOverrides', done);
+  // Clearing the date puts the task back on its stage's end date.
+  // Each change is also written to the project's due-date log (what moved, from when to when, who, and when).
+  dueLogEntry(kind, id, label, stage, oldDue, newDue) { return { kind, id, label, stage: stage || '', oldDue, newDue, by: this.state.me || this.myEmail(), timestamp: new Date().toISOString() }; }
+  setTaskDue = (pid, t, stageLabel, stageEnd, oldDue, iso) => {
+    const newDue = iso || stageEnd;
+    if (newDue === oldDue) return;
+    return this.patchTask(pid, t.id, 'taskDue', 'taskDueOverrides', iso || '', this.dueLogEntry('task', t.id, t.text, stageLabel, oldDue, newDue));
+  };
+  setReminderDue = async (m, oldDue, iso) => {
+    if (!iso || iso === oldDue) return;
+    const entry = this.dueLogEntry('reminder', m.id, m.text, m.stage, oldDue, iso);
+    this.setState({ actionError: '' });
+    try {
+      await this.db.saveReminder(m.id, { due: iso, dueHistory: [...(Array.isArray(m.dueHistory) ? m.dueHistory : []), { oldDue, newDue: iso, by: entry.by, timestamp: entry.timestamp }] });
+      // A reminder linked to a project also leaves a line in that project's log.
+      if (m.projectId) {
+        const proj = await this.db.getProject(m.projectId);
+        if (proj) {
+          const state = { ...(proj.state || {}) };
+          state.dueDateLog = [...(Array.isArray(state.dueDateLog) ? state.dueDateLog : []), entry];
+          await this.db.saveProject({ ...proj, state, updatedAt: entry.timestamp });
+        }
+      }
+    } catch (e) { this.fail('That due date could not be saved', e); }
+  };
+
+  renderVals() {
+    const st = this.state;
+    const me = TEAM[st.me] ? st.me : '';
+    const now = new Date();
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const active = st.projects.filter(p => !p.archived);
+    const href = (p) => 'planner.html?project=' + encodeURIComponent(p.id);
+    const ownerName = (k) => k ? (k === me ? 'You' : personName(k)) : 'No owner yet';
+    const inDays = (d) => { const n = diffDays(d, today); return n === 0 ? 'today' : n === 1 ? 'tomorrow' : n > 0 ? 'in ' + plural(n, 'day') : plural(-n, 'day') + ' ago'; };
+    // Avatar circle for a person: their photo, else initials; a dashed "?" when nobody owns it.
+    const avatar = (k) => {
+      const pr = k && window.lpProfile ? window.lpProfile(k) : null;
+      return { photo: (pr && pr.photo) || '', hasPhoto: !!(pr && pr.photo), title: k ? personName(k) : 'No owner yet',
+        initials: k ? window.lpInitials((pr && pr.name) || TEAM[k].name, '') : '?',
+        bg: !k ? 'var(--surface-page)' : k === me ? 'var(--water-blue)' : 'var(--text-primary)', fg: k ? '#fff' : 'var(--text-secondary)',
+        ring: k ? 'none' : '1px dashed var(--neutral-300)' };
+    };
+
+    // "Moved from Nov 27 by Bailey on Nov 30", plus every earlier move as hover text.
+    const who = (k) => TEAM[k] ? (k === me ? 'you' : personName(k)) : (personName(memberFor(k)) || k || 'someone');
+    const moveLine = (e) => { const o = fromISO(e.oldDue), n = fromISO(e.newDue), t = new Date(e.timestamp); return (o ? shortLabel(o) : '?') + ' → ' + (n ? shortLabel(n) : '?') + ' by ' + who(e.by) + (isNaN(t) ? '' : ' on ' + shortLabel(t)); };
+    const moveNote = (list) => {
+      if (!list.length) return { hasMoved: false, moved: '', movedTitle: '' };
+      const last = list[list.length - 1], o = fromISO(last.oldDue), t = new Date(last.timestamp);
+      return { hasMoved: true, moved: 'Moved from ' + (o ? shortLabel(o) : '?') + ' by ' + who(last.by) + (isNaN(t) ? '' : ' on ' + shortLabel(t)) + (list.length > 1 ? ' · ' + list.length + ' changes' : ''),
+        movedTitle: list.map(moveLine).join('\n') };
+    };
+
+    // Out-of-office dates a person saved in their profile that fall inside a stage: "Dec 22 – Dec 26".
+    const oooText = (k, start, end) => {
+      if (!k || !window.lpTimeOff) return '';
+      return window.lpTimeOff(k, isoOf(start), isoOf(end)).map(o => { const a = fromISO(o.start), b = fromISO(o.end || o.start); return !a ? '' : shortLabel(a) + (b && b > a ? ' – ' + shortLabel(b) : ''); }).filter(Boolean).join(', ');
+    };
+
+    // Clicking an owner opens the "Assign to…" pop-up for a reminder or a task on that project.
+    const assignTo = (k, p, stages, stageKey) => k
+      ? { cur: 'pointer', assignTitle: 'Assign ' + personName(k) + ' a reminder or task', onAssign: () => window.lpAssign({ ownerKey: k, ownerName: personName(k), projectId: p.id, projectName: p.name,
+          stages: stages.map(x => ({ key: x.key, label: x.label, end: isoOf(x.end) })), stageKey }) }
+      : { cur: 'default', assignTitle: 'No owner yet', onAssign: () => {} };
+
+    // The due date is shown as plain text; clicking it opens the browser's date picker on a hidden field beside it.
+    const openPicker = (e) => { const inp = e.currentTarget.querySelector('input[type=date]'); if (!inp) return; try { inp.showPicker(); } catch (x) { inp.focus(); inp.click(); } };
+    const dueWords = (iso, done) => { const d = fromISO(iso); if (!d) return 'No due date'; const n = diffDays(d, today); return n === 0 ? 'Due today' : n === 1 ? 'Due tomorrow' : n < 0 && !done ? 'Late by ' + plural(-n, 'day') : 'Due ' + shortLabel(d); };
+
+    const nowRows = [], soonAll = [], projRows = [];
+    let unownedProjects = 0;
+    active.forEach(p => {
+      const s = p.state || {};
+      const stages = projectStages(p);
+      const po = s.projectOwner && TEAM[s.projectOwner] ? s.projectOwner : '';
+      if (!po) unownedProjects++;
+      const launched = !!s.isLaunched;
+      const ci = stages.findIndex(x => !x.done);
+      const cur = ci >= 0 ? stages[ci] : null;
+      const curLate = !!cur && cur.end < today;
+
+      if (me && !launched) stages.forEach((x, i) => {
+        if (x.done || x.owner !== me || ci < 0) return;
+        const range = shortLabel(x.start) + ' – ' + dateLabel(x.end);
+        if (i === ci) {
+          const rest = stages.slice(i).filter(n => !n.done);
+          const next = rest[1] || null;
+          const late = x.end < today;
+          // Timeline bar: this stage and every stage after it, sized by length, with each owner above their stretch.
+          const bar = rest.map((n, bi) => {
+            const len = Math.max(1, diffDays(n.end, n.start));
+            const elapsed = bi === 0 ? Math.min(1, Math.max(0.04, diffDays(today, n.start) / len)) : 0;
+            const out = oooText(n.owner, n.start, n.end);
+            return { key: n.key, label: n.label, grow: len, out, hasOut: !!out, outRing: out ? '0 0 0 2px #fff, 0 0 0 3.5px var(--neutral-300)' : 'none', outLine: out ? ownerName(n.owner) + (n.owner === me ? ' are' : ' is') + ' out ' + out + ' during ' + n.label : '', ...avatar(n.owner), ...assignTo(n.owner, p, stages, n.key), title: ownerName(n.owner) + ' · ' + n.label + ' · ' + shortLabel(n.start) + ' – ' + shortLabel(n.end),
+              fill: Math.round(elapsed * 100) + '%', fillColor: late ? 'var(--status-danger)' : 'var(--water-blue)',
+              labelColor: bi === 0 ? 'var(--text-primary)' : 'var(--text-secondary)', labelWeight: bi === 0 ? '700' : '400',
+              radius: [bi === 0, bi === rest.length - 1, bi === rest.length - 1, bi === 0].map(r => r ? '5px' : '0').join(' ') };
+          });
+          const tasks = (Array.isArray(s.customTasks) ? s.customTasks : []).filter(t => t && t.stage === x.key).map(t => {
+            const ov = st.taskOverrides[p.id + '|' + t.id];
+            const done = ov === undefined ? !!(s.doneTasks || {})[t.id] : ov;
+            // Every task has a due date: its own if one was set, otherwise the end of its stage.
+            const dv = st.taskDueOverrides[p.id + '|' + t.id];
+            const due = (dv === undefined ? (s.taskDue || {})[t.id] : dv) || isoOf(x.end);
+            const overdue = !done && fromISO(due) && fromISO(due) < today;
+            return { key: t.id, text: t.text, done, color: done ? 'var(--text-secondary)' : 'var(--text-primary)', deco: done ? 'line-through' : 'none',
+              due, dueText: dueWords(due, done), openPicker, dueColor: overdue ? 'var(--status-danger)' : 'var(--text-secondary)',
+              ...moveNote((Array.isArray(s.dueDateLog) ? s.dueDateLog : []).filter(e => e && e.kind === 'task' && e.id === t.id)),
+              onDue: (e) => this.setTaskDue(p.id, t, x.label, isoOf(x.end), due, e.target.value),
+              // Ticking asks first; unticking a finished task does not.
+              onToggle: () => done ? this.toggleTask(p.id, t.id, false) : this.setState({ confirmTask: { pid: p.id, tid: t.id, text: t.text, project: p.name } }) };
+          });
+          const rowKey = p.id + x.key, open = !st.tasksClosed[rowKey];
+          nowRows.push({
+            key: rowKey, sort: x.end.getTime(), stage: x.label, project: p.name, href: href(p), range,
+            when: late ? 'Late by ' + plural(diffDays(today, x.end), 'day') : 'Due ' + inDays(x.end),
+            whenColor: late ? 'var(--status-danger)' : 'var(--text-secondary)', late, dueSoon: !late && diffDays(x.end, today) <= 7,
+            nextStage: next ? next.label : 'Launch', nextOwner: next ? ownerName(next.owner) : 'Last stage before launch',
+            nextCur: next && next.owner ? 'pointer' : 'default', onAssignNext: next ? assignTo(next.owner, p, stages, next.key).onAssign : () => {},
+            // Any time off an owner has scheduled during their stage is spelled out under the bar.
+            bar, outLines: bar.filter(b => b.hasOut).map(b => ({ key: b.key, text: b.outLine })), hasOut: bar.some(b => b.hasOut),
+            tasks, hasTasks: tasks.length > 0, tasksOpen: open,
+            tasksLabel: (open ? '▾ ' : '▸ ') + 'Tasks · ' + tasks.filter(t => t.done).length + ' of ' + tasks.length + ' done',
+            onToggleTasks: () => this.setState(o => ({ tasksClosed: { ...o.tasksClosed, [rowKey]: open } })),
+          });
+        } else if (i > ci) {
+          const prev = stages[i - 1];
+          // The handoff happens when the stage before it finishes; if that is already overdue, it could land any day.
+          const due = x.start < today ? today : x.start;
+          const waiting = x.start < today;
+          const prevLate = !prev.done && prev.end < today;
+          soonAll.push({
+            key: p.id + x.key, sort: due.getTime(), days: diffDays(due, today), stage: x.label, project: p.name, href: href(p), range,
+            when: waiting ? 'Late by ' + plural(diffDays(today, x.start), 'day') : 'Expected ' + inDays(x.start),
+            whenColor: waiting ? 'var(--status-danger)' : 'var(--text-primary)', whenColor2: waiting ? 'var(--status-danger)' : 'var(--text-secondary)',
+            ...avatar(prev.owner), ...assignTo(prev.owner, p, stages, prev.key), fromWho: ownerName(prev.owner),
+            out: (() => { const theirs = i - 1 === ci && !prev.done ? oooText(prev.owner, prev.start, prev.end) : ''; return theirs ? ownerName(prev.owner) + (prev.owner === me ? ' are' : ' is') + ' out ' + theirs : ''; })(),
+            fromStage: 'after ' + prev.label + (prev.done ? ' (complete)' : i - 1 === ci ? (prevLate ? ' (late by ' + plural(diffDays(today, prev.end), 'day') + ')' : ' (in progress)') : ' (not started)'),
+          });
+        }
+      });
+
+      if (me && po === me) {
+        const total = stages.length;
+        const launch = p.launchDate || (stages.length ? stages[stages.length - 1].end : null);
+        const launchD = launch ? (launch instanceof Date ? launch : new Date(launch + 'T00:00:00')) : null;
+        const chip = launched ? ['Launched', '#e6f4ea', 'var(--status-success)'] : !total ? ['No timeline yet', 'var(--surface-sunken)', 'var(--text-secondary)']
+          : !cur ? ['Ready to launch', '#e6f4ea', 'var(--status-success)'] : curLate ? ['Late by ' + plural(diffDays(today, cur.end), 'day'), '#fdecea', 'var(--status-danger)'] : ['On track', 'var(--surface-sunken)', 'var(--text-secondary)'];
+        const live = !!cur && !launched;
+        const sentKey = p.id + '|' + (cur ? cur.key : '');
+        // Reminders are only for a late project, and go to whoever owns the stage that is running late.
+        const canRemind = live && curLate && !!cur.owner && cur.owner !== me;
+        // A launched project stays on the list for a week after its launch date, then drops off.
+        const launchedLongAgo = launched && launchD && !isNaN(launchD) && diffDays(today, launchD) > 7;
+        if (!launchedLongAgo) projRows.push({
+          key: p.id, sort: launched ? Infinity : launchD ? launchD.getTime() : 8e15, project: p.name, href: href(p),
+          chip: chip[0], chipBg: chip[1], chipColor: chip[2],
+          hasOwnerAv: live, ...avatar(live ? cur.owner : ''), ...assignTo(live ? cur.owner : '', p, stages, live ? cur.key : ''),
+          owner: live ? ownerName(cur.owner) : launched ? 'Launched' : total ? 'Ready to launch' : 'Not planned yet',
+          current: live ? cur.label : '', out: live && oooText(cur.owner, cur.start, cur.end) ? 'Out ' + oooText(cur.owner, cur.start, cur.end) : '',
+          dates: live ? shortLabel(cur.start) + ' – ' + dateLabel(cur.end) : '',
+          launch: launchD && !isNaN(launchD) ? 'Launch ' + dateLabel(launchD) : 'Launch not set',
+          canRemind, sent: !!st.sent[sentKey], remindLabel: st.sent[sentKey] ? 'Reminder sent' : 'Send ' + ownerName(cur ? cur.owner : '') + ' a reminder',
+          remindNote: !live || !curLate ? '' : !cur.owner ? 'No stage owner to remind' : 'The late stage is yours',
+        });
+      }
+    });
+    nowRows.sort((a, b) => a.sort - b.sort);
+    soonAll.sort((a, b) => a.sort - b.sort);
+    projRows.sort((a, b) => a.sort - b.sort);
+    const win = st.windowDays;
+    const soonRows = win ? soonAll.filter(r => r.days <= win) : soonAll;
+
+    const myEmail = this.myEmail();
+    const remDue = (m) => String(m.due || m.createdAt || '').slice(0, 10);
+    const reminderRows = st.reminders.slice().sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0) || remDue(a).localeCompare(remDue(b)) || String(a.createdAt || '').localeCompare(String(b.createdAt || ''))).map(m => {
+      const dd = fromISO(remDue(m)), dn = dd ? diffDays(dd, today) : 0;
+      const proj = m.projectId ? st.projects.find(x => x.id === m.projectId) : null;
+      const from = m.from && m.from !== myEmail ? personName(memberFor(m.from)) || m.from : '';
+      return { isLate: !!dd && dn < 0, isToday: !!dd && dn === 0, isSent: !!from, key: m.id, text: m.text, done: !!m.done, color: m.done ? 'var(--text-secondary)' : 'var(--text-primary)', deco: m.done ? 'line-through' : 'none',
+        hasProject: !!(m.projectName || proj), project: proj ? proj.name : m.projectName, href: m.projectId ? 'planner.html?project=' + encodeURIComponent(m.projectId) : '#',
+        hasStage: !!m.stage, stage: m.stage, hasFrom: !!from, from, hasSecond: !!(m.projectName || proj || m.stage || from),
+        due: !dd ? 'No due date' : dn === 0 ? 'Due today' : dn === 1 ? 'Due tomorrow' : dn < 0 ? 'Late by ' + plural(-dn, 'day') : 'Due ' + shortLabel(dd),
+        dueColor: !m.done && dd && dn < 0 ? 'var(--status-danger)' : !m.done && dn === 0 ? 'var(--text-primary)' : 'var(--text-secondary)',
+        dueISO: remDue(m), openPicker, onDue: (e) => this.setReminderDue(m, remDue(m), e.target.value),
+        ...moveNote(Array.isArray(m.dueHistory) ? m.dueHistory : []),
+        onToggle: () => this.askCompleteReminder(m), onRemove: () => this.removeReminder(m) };
+    });
+    const remProj = active.find(x => x.id === st.remProject) || null;
+
+    const chipStyle = (on) => 'height:28px;padding:0 12px;border-radius:var(--radius-pill);font-size:12px;font-weight:600;font-family:var(--font-body);cursor:pointer;white-space:nowrap;border:1px solid ' + (on ? 'var(--water-blue);background:var(--water-blue);color:#fff;' : 'var(--neutral-300);background:#fff;color:var(--text-primary);');
+    const loading = !st.loaded;
+    const winLabel = win ? 'the next ' + win + ' days' : 'the future';
+    const hr = now.getHours();
+    const greeting = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
+    return {
+      authUser: st.authUser, authUserEmail: st.authUser ? st.authUser.email : '',
+      needsAuth: st.authChecked && !st.authUser,
+      onSignOut: this.onSignOut, loadError: st.loadError, actionError: st.actionError,
+      homeMyWorkOn: lpHomeIsMyWork(), homeMyWorkTrack: lpHomeIsMyWork() ? 'var(--water-blue)' : 'var(--neutral-300)', homeMyWorkKnob: lpHomeIsMyWork() ? '16px' : '2px', onToggleHomeMyWork: this.onToggleHomeMyWork,
+      heading: me ? greeting + ', ' + firstName(me) : greeting,
+      // "Today is …" follows the date format chosen in settings (the numeric-dates switch).
+      subtitle: 'Today is ' + today.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }),
+      needsMe: st.authChecked && !!st.authUser && !me, hasMe: !!me,
+      remAddOpen: st.remAddOpen, addReminderLabel: st.remAddOpen ? 'Cancel' : 'Add a task', onToggleAddReminder: this.onToggleAddReminder,
+      remText: st.remText, onRemText: this.onRemText, onRemKeyDown: this.onRemKeyDown, onAddReminder: this.onAddReminder,
+      remProject: st.remProject, onRemProject: this.onRemProject, remHasProject: !!remProj,
+      remProjectOptions: [{ value: '', label: 'No project' }, ...active.slice().sort((a, b) => String(a.name).localeCompare(String(b.name))).map(p => ({ value: p.id, label: p.name }))],
+      remStage: st.remStage, onRemStage: this.onRemStage, remDue: st.remDue, onRemDue: this.onRemDue,
+      remStageOptions: [{ value: '', label: 'No stage' }, ...(remProj ? projectStages(remProj).map(x => ({ value: x.label, label: x.label })) : [])],
+      // Count pills under the Tasks title. Clicking one shows just those items; clicking it again (or "tasks") shows everything.
+      ...(() => {
+        const tests = { all: () => true, late: r => r.isLate, today: r => r.isToday, sent: r => r.isSent };
+        const count = (k) => reminderRows.filter(tests[k]).length;
+        const active = count(st.remFilter) ? st.remFilter : 'all';
+        const shown = reminderRows.filter(tests[active]);
+        const pills = [
+          { key: 'all', n: count('all'), label: 'total', color: 'var(--text-secondary)', bg: 'var(--surface-sunken)' },
+          { key: 'late', n: count('late'), label: 'late', color: '#A8483F', bg: '#FBEEEC' },
+          { key: 'today', n: count('today'), label: 'due today', color: 'var(--text-secondary)', bg: 'var(--surface-sunken)' },
+          { key: 'sent', n: count('sent'), label: count('sent') === 1 ? 'reminder' : 'reminders', color: 'var(--text-secondary)', bg: 'var(--surface-sunken)' },
+        ].filter(x => x.key === 'all' || x.n > 0).map(x => ({ ...x, on: active === x.key, border: active === x.key ? x.color : 'transparent',
+          onClick: () => this.setState({ remFilter: active === x.key ? 'all' : x.key, remShowAll: false }) }));
+        return {
+          remHasSummary: reminderRows.length > 0, remSummary: pills, remListBorder: reminderRows.length ? '1px solid var(--border-default)' : 'none',
+          reminderRows: st.remShowAll ? shown : shown.slice(0, 4), remEmpty: !reminderRows.length,
+          remHasMore: shown.length > 4, remShowAll: !!st.remShowAll, remMoreLabel: st.remShowAll ? '▴ Show fewer' : '▾ Show ' + (shown.length - 4) + ' more',
+        };
+      })(),
+      onToggleRemMore: () => this.setState(o => ({ remShowAll: !o.remShowAll })),
+      ...(() => { const m = st.reminders.find(x => x.id === st.confirmRem), ct = st.confirmTask; return { confirmOpen: !!m || !!ct, confirmText: ct ? ct.text : m ? m.text : '',
+        confirmTitle: ct ? 'Mark this task completed?' : 'Mark this reminder completed?',
+        confirmNote: ct ? 'It will be ticked off on ' + ct.project + '\u2019s checklist.' : m && m.projectId ? 'It will leave this list and be recorded on ' + (m.projectName || 'its project') + '\u2019s Product Summary.' : 'It will leave this list.',
+        onCancelComplete: this.onCancelComplete, onConfirmComplete: this.onConfirmComplete }; })(),
+      // Your stages: count pills (click to filter), and only the first two shown until "Show more".
+      ...(() => {
+        const tests = { all: () => true, late: r => r.late, soon: r => r.dueSoon };
+        const count = (k) => nowRows.filter(tests[k]).length;
+        const active = count(st.stageFilter) ? st.stageFilter : 'all';
+        const shown = nowRows.filter(tests[active]);
+        const pills = [
+          { key: 'all', n: count('all'), label: 'total', color: 'var(--text-secondary)', bg: 'var(--surface-sunken)' },
+          { key: 'late', n: count('late'), label: 'late', color: '#A8483F', bg: '#FBEEEC' },
+          { key: 'soon', n: count('soon'), label: 'due this week', color: 'var(--text-secondary)', bg: 'var(--surface-sunken)' },
+        ].filter(x => x.key === 'all' || x.n > 0).map(x => ({ ...x, on: active === x.key, border: active === x.key ? x.color : 'transparent',
+          onClick: () => this.setState({ stageFilter: active === x.key ? 'all' : x.key, stagesShowAll: false }) }));
+        return {
+          nowRows: st.stagesShowAll ? shown : shown.slice(0, 2), nowHas: nowRows.length > 0, stagePills: pills,
+          stagesHasMore: shown.length > 2, stagesShowAll: !!st.stagesShowAll, stagesMoreLabel: st.stagesShowAll ? '▴ Show fewer' : '▾ Show ' + (shown.length - 2) + ' more',
+          onToggleStagesMore: () => this.setState(o => ({ stagesShowAll: !o.stagesShowAll })),
+        };
+      })(),
+      nowEmpty: !loading && !nowRows.length, nowEmptyText: 'No stage is with you right now.',
+      soonRows, soonHas: soonRows.length > 0, soonEmpty: !loading && !soonRows.length,
+      soonEmptyText: soonAll.length ? 'Nothing in ' + winLabel + '. ' + plural(soonAll.length, 'stage') + ' further out.' : 'No upcoming stages are assigned to you.',
+      windowChips: [[14, '2 weeks'], [30, '30 days'], [60, '60 days'], [0, 'All']].map(([d, label]) => ({ label, style: chipStyle(win === d), onClick: () => this.setState({ windowDays: d }) })),
+      projRows, projHas: projRows.length > 0, projEmpty: !loading && !projRows.length, projEmptyText: 'You are not the project owner of any active project.',
+      hasUnowned: !loading && unownedProjects > 0,
+      unownedNote: plural(unownedProjects, 'active project') + (unownedProjects === 1 ? ' has' : ' have') + ' no project owner yet.',
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# Netlify runs only the Slack bridge in netlify/functions. The site people use is still GitHub Pages.
+[build]
+  publish = "."
+
+[functions]
+  directory = "netlify/functions"

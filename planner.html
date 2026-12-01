@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
+<script src="./profile.js"></script>
 </head>
 <body>
 <x-dc>
@@ -76,6 +77,14 @@
                 </span>
                 <span style="position:relative;width:32px;height:18px;border-radius:9px;background:{{ numericDatesTrack }};transition:background 0.15s;flex-shrink:0;"><span style="position:absolute;top:2px;left:{{ numericDatesKnob }};width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,0.2);transition:left 0.15s;"></span></span>
               </button>
+              <span style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);padding:8px 4px 0;border-top:1px solid var(--border-default);margin-top:4px;">Home Page</span>
+              <button role="switch" aria-checked="{{ homeMyWorkOn }}" onClick="{{ onToggleHomeMyWork }}" style="display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:10px;border:1px solid var(--border-default);background:var(--surface-page);border-radius:var(--radius-sm);cursor:pointer;font-family:var(--font-body);text-align:left;">
+                <span style="display:flex;flex-direction:column;gap:2px;">
+                  <span style="font-size:14px;font-weight:700;color:var(--text-primary);">Open on Dashboard</span>
+                  <span style="font-size:12px;color:var(--text-secondary);line-height:1.4;">Start on your dashboard instead of All projects.</span>
+                </span>
+                <span style="position:relative;width:32px;height:18px;border-radius:9px;background:{{ homeMyWorkTrack }};transition:background 0.15s;flex-shrink:0;"><span style="position:absolute;top:2px;left:{{ homeMyWorkKnob }};width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,0.2);transition:left 0.15s;"></span></span>
+              </button>
               <span style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);padding:8px 4px 0;border-top:1px solid var(--border-default);margin-top:4px;">Default View</span>
               <sc-for list="{{ tlDefaultOptions }}" as="vm" hint-placeholder-count="2">
                 <button onClick="{{ vm.onSelect }}" style="display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:10px;border:1px solid {{ vm.border }};background:{{ vm.bg }};border-radius:var(--radius-sm);cursor:pointer;font-family:var(--font-body);">
@@ -89,6 +98,7 @@
             </div>
           </sc-if>
           </div>
+          <lp-profile></lp-profile>
           <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="secondary" size="sm" onClick="{{ onSignOut }}" hint-size="auto,32px">Sign out</x-import>
       </div>
     </div>
@@ -133,8 +143,9 @@
         <sc-if value="{{ exportMenuOpen }}" hint-placeholder-val="{{ false }}">
           <div style="position:absolute;right:0;top:40px;background:var(--surface-page);border:1px solid var(--border-default);border-radius:var(--radius-md);box-shadow:0 4px 16px rgba(0,0,0,0.12);min-width:170px;z-index:20;overflow:hidden;">
             <button onClick="{{ onExportAllClick }}" style="display:block;width:100%;text-align:left;padding:10px 14px;border:none;background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">Download CSV</button>
-            <button onClick="{{ onExportDocxClick }}" style="display:block;width:100%;text-align:left;padding:10px 14px;border:none;border-top:1px solid var(--border-default);background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">Download DOCX</button>
             <button onClick="{{ onExportPdfClick }}" style="display:block;width:100%;text-align:left;padding:10px 14px;border:none;border-top:1px solid var(--border-default);background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">Download PDF</button>
+            <div data-slack-send="1" style="padding:10px 14px 4px;border-top:1px solid var(--border-default);font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">Send in Slack</div>
+            <button onClick="{{ onExportAllClick }}" data-slack-send="1" style="display:block;width:100%;text-align:left;padding:8px 14px 8px 22px;border:none;background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">CSV spreadsheet</button>
           </div>
         </sc-if>
       </div>
@@ -165,6 +176,8 @@
               <sc-if value="{{ summaryMenuOpen }}" hint-placeholder-val="{{ false }}">
                 <div style="position:absolute;right:0;top:38px;background:var(--surface-page);border:1px solid var(--border-default);border-radius:var(--radius-md);box-shadow:0 4px 16px rgba(0,0,0,0.12);min-width:170px;z-index:20;overflow:hidden;">
                   <button onClick="{{ onSummaryDownloadClick }}" style="display:block;width:100%;text-align:left;padding:10px 14px;border:none;background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">Download CSV</button>
+                  <div data-slack-send="1" style="padding:10px 14px 4px;border-top:1px solid var(--border-default);font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">Send in Slack</div>
+                  <button onClick="{{ onSummaryDownloadClick }}" data-slack-send="1" style="display:block;width:100%;text-align:left;padding:8px 14px 8px 22px;border:none;background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">CSV spreadsheet</button>
                 </div>
               </sc-if>
             </div>
@@ -222,6 +235,47 @@
 
   <sc-if value="{{ isSummaryTab }}" hint-placeholder-val="{{ false }}">
     <div style="max-width:1280px;margin:0 auto;padding:16px 32px 0;display:flex;flex-direction:column;gap:16px;">
+      <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" hint-size="100%,auto">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;"><div><div style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">Owners</div><div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">Who runs this project and who each stage is handed to. Shown on each person's My Work page. Type @ and a name for the project owner, e.g. @leif.</div></div><span style="font-size:13px;color:var(--text-secondary);background:var(--surface-sunken);padding:4px 10px;border-radius:var(--radius-pill);white-space:nowrap;">{{ ownersStat }}</span></div>
+        <div style="margin-top:18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;">
+          <label style="display:flex;flex-direction:column;gap:6px;min-width:0;"><span style="font-size:13px;font-weight:600;color:var(--text-primary);">Project owner</span>
+            <input value="{{ projectOwnerText }}" onChange="{{ onProjectOwnerChange }}" onBlur="{{ onProjectOwnerBlur }}" onKeyDown="{{ onProjectOwnerKeyDown }}" placeholder="{{ projectOwnerPlaceholder }}" aria-label="Project owner" autocomplete="off" spellcheck="false" style="width:100%;box-sizing:border-box;font-family:var(--font-body);font-size:15px;padding:10px 12px;border-radius:var(--radius-md);border:1px solid var(--neutral-300);background:#fff;color:var(--text-primary);outline:none;" style-focus="border-color:var(--water-blue);box-shadow:var(--focus-ring);">
+          </label>
+          <sc-if value="{{ hasProjectOwner }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ onAssignProjectOwner }}" style="align-self:end;justify-self:start;height:40px;padding:0 14px;border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--surface-page);font-family:var(--font-body);font-size:13px;font-weight:600;color:var(--text-primary);cursor:pointer;white-space:nowrap;" style-hover="border-color:var(--water-blue);color:var(--water-blue);">{{ assignProjectOwnerLabel }}</button>
+          </sc-if>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px;padding-top:20px;margin-top:20px;border-top:1px solid var(--border-default);"><div style="display:flex;flex-direction:column;gap:2px;"><div style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">Stage owners</div><div style="font-size:13px;color:var(--text-secondary);">Set in Edit Timeline on the Timeline tab. A stage left blank belongs to the project owner.</div></div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;">
+            <sc-for list="{{ stageOwnerRows }}" as="row" hint-placeholder-count="6">
+              <div style="display:flex;flex-direction:column;gap:3px;min-width:0;"><span style="font-size:13px;font-weight:600;color:var(--text-primary);">{{ row.label }}</span><span onClick="{{ row.onAssignOwner }}" title="Assign a reminder or task" style="font-size:15px;color:{{ row.ownerColor }};cursor:{{ row.ownerCur }};text-decoration:underline dotted;text-underline-offset:3px;align-self:flex-start;">{{ row.ownerLabel }}</span><span style="font-size:12px;color:var(--text-secondary);">{{ row.rangeLabel }}</span></div>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:20px;">
+          <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="primary" size="sm" onClick="{{ onSaveProject }}" hint-size="auto,32px"><span style="white-space:nowrap;">{{ saveLabel }}</span></x-import>
+        </div>
+      </x-import>
+
+      <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" hint-size="100%,auto">
+        <div style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">Reminders &amp; Due Dates</div>
+        <div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">A record of reminders completed for this project and of due dates that were moved, from people's dashboards.</div>
+        <div style="display:flex;flex-direction:column;gap:10px;padding-top:18px;margin-top:18px;border-top:1px solid var(--border-default);">
+          <div style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">{{ reminderLogTitle }}</div>
+          <sc-if value="{{ reminderLogEmpty }}" hint-placeholder-val="{{ false }}"><div style="font-size:14px;color:var(--text-secondary);">No reminders have been completed for this project yet.</div></sc-if>
+          <sc-for list="{{ reminderLogRows }}" as="row" hint-placeholder-count="2">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px 16px;flex-wrap:wrap;"><span style="font-size:14px;color:var(--text-primary);overflow-wrap:anywhere;">✓ {{ row.text }}</span><span style="font-size:12px;color:var(--text-secondary);">{{ row.meta }}</span></div>
+          </sc-for>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;padding-top:18px;margin-top:18px;border-top:1px solid var(--border-default);">
+          <div style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">{{ dueLogTitle }}</div>
+          <sc-if value="{{ dueLogEmpty }}" hint-placeholder-val="{{ false }}"><div style="font-size:14px;color:var(--text-secondary);">No task or reminder due dates have been moved.</div></sc-if>
+          <sc-for list="{{ dueLogRows }}" as="row" hint-placeholder-count="2">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px 16px;flex-wrap:wrap;"><span style="font-size:14px;color:var(--text-primary);overflow-wrap:anywhere;">{{ row.text }}</span><span style="font-size:12px;color:var(--text-secondary);">{{ row.meta }}</span></div>
+          </sc-for>
+        </div>
+      </x-import>
+
       <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" hint-size="100%,auto">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;"><div><div style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">Listing Information</div><div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">What customers, sales, and support see.</div></div><span style="font-size:13px;color:var(--text-secondary);background:var(--surface-sunken);padding:4px 10px;border-radius:var(--radius-pill);white-space:nowrap;">{{ customerFilesStat }}</span></div>
         <div style="margin-top:18px;display:flex;flex-direction:column;gap:14px;">
@@ -618,6 +672,8 @@
               <sc-if value="{{ financialsMenuOpen }}" hint-placeholder-val="{{ false }}">
                 <div style="position:absolute;right:0;top:38px;background:var(--surface-page);border:1px solid var(--border-default);border-radius:var(--radius-md);box-shadow:0 4px 16px rgba(0,0,0,0.12);min-width:170px;z-index:20;overflow:hidden;">
                   <button onClick="{{ onFinancialsDownloadClick }}" style="display:block;width:100%;text-align:left;padding:10px 14px;border:none;background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">Download CSV</button>
+                  <div data-slack-send="1" style="padding:10px 14px 4px;border-top:1px solid var(--border-default);font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">Send in Slack</div>
+                  <button onClick="{{ onFinancialsDownloadClick }}" data-slack-send="1" style="display:block;width:100%;text-align:left;padding:8px 14px 8px 22px;border:none;background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">CSV spreadsheet</button>
                 </div>
               </sc-if>
             </div>
@@ -670,6 +726,8 @@
               <div style="position:absolute;right:0;top:38px;background:var(--surface-page);border:1px solid var(--border-default);border-radius:var(--radius-md);box-shadow:0 4px 16px rgba(0,0,0,0.12);min-width:170px;z-index:20;overflow:hidden;">
                 <button onClick="{{ onPricingCalcDownloadCsvClick }}" style="display:block;width:100%;text-align:left;padding:10px 14px;border:none;background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">Download CSV</button>
                 <button onClick="{{ onPricingCalcDownloadPdfClick }}" style="display:block;width:100%;text-align:left;padding:10px 14px;border:none;border-top:1px solid var(--border-default);background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">Download PDF</button>
+                <div data-slack-send="1" style="padding:10px 14px 4px;border-top:1px solid var(--border-default);font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">Send in Slack</div>
+                <button onClick="{{ onPricingCalcDownloadCsvClick }}" data-slack-send="1" style="display:block;width:100%;text-align:left;padding:8px 14px 8px 22px;border:none;background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">CSV spreadsheet</button>
               </div>
             </sc-if>
           </div>
@@ -997,10 +1055,11 @@
             <button onClick="{{ onToggleTimelineMenu }}" title="Download" style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border-default);background:var(--surface-page);border-radius:var(--radius-sm);font-size:16px;line-height:1;letter-spacing:1px;color:var(--text-secondary);font-family:var(--font-body);cursor:pointer;">•••</button>
             <sc-if value="{{ timelineMenuOpen }}" hint-placeholder-val="{{ false }}">
               <div style="position:absolute;right:0;top:38px;background:var(--surface-page);border:1px solid var(--border-default);border-radius:var(--radius-md);box-shadow:0 4px 16px rgba(0,0,0,0.12);min-width:170px;z-index:20;overflow:hidden;">
-                <button onClick="{{ onTimelineDownloadPng }}" style="display:block;width:100%;text-align:left;padding:10px 14px;border:none;background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">Download PNG</button>
-                <button onClick="{{ onTimelineDownloadCsv }}" style="display:block;width:100%;text-align:left;padding:10px 14px;border:none;border-top:1px solid var(--border-default);background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">Download CSV</button>
-                <button onClick="{{ onExportDocxClick }}" style="display:block;width:100%;text-align:left;padding:10px 14px;border:none;border-top:1px solid var(--border-default);background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">Download DOCX</button>
+                <button onClick="{{ onTimelineDownloadCsv }}" style="display:block;width:100%;text-align:left;padding:10px 14px;border:none;background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">Download CSV</button>
                 <button onClick="{{ onExportPdfClick }}" style="display:block;width:100%;text-align:left;padding:10px 14px;border:none;border-top:1px solid var(--border-default);background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">Download PDF</button>
+                <div data-slack-send="1" style="padding:10px 14px 4px;border-top:1px solid var(--border-default);font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">Send in Slack</div>
+                <sc-if value="{{ slackOn }}" hint-placeholder-val="{{ false }}"><button onClick="{{ onTimelineShareSlack }}" style="display:block;width:100%;text-align:left;padding:8px 14px 8px 22px;border:none;background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">PNG picture</button></sc-if>
+                <button onClick="{{ onTimelineDownloadCsv }}" data-slack-send="1" style="display:block;width:100%;text-align:left;padding:8px 14px 8px 22px;border:none;background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">CSV spreadsheet</button>
               </div>
             </sc-if>
           </div>
@@ -1059,11 +1118,12 @@
         </sc-if>
         <sc-if value="{{ tlTableMode }}" hint-placeholder-val="{{ true }}">
         <div class="lp-scrollx">
-        <div style="display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;margin-top:14px;min-width:520px;">
+        <div style="display:grid;grid-template-columns:1.4fr 1fr 1fr 0.8fr 1.2fr;margin-top:14px;min-width:680px;">
           <div style="font-size:13px;color:var(--text-secondary);font-weight:600;padding:8px 8px;border-bottom:1px solid var(--border-default);">Stage</div>
           <div style="font-size:13px;color:var(--text-secondary);font-weight:600;padding:8px 8px;border-bottom:1px solid var(--border-default);">Start</div>
           <div style="font-size:13px;color:var(--text-secondary);font-weight:600;padding:8px 8px;border-bottom:1px solid var(--border-default);">End</div>
           <div style="font-size:13px;color:var(--text-secondary);font-weight:600;padding:8px 8px;border-bottom:1px solid var(--border-default);">Duration</div>
+          <div style="font-size:13px;color:var(--text-secondary);font-weight:600;padding:8px 8px;border-bottom:1px solid var(--border-default);">Owner</div>
           <sc-for list="{{ timelineRows }}" as="row" hint-placeholder-count="7">
             <div style="display:contents;">
               <div style="padding:10px 8px;border-bottom:1px solid var(--border-default);background:{{ row.rowBg }};font-size:15px;color:{{ row.textColor }};font-weight:600;display:flex;flex-direction:column;gap:4px;">
@@ -1092,6 +1152,7 @@
               <div style="padding:10px 8px;border-bottom:1px solid var(--border-default);background:{{ row.rowBg }};font-size:14px;color:{{ row.textColor }};">{{ row.startLabel }}</div>
               <div style="padding:10px 8px;border-bottom:1px solid var(--border-default);background:{{ row.rowBg }};font-size:14px;color:{{ row.textColor }};">{{ row.endLabel }}</div>
               <div style="padding:10px 8px;border-bottom:1px solid var(--border-default);background:{{ row.rowBg }};font-size:14px;color:{{ row.textColor }};">{{ row.durationLabel }}</div>
+              <div style="padding:10px 8px;border-bottom:1px solid var(--border-default);background:{{ row.rowBg }};font-size:14px;color:{{ row.ownerColor }};"><span onClick="{{ row.onAssignOwner }}" title="Assign a reminder or task" style="cursor:{{ row.ownerCur }};text-decoration:underline dotted;text-underline-offset:3px;">{{ row.ownerLabel }}</span></div>
               <sc-if value="{{ row.expanded }}" hint-placeholder-val="{{ false }}">
                 <sc-for list="{{ row.subRows }}" as="sub" hint-placeholder-count="0">
                   <div style="display:contents;">
@@ -1099,6 +1160,7 @@
                     <div style="padding:8px;border-bottom:1px solid var(--border-default);background:var(--surface-sunken);font-size:13px;color:var(--text-secondary);">{{ sub.startLabel }}</div>
                     <div style="padding:8px;border-bottom:1px solid var(--border-default);background:var(--surface-sunken);font-size:13px;color:var(--text-secondary);">{{ sub.endLabel }}</div>
                     <div style="padding:8px;border-bottom:1px solid var(--border-default);background:var(--surface-sunken);font-size:13px;color:var(--text-secondary);">{{ sub.durationLabel }}</div>
+                    <div style="padding:8px;border-bottom:1px solid var(--border-default);background:var(--surface-sunken);font-size:13px;color:var(--text-secondary);">{{ sub.ownerLabel }}</div>
                   </div>
                 </sc-for>
               </sc-if>
@@ -1200,16 +1262,22 @@
                   <input type="date" value="{{ row.endValue }}" onChange="{{ row.onEndChange }}" style="box-sizing:border-box;font-family:var(--font-body);font-size:13px;padding:8px 10px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);outline:none;">
                 </label>
               </div>
+              <sc-if value="{{ row.showOwner }}" hint-placeholder-val="{{ true }}">
+                <label style="display:flex;flex-direction:column;gap:4px;">
+                  <span style="font-size:12px;color:var(--text-secondary);">Owner</span>
+                  <input type="text" value="{{ row.ownerText }}" onChange="{{ row.ownerOnChange }}" onBlur="{{ row.ownerOnBlur }}" onKeyDown="{{ row.ownerOnKeyDown }}" placeholder="Assign Owner" aria-label="Stage owner" autocomplete="off" spellcheck="false" style="box-sizing:border-box;font-family:var(--font-body);font-size:13px;padding:8px 10px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);outline:none;" style-focus="border-color:var(--water-blue);box-shadow:var(--focus-ring);">
+                </label>
+              </sc-if>
               <sc-if value="{{ row.hasHoliday }}" hint-placeholder-val="{{ false }}">
                 <span style="font-size:12px;font-weight:600;color:#8A5300;background:#FFF3D6;border:1px solid #F2D08A;padding:3px 8px;border-radius:var(--radius-sm);align-self:flex-start;">{{ row.holidayNote }}</span>
               </sc-if>
               <sc-if value="{{ row.hasSubs }}" hint-placeholder-val="{{ false }}">
                 <div style="display:flex;flex-direction:column;gap:8px;padding:10px;background:var(--surface-sunken);border-radius:var(--radius-sm);">
-                  <div style="font-size:12px;font-weight:600;color:var(--text-secondary);">Sub-stages · run in order unless you set a start date</div>
+                  <div style="font-size:12px;font-weight:600;color:var(--text-secondary);">Sub-stages and tasks · run in order unless you set a start date</div>
                   <sc-for list="{{ row.subs }}" as="sub" hint-placeholder-count="1">
                     <div style="display:flex;flex-direction:column;gap:4px;">
                       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-                        <input type="text" value="{{ sub.label }}" onChange="{{ sub.onLabelChange }}" placeholder="Sub-stage name" style="flex:1;min-width:120px;box-sizing:border-box;font-family:var(--font-body);font-size:13px;padding:6px 8px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);background:var(--surface-page);outline:none;">
+                        <input type="text" value="{{ sub.label }}" onChange="{{ sub.onLabelChange }}" placeholder="Sub-stage or task name" style="flex:1;min-width:120px;box-sizing:border-box;font-family:var(--font-body);font-size:13px;padding:6px 8px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);background:var(--surface-page);outline:none;">
                         <input type="number" min="1" value="{{ sub.amount }}" onChange="{{ sub.onAmountChange }}" style="width:56px;box-sizing:border-box;font-family:var(--font-body);font-size:13px;padding:6px 8px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);background:var(--surface-page);outline:none;">
                         <select value="{{ sub.unit }}" onChange="{{ sub.onUnitChange }}" style="box-sizing:border-box;font-family:var(--font-body);font-size:13px;padding:6px 8px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);background:var(--surface-page);cursor:pointer;">
                           <option value="days">days</option>
@@ -1227,6 +1295,10 @@
                           <span style="font-size:11px;color:var(--text-secondary);">End</span>
                           <input type="date" value="{{ sub.endValue }}" onChange="{{ sub.onEndChange }}" style="box-sizing:border-box;font-family:var(--font-body);font-size:13px;padding:6px 8px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);background:var(--surface-page);outline:none;">
                         </label>
+                        <label style="flex:1;min-width:120px;display:flex;flex-direction:column;gap:2px;">
+                          <span style="font-size:11px;color:var(--text-secondary);">Owner</span>
+                          <input type="text" value="{{ sub.ownerText }}" onChange="{{ sub.onOwnerChange }}" onBlur="{{ sub.onOwnerBlur }}" placeholder="Assign Owner" aria-label="Sub-stage or task owner" autocomplete="off" spellcheck="false" style="box-sizing:border-box;font-family:var(--font-body);font-size:13px;padding:6px 8px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);background:var(--surface-page);outline:none;width:100%;">
+                        </label>
                       </div>
                       <sc-if value="{{ sub.hasOffset }}" hint-placeholder-val="{{ false }}">
                         <button onClick="{{ sub.onClearStart }}" style="align-self:flex-start;background:none;border:none;padding:0;font-size:12px;font-family:var(--font-body);color:var(--text-link);cursor:pointer;">Start after previous sub-stage</button>
@@ -1239,7 +1311,7 @@
                 </div>
               </sc-if>
               <div style="display:flex;gap:16px;flex-wrap:wrap;">
-                <button onClick="{{ row.onAddSub }}" style="background:none;border:none;padding:0;font-size:13px;font-family:var(--font-body);color:var(--text-link);cursor:pointer;">+ Add sub-stage</button>
+                <button onClick="{{ row.onAddSub }}" style="background:none;border:none;padding:0;font-size:13px;font-family:var(--font-body);color:var(--text-link);cursor:pointer;">+ Add sub-stage or task</button>
               </div>
             </div>
           </sc-for>
@@ -1291,8 +1363,10 @@
                   <button onClick="{{ alt.onToggleMenu }}" title="Download" style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border-default);background:var(--surface-page);border-radius:var(--radius-sm);font-size:16px;line-height:1;letter-spacing:1px;color:var(--text-secondary);font-family:var(--font-body);cursor:pointer;">•••</button>
                   <sc-if value="{{ alt.menuOpen }}" hint-placeholder-val="{{ false }}">
                     <div style="position:absolute;right:0;top:38px;background:var(--surface-page);border:1px solid var(--border-default);border-radius:var(--radius-md);box-shadow:0 4px 16px rgba(0,0,0,0.12);min-width:170px;z-index:20;overflow:hidden;">
-                      <button onClick="{{ alt.onDownloadPng }}" style="display:block;width:100%;text-align:left;padding:10px 14px;border:none;background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">Download PNG</button>
-                      <button onClick="{{ alt.onDownloadCsv }}" style="display:block;width:100%;text-align:left;padding:10px 14px;border:none;background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;border-top:1px solid var(--border-default);">Download CSV</button>
+                      <button onClick="{{ alt.onDownloadCsv }}" style="display:block;width:100%;text-align:left;padding:10px 14px;border:none;background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">Download CSV</button>
+                      <div data-slack-send="1" style="padding:10px 14px 4px;border-top:1px solid var(--border-default);font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">Send in Slack</div>
+                      <button onClick="{{ alt.onDownloadPng }}" data-slack-send="1" style="display:block;width:100%;text-align:left;padding:8px 14px 8px 22px;border:none;background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">PNG picture</button>
+                      <button onClick="{{ alt.onDownloadCsv }}" data-slack-send="1" style="display:block;width:100%;text-align:left;padding:8px 14px 8px 22px;border:none;background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">CSV spreadsheet</button>
                     </div>
                   </sc-if>
                 </div>
@@ -1370,6 +1444,7 @@
                     Numeric dates
                   </button>
                   <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="secondary" size="sm" onClick="{{ alt.onCompareDownloadPng }}" hint-size="auto,32px"><span style="white-space:nowrap;">Download PNG</span></x-import>
+                  <button data-slack-send="1" data-png-skip="1" onClick="{{ alt.onCompareDownloadPng }}" style="height:32px;padding:0 12px;border:1px solid var(--border-default);border-radius:var(--radius-sm);background:var(--surface-page);font-family:var(--font-body);font-size:13px;font-weight:600;color:var(--text-primary);cursor:pointer;white-space:nowrap;">Send in Slack</button>
                 </div>
               </div>
               <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;">
@@ -1626,6 +1701,8 @@
           <sc-if value="{{ changelogMenuOpen }}" hint-placeholder-val="{{ false }}">
             <div style="position:absolute;right:0;top:38px;background:var(--surface-page);border:1px solid var(--border-default);border-radius:var(--radius-md);box-shadow:0 4px 16px rgba(0,0,0,0.12);min-width:170px;z-index:20;overflow:hidden;">
               <button onClick="{{ onChangelogDownloadClick }}" style="display:block;width:100%;text-align:left;padding:10px 14px;border:none;background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">Download CSV</button>
+              <div data-slack-send="1" style="padding:10px 14px 4px;border-top:1px solid var(--border-default);font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">Send in Slack</div>
+              <button onClick="{{ onChangelogDownloadClick }}" data-slack-send="1" style="display:block;width:100%;text-align:left;padding:8px 14px 8px 22px;border:none;background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">CSV spreadsheet</button>
             </div>
           </sc-if>
         </div>
@@ -1748,6 +1825,8 @@
             <sc-if value="{{ stageLogMenuOpen }}" hint-placeholder-val="{{ false }}">
               <div style="position:absolute;right:0;top:38px;background:var(--surface-page);border:1px solid var(--border-default);border-radius:var(--radius-md);box-shadow:0 4px 16px rgba(0,0,0,0.12);min-width:170px;z-index:20;overflow:hidden;">
                 <button onClick="{{ onStageLogDownloadClick }}" style="display:block;width:100%;text-align:left;padding:10px 14px;border:none;background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">Download CSV</button>
+                <div data-slack-send="1" style="padding:10px 14px 4px;border-top:1px solid var(--border-default);font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">Send in Slack</div>
+                <button onClick="{{ onStageLogDownloadClick }}" data-slack-send="1" style="display:block;width:100%;text-align:left;padding:8px 14px 8px 22px;border:none;background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">CSV spreadsheet</button>
               </div>
             </sc-if>
           </div>
@@ -1815,6 +1894,8 @@ const TEAM = {
   aiyoko: { name: 'Aiyoko', role: 'Photography' },
 };
 
+// People who can be picked as a project or stage owner (those with a login and a My Work page).
+const OWNER_KEYS = ['leif', 'cameron', 'ronan', 'bailey', 'kamil', 'megan', 'aiyoko'];
 const STAGE_DEFS = [
   { key: 'design', label: 'Design', detail: ['Initial concept', 'Brief / PRD', 'Concept refinement', 'Mechanical & functional design'] },
   { key: 'tooling', label: 'Tooling', detail: ['Contact manufacturer(s)', 'Confirm manufacturer ability/interest/initial agreement', 'Get tooling estimate (cost and time)', 'Confirm tooling agreement', 'Begin tooling'] },
@@ -1970,7 +2051,7 @@ function deadlineBadge(endDate, complete) {
   return null;
 }
 function lpSpan(n) { const a = Math.abs(n); const u = (k, w) => k + ' ' + w + (k === 1 ? '' : 's'); return a < 7 ? u(a, 'day') : a < 30 ? u(Math.floor(a / 7), 'week') : u(Math.floor(a / 30.44), 'month'); }
-const PERSISTED_KEYS = ['ownerOverride', 'productName', 'targetLaunch', 'projectStart', 'planMode', 'goalLaunch', 'amounts', 'units', 'stageComplete', 'startOverrides', 'stageAdjustMode', 'stageProgress', 'isLaunched', 'postLaunch', 'customStages', 'tab', 'doneTasks', 'secondaryAssignees', 'removedAssignees', 'checklistView', 'customTasks', 'dateChangeLog', 'challengeLog', 'stageDateOverrides', 'substages', 'sku', 'msrp', 'description', 'productImage', 'pricingTooling', 'pricingCogs', 'pricingSell', 'pricingMsrp', 'pricingUnitsPerMo', 'pricingMoq', 'pricingCalcMargin', 'pricingCalcCogs', 'pricingCalcRetail', 'pricingCalcVolume', 'category', 'productInfo', 'altTimelines', 'holidays', 'skipWeekends', 'launchManual'];
+const PERSISTED_KEYS = ['ownerOverride', 'productName', 'targetLaunch', 'projectStart', 'planMode', 'goalLaunch', 'amounts', 'units', 'stageComplete', 'startOverrides', 'stageAdjustMode', 'stageProgress', 'isLaunched', 'postLaunch', 'customStages', 'tab', 'doneTasks', 'secondaryAssignees', 'removedAssignees', 'checklistView', 'customTasks', 'dateChangeLog', 'challengeLog', 'stageDateOverrides', 'substages', 'sku', 'msrp', 'description', 'productImage', 'pricingTooling', 'pricingCogs', 'pricingSell', 'pricingMsrp', 'pricingUnitsPerMo', 'pricingMoq', 'pricingCalcMargin', 'pricingCalcCogs', 'pricingCalcRetail', 'pricingCalcVolume', 'category', 'productInfo', 'altTimelines', 'holidays', 'skipWeekends', 'launchManual', 'stageOwners', 'projectOwner', 'taskDue', 'dueDateLog', 'reminderLog'];
 // Optional: fill in to enable in-app Drive browsing + one-click file creation (Google Cloud OAuth client + API key with Drive & Picker APIs enabled).
 const DRIVE_CONFIG = { clientId: '', apiKey: '', appId: '' };
 const DRIVE_SLOTS = {
@@ -2092,6 +2173,8 @@ class Component extends DCLogic {
     influencesLaunch: true,
     subStages: [],
     ownerOverride: null,
+    stageOwners: {},
+    projectOwner: null,
     productName: 'New Product',
     category: '',
     targetLaunch: '',
@@ -2111,6 +2194,9 @@ class Component extends DCLogic {
     tab: 'timeline',
     openMessages: {},
     doneTasks: {},
+    taskDue: {},
+    dueDateLog: [],
+    reminderLog: [],
     secondaryAssignees: {},
     removedAssignees: {},
     customTasks: CHECKLIST_TASKS.map(t => ({ ...t, assignees: [...t.assignees] })),
@@ -2220,6 +2306,7 @@ class Component extends DCLogic {
   onPricingCalcMarginChange = (e) => this.setState({ pricingCalcMargin: e.target.value });
   onToggleNumericDates = () => { const on = !window.__LP_NUMERIC; window.__LP_NUMERIC = on; try { localStorage.setItem('lp-numeric-dates', on ? '1' : '0'); } catch (e) {} this.setState({ numericDatesSel: on }); };
   onToggleSettings = () => this.setState(st => ({ settingsOpen: !st.settingsOpen }));
+  onToggleHomeMyWork = () => { let on = false; try { on = localStorage.getItem('lp-home') !== 'mywork'; localStorage.setItem('lp-home', on ? 'mywork' : 'projects'); } catch (e) {} this.setState({ homeSel: on }); };
   setTlDefault = (mode) => { try { localStorage.setItem('lp-tl-default', mode); } catch (e) {} LP_TL_DEFAULT = mode; this.setState({ tlViewMode: mode, settingsOpen: false }); };
   setViewMode = (mode) => { try { localStorage.setItem('lp-view', mode); } catch (e) {} LP_CALM = mode === 'calm'; this.setState({ viewModeSel: mode, settingsOpen: false }); };
   onToggleLaunched = () => this.setState(st => ({ isLaunched: !st.isLaunched, launchManual: st.isLaunched ? 'active' : null, tab: !st.isLaunched ? 'postlaunch' : ((st.tab === 'postlaunch' || st.tab === 'gantt') ? 'timeline' : st.tab) }));
@@ -2316,6 +2403,7 @@ class Component extends DCLogic {
 
   async componentDidMount() {
     window.addEventListener('beforeunload', this.onBeforeUnload);
+    window.addEventListener('lp-profiles', () => this.setState({ profilesTick: Date.now() }));
     const { watchAuth } = await import('./firebase-db.js');
     watchAuth((user) => {
       this.setState({ authUser: user, authChecked: true });
@@ -2384,7 +2472,31 @@ class Component extends DCLogic {
       url.searchParams.set('project', id);
       window.history.replaceState({}, '', url);
     }
+    try { this.notifyAfterSave(st.lastSavedSnapshot, snapshot, id, entry.name, stages); } catch (e) { console.warn('Slack notices skipped', e); }
     this.setState({ projectId: id, lastSavedSnapshot: JSON.stringify(snapshot), lastSavedAt: entry.updatedAt });
+  };
+  // After a save, message the people it concerns (only those who switched that notice on in their profile):
+  // anyone newly made a stage or project owner, and the project owner when a stage or task was completed.
+  notifyAfterSave = (prevJson, next, id, name, stages) => {
+    if (!window.lpNotify || !prevJson) return;
+    let prev; try { prev = JSON.parse(prevJson); } catch (e) { return; }
+    const short = (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const base = { projectId: id, projectName: name };
+    const po = next.projectOwner && TEAM[next.projectOwner] ? next.projectOwner : '';
+    if (po && po !== prev.projectOwner) window.lpNotify(po, 'assigned', 'You are now the project owner of ' + name + '.', { ...base, heading: 'Project assigned by {from}' });
+    const pOwn = prev.stageOwners || {}, nOwn = next.stageOwners || {};
+    stages.forEach(s => {
+      const k = nOwn[s.key];
+      if (k && TEAM[k] && k !== pOwn[s.key]) window.lpNotify(k, 'assigned', 'You are now the owner of the ' + (s.label || '').trim() + ' stage, ' + short(s.start) + ' – ' + short(s.end) + '.',
+        { ...base, heading: 'Stage assigned by {from}', stage: (s.label || '').trim(), due: fmtISO(s.end) });
+    });
+    if (!po) return;
+    const wasDone = (snap, key) => !!(((snap.stageComplete || {})[key]) || (((snap.stageProgress || {})[key]) || {}).ended);
+    stages.forEach(s => { if (wasDone(next, s.key) && !wasDone(prev, s.key)) window.lpNotify(po, 'ownerDone', 'The ' + (s.label || '').trim() + ' stage was marked complete.', { ...base, heading: 'Stage completed by {from}', stage: (s.label || '').trim() }); });
+    const pd = prev.doneTasks || {}, nd = next.doneTasks || {};
+    const finished = (next.customTasks || []).filter(t => t && nd[t.id] && !pd[t.id]);
+    if (finished.length) window.lpNotify(po, 'ownerDone', finished.length === 1 ? 'Task completed: ' + finished[0].text : finished.length + ' tasks completed: ' + finished.slice(0, 5).map(t => t.text).join('; ') + (finished.length > 5 ? '…' : ''),
+      { ...base, heading: (finished.length === 1 ? 'Task' : 'Tasks') + ' completed by {from}' });
   };
 
   onExportSummary = () => {
@@ -2430,6 +2542,73 @@ class Component extends DCLogic {
     return st.targetLaunch || fmtISO(addDays(new Date(), 180));
   }
 
+  // Owners are assigned by typing @name. '' clears, null means the text doesn't name one person.
+  resolveOwner(text, exactOnly) {
+    const t = String(text || '').trim().replace(/^@+/, '').trim().toLowerCase();
+    if (!t) return '';
+    const keys = OWNER_KEYS.filter(k => TEAM[k]);
+    const full = (k) => TEAM[k].name.toLowerCase(), first = (k) => full(k).split(' ')[0];
+    const exact = keys.find(k => k === t || first(k) === t || full(k) === t);
+    if (exact || exactOnly) return exact || null;
+    const pre = keys.filter(k => first(k).startsWith(t) || full(k).startsWith(t));
+    return pre.length === 1 ? pre[0] : null;
+  }
+  setOwner(stageKey, v) {
+    if (stageKey == null) return this.setState({ projectOwner: v || null });
+    this.setState(x => { const n = { ...(x.calcOwners || x.stageOwners || {}) }; if (v) n[stageKey] = v; else delete n[stageKey]; return { calcOwners: n }; });
+  }
+  // Read-only view of who has a stage: its own owner, else the project owner.
+  // Clicking an owner opens the shared "Assign to…" pop-up. A task is added to this page's own checklist (saved with the project).
+  assignTo = (ownerKey, stageKey) => {
+    if (!ownerKey || !TEAM[ownerKey] || !window.lpAssign) return;
+    const pr = window.lpProfile ? window.lpProfile(ownerKey) : null;
+    const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    window.lpAssign({ ownerKey, ownerName: (pr && pr.name) || TEAM[ownerKey].name.split(' ')[0], projectId: this.state.projectId || '', projectName: this.state.productName || 'New Product',
+      stages: this.computeStages(false).map(s => ({ key: s.key, label: (s.label || '').trim() || 'Stage', end: iso(s.end) })), stageKey: stageKey || '',
+      onTask: (task, due) => this.setState(st => ({ customTasks: [...st.customTasks, task], taskDue: { ...(st.taskDue || {}), [task.id]: due } })) });
+  };
+  ownerInfo(stageKey, start, end) {
+    const st = this.state;
+    const po = st.projectOwner && TEAM[st.projectOwner] ? st.projectOwner : '';
+    const own = (st.stageOwners || {})[stageKey];
+    const k = own && TEAM[own] ? own : po;
+    const prof = k && window.lpProfile ? window.lpProfile(k) : null;
+    // Time off the owner has entered in their profile that overlaps this stage.
+    const sd = (iso) => new Date(iso + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const off = k && start && end && window.lpTimeOff ? window.lpTimeOff(k, fmtISO(start), fmtISO(end)) : [];
+    const offNote = off.length ? ' \u00b7 out ' + off.map(x => x.end && x.end !== x.start ? sd(x.start) + ' \u2013 ' + sd(x.end) : sd(x.start)).join(', ') : '';
+    return { key: k, ownerLabel: (k ? ((prof && prof.name) || TEAM[k].name.split(' ')[0]) : 'Unassigned') + offNote, ownerColor: k ? 'var(--text-primary)' : 'var(--text-secondary)' };
+  }
+  // @name field. With a stage key it edits the Edit Timeline draft; with null, the project owner.
+  ownerPicker(stageKey) {
+    const st = this.state;
+    const dk = stageKey == null ? '__project' : stageKey;
+    const handle = (k) => '@' + TEAM[k].name.split(' ')[0];
+    const po = st.projectOwner && TEAM[st.projectOwner] ? st.projectOwner : '';
+    const so = st.calcOwners || st.stageOwners || {};
+    const value = stageKey == null ? po : (so[stageKey] && TEAM[so[stageKey]] ? so[stageKey] : '');
+    const drafts = st.ownerDrafts || {};
+    const hasDraft = drafts[dk] !== undefined;
+    const dropDraft = () => this.setState(x => { const n = { ...(x.ownerDrafts || {}) }; delete n[dk]; return { ownerDrafts: n }; });
+    return {
+      value, effective: value || (stageKey == null ? '' : po),
+      text: hasDraft ? drafts[dk] : (value ? handle(value) : ''),
+      placeholder: 'Assign Owner',
+      onChange: (e) => {
+        const v = e.target.value; const r = this.resolveOwner(v, true);
+        if (r) { this.setOwner(stageKey, r); dropDraft(); }
+        else this.setState(x => ({ ownerDrafts: { ...(x.ownerDrafts || {}), [dk]: v } }));
+      },
+      onBlur: () => {
+        const d = (this.state.ownerDrafts || {})[dk];
+        if (d === undefined) return;
+        const r = this.resolveOwner(d, false);
+        if (r !== null) this.setOwner(stageKey, r);
+        dropDraft();
+      },
+      onKeyDown: (e) => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } else if (e.key === 'Escape') { dropDraft(); } },
+    };
+  }
   mainCal(st = this.state) { return makeCal(st.holidays, st.skipWeekends); }
   calcCal(st = this.state) { return makeCal(st.calcHolidays || st.holidays, st.calcSkipWeekends == null ? st.skipWeekends : st.calcSkipWeekends); }
   buildChain(amounts, units, overrides, mode, projectStartStr, stageDefs, subs = this.state.substages, cal = this.mainCal()) {
@@ -2631,6 +2810,7 @@ class Component extends DCLogic {
       ...(p.customStages ? { customStages: p.customStages } : {}),
       ...(p.substages ? { substages: p.substages } : {}),
       ...(p.holidays ? { holidays: p.holidays, skipWeekends: !!p.skipWeekends } : {}),
+      ...(p.stageOwners ? { stageOwners: p.stageOwners } : {}), calcOwners: null,
       calcHolidays: null, calcSkipWeekends: null,
       ...(rk.length ? {
         draftAmounts: drop(prevSt.draftAmounts), draftUnits: drop(prevSt.draftUnits), draftStartOverrides: drop(prevSt.draftStartOverrides),
@@ -3276,19 +3456,40 @@ class Component extends DCLogic {
       document.body.appendChild(a); a.click(); a.remove();
     } catch (e) { console.error(e); }
   };
+  // Picture of the Projected Timeline card, as a data URL. kind 'png' or 'jpeg'.
+  captureTimelineImage = async (kind = 'png', pixelRatio = 2) => {
+    if (!window.htmlToImage) await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js'; s.onload = res; s.onerror = () => rej(new Error('Could not load image exporter')); document.head.appendChild(s); });
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const head = document.getElementById('lp-projected-tl-head');
+    const card = head && head.parentElement;
+    if (!card) return '';
+    const opts = { pixelRatio, backgroundColor: '#ffffff', filter: n => !(n.dataset && n.dataset.pngSkip) };
+    return kind === 'jpeg' ? window.htmlToImage.toJpeg(card, { ...opts, quality: 0.9 }) : window.htmlToImage.toPng(card, opts);
+  };
   onTimelineDownloadPng = async () => {
     this.setState({ timelineMenuOpen: false });
     try {
-      if (!window.htmlToImage) await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js'; s.onload = res; s.onerror = () => rej(new Error('Could not load image exporter')); document.head.appendChild(s); });
-      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-      const head = document.getElementById('lp-projected-tl-head');
-      const card = head && head.parentElement;
-      if (!card) return;
-      const url = await window.htmlToImage.toPng(card, { pixelRatio: 2, backgroundColor: '#ffffff', filter: n => !(n.dataset && n.dataset.pngSkip) });
+      const url = await this.captureTimelineImage();
+      if (!url) return;
       const a = document.createElement('a');
       a.href = url; a.download = ((this.state.productName || 'Project').trim().replace(/[^\w\- ]+/g, '') || 'Project') + ' - Projected Timeline.png';
       document.body.appendChild(a); a.click(); a.remove();
     } catch (e) { console.error(e); }
+  };
+  // Posts the timeline picture to the team's Slack channel, after a pop-up to add a note and confirm.
+  onTimelineShareSlack = () => {
+    this.setState({ timelineMenuOpen: false });
+    const name = (this.state.productName || 'Project').trim() || 'Project';
+    window.lpSlackShareDialog({ title: 'Send in Slack', note: name + ' — Projected Timeline (picture)', send: async (comment, toEmail) => {
+      // Keep the picture under the bridge's size limit: PNG first, then JPEG, then a smaller JPEG.
+      const fits = (u) => u && u.length < 5000000;
+      let img = await this.captureTimelineImage('png', 2);
+      if (!fits(img)) img = await this.captureTimelineImage('jpeg', 2);
+      if (!fits(img)) img = await this.captureTimelineImage('jpeg', 1);
+      if (!fits(img)) return { ok: false, error: 'The timeline picture is too large to send.' };
+      const link = this.state.projectId && /^https:/.test(location.href) ? new URL('planner.html?project=' + encodeURIComponent(this.state.projectId), location.href).href : '';
+      return window.lpSlack('share', { image: img, filename: name.replace(/[^\w\- ]+/g, '') + ' - Projected Timeline', title: name + ' — Projected Timeline', comment, toEmail, link });
+    } });
   };
   onTimelineDownloadCsv = () => { this.onExportTimeline(); this.setState({ timelineMenuOpen: false }); };
   onToggleSummaryMenu = () => this.setState(st => ({ summaryMenuOpen: !st.summaryMenuOpen }));
@@ -3359,15 +3560,15 @@ class Component extends DCLogic {
   onTogglePricingCalcMenu = () => this.setState(st => ({ pricingCalcMenuOpen: !st.pricingCalcMenuOpen }));
   onPricingCalcDownloadCsvClick = () => { this.onExportPricingCalcCsv(); this.setState({ pricingCalcMenuOpen: false }); };
   onPricingCalcDownloadPdfClick = () => { this.onExportPricingCalcPdf(); this.setState({ pricingCalcMenuOpen: false }); };
-  onOpenCalculator = () => this.setState(st => ({ altEditId: null, calculatorOpen: true, calcHolidays: null, calcSkipWeekends: null, holidayEditId: null, holidayDraftDate: '', holidayDraftEnd: '', holidayDraftName: '', ...(this._calcSeed = this.calcSeed()), calcRemoved: {}, calcStages: st.customStages.map(s => ({ ...s })), calcSubstages: JSON.parse(JSON.stringify(st.substages || {})) }));
+  onOpenCalculator = () => this.setState(st => ({ altEditId: null, calculatorOpen: true, calcHolidays: null, calcSkipWeekends: null, holidayEditId: null, holidayDraftDate: '', holidayDraftEnd: '', holidayDraftName: '', ...(this._calcSeed = this.calcSeed()), calcOwners: { ...(st.stageOwners || {}) }, ownerDrafts: {}, calcRemoved: {}, calcStages: st.customStages.map(s => ({ ...s })), calcSubstages: JSON.parse(JSON.stringify(st.substages || {})) }));
   onCalcAddSub = (stageKey) => this.setState(st => {
     const subs = { ...(st.calcSubstages || {}) };
-    subs[stageKey] = [...(subs[stageKey] || []), { key: 'sub_' + Math.random().toString(36).slice(2, 8), label: 'New Sub-stage', amount: 1, unit: 'weeks' }];
+    subs[stageKey] = [...(subs[stageKey] || []), { key: 'sub_' + Math.random().toString(36).slice(2, 8), label: 'New sub-stage or task', amount: 1, unit: 'weeks' }];
     return { calcSubstages: subs };
   });
   onCalcSubChange = (stageKey, subKey, patch) => this.setState(st => {
     const subs = { ...(st.calcSubstages || {}) };
-    subs[stageKey] = (subs[stageKey] || []).map(x => x.key === subKey ? { ...x, ...patch } : x);
+    subs[stageKey] = (subs[stageKey] || []).map(x => { if (x.key !== subKey) return x; const n = { ...x, ...patch }; Object.keys(n).forEach(k => { if (n[k] === undefined) delete n[k]; }); return n; });
     return { calcSubstages: subs };
   });
   onCalcRemoveSub = (stageKey, subKey) => this.setState(st => {
@@ -3408,6 +3609,7 @@ class Component extends DCLogic {
     if (st.calcSubstages && j(st.calcSubstages) !== j(st.substages)) return true;
     if (st.calcHolidays && JSON.stringify(st.calcHolidays) !== JSON.stringify(st.holidays || [])) return true;
     if (st.calcSkipWeekends != null && !!st.calcSkipWeekends !== !!st.skipWeekends) return true;
+    if (st.calcOwners && j(filled(st.calcOwners)) !== j(filled(st.stageOwners))) return true;
     return false;
   }
   onCalcToggleSkipWeekends = () => this.setState(st => ({ calcSkipWeekends: !(st.calcSkipWeekends == null ? !!st.skipWeekends : st.calcSkipWeekends) }));
@@ -3424,7 +3626,7 @@ class Component extends DCLogic {
   onEditHoliday = (x) => this.setState({ holidayEditId: x.date + (x.end ? '_' + x.end : ''), holidayDraftDate: x.date, holidayDraftEnd: x.end || '', holidayDraftName: x.name || '' });
   onCancelEditHoliday = () => this.setState({ holidayEditId: null, holidayDraftDate: '', holidayDraftEnd: '', holidayDraftName: '' });
   onRemoveHoliday = (id) => this.setState(st => ({ ...(st.holidayEditId === id ? { holidayEditId: null, holidayDraftDate: '', holidayDraftEnd: '', holidayDraftName: '' } : {}), calcHolidays: (st.calcHolidays || st.holidays || []).filter(x => (x.date + (x.end ? '_' + x.end : '')) !== id) }));
-  onCloseCalculator = () => { if (this.isCalcDirty()) this.setState({ calcExitConfirmOpen: true }); else this.setState({ calculatorOpen: false, altEditId: null }); };
+  onCloseCalculator = () => { if (this.isCalcDirty()) this.setState({ calcExitConfirmOpen: true }); else this.setState({ calculatorOpen: false, altEditId: null, calcOwners: null, ownerDrafts: {} }); };
   altEditSnap() { const st = this.state; return JSON.stringify([st.calcAmounts, st.calcUnits, st.calcStartOverrides, st.calcRemoved, st.calcStages, st.calcSubstages, st.calcHolidays, st.calcSkipWeekends, st.altEditName, st.altEditNotes]); }
   altCalcState(alt, pinAll = true) {
     const st = this.state;
@@ -3498,8 +3700,8 @@ class Component extends DCLogic {
     this.onCloseCalculator();
   };
   onCalcExitKeepEditing = () => this.setState({ calcExitConfirmOpen: false });
-  onCalcExitDiscard = () => this.setState({ altEditId: null, calcHolidays: null, calcSkipWeekends: null, calcExitConfirmOpen: false, calculatorOpen: false, calcStages: null, calcSubstages: null, calcRemoved: {}, calcStartOverrides: {} });
-  onResetCalculator = () => { const ea = this.state.altEditId && (this.state.altTimelines || []).find(a => a.id === this.state.altEditId); if (ea) return this.setState({ ...this.altCalcState(ea, false), altEditName: ea.name, altEditNotes: ea.notes || '' }); this.setState(st => ({ calcHolidays: null, calcSkipWeekends: null, ...(this._calcSeed = this.calcSeed()), calcRemoved: {}, calcStages: st.customStages.map(s => ({ ...s })), calcSubstages: JSON.parse(JSON.stringify(st.substages || {})) })); };
+  onCalcExitDiscard = () => this.setState({ calcOwners: null, ownerDrafts: {}, altEditId: null, calcHolidays: null, calcSkipWeekends: null, calcExitConfirmOpen: false, calculatorOpen: false, calcStages: null, calcSubstages: null, calcRemoved: {}, calcStartOverrides: {} });
+  onResetCalculator = () => { const ea = this.state.altEditId && (this.state.altTimelines || []).find(a => a.id === this.state.altEditId); if (ea) return this.setState({ ...this.altCalcState(ea, false), altEditName: ea.name, altEditNotes: ea.notes || '' }); this.setState(st => ({ calcHolidays: null, calcSkipWeekends: null, ...(this._calcSeed = this.calcSeed()), calcOwners: { ...(st.stageOwners || {}) }, ownerDrafts: {}, calcRemoved: {}, calcStages: st.customStages.map(s => ({ ...s })), calcSubstages: JSON.parse(JSON.stringify(st.substages || {})) })); };
   onCalcAmountChange = (key, val) => { const n = Math.max(1, parseInt(val, 10) || 1); this.setState(st => ({ calcAmounts: { ...st.calcAmounts, [key]: n } })); };
   onCalcUnitChange = (key, val) => this.setState(st => ({ calcUnits: { ...st.calcUnits, [key]: val } }));
   onCalcStartChange = (key, val) => this.setState(st => ({ calcStartOverrides: { ...st.calcStartOverrides, [key]: val } }));
@@ -3567,13 +3769,16 @@ class Component extends DCLogic {
     const newHolidays = st.calcHolidays || st.holidays || [];
     const newSkip = st.calcSkipWeekends == null ? !!st.skipWeekends : !!st.calcSkipWeekends;
     const calChanged = JSON.stringify(newHolidays) !== JSON.stringify(st.holidays || []) || newSkip !== !!st.skipWeekends;
+    const newOwners = {};
+    Object.keys(st.calcOwners || st.stageOwners || {}).sort().forEach(k => { const v = (st.calcOwners || st.stageOwners)[k]; if (v && !removeKeys.includes(k)) newOwners[k] = v; });
+    const ownersChanged = JSON.stringify(newOwners) !== JSON.stringify(Object.keys(st.stageOwners || {}).sort().reduce((o, k) => { if (st.stageOwners[k]) o[k] = st.stageOwners[k]; return o; }, {}));
     if (!diffs.length) {
-      if (subsChanged || orderChanged || calChanged) this.setState({ holidays: newHolidays, skipWeekends: newSkip, calcHolidays: null, calcSkipWeekends: null, calculatorOpen: false, substages: newSubs, customStages: newCustomStages, amounts: newAmounts, units: newUnits, stageDateOverrides: newDateOverrides, calcSubstages: null, calcStages: null }, () => { this.persistProject(); runAlt(); });
-      else this.setState({ calculatorOpen: false, calcHolidays: null, calcSkipWeekends: null }, runAlt);
+      if (subsChanged || orderChanged || calChanged || ownersChanged) this.setState({ stageOwners: newOwners, calcOwners: null, holidays: newHolidays, skipWeekends: newSkip, calcHolidays: null, calcSkipWeekends: null, calculatorOpen: false, substages: newSubs, customStages: newCustomStages, amounts: newAmounts, units: newUnits, stageDateOverrides: newDateOverrides, calcSubstages: null, calcStages: null }, () => { this.persistProject(); runAlt(); });
+      else this.setState({ calculatorOpen: false, calcHolidays: null, calcSkipWeekends: null, calcOwners: null }, runAlt);
       return;
     }
     this._persistAfterReason = true;
-    this.setState({ calculatorOpen: false, pendingDateChange: { amounts: newAmounts, units: newUnits, startOverrides: st.startOverrides, stageDateOverrides: newDateOverrides, removeKeys, customStages: newCustomStages, substages: newSubs, holidays: newHolidays, skipWeekends: newSkip, diffs }, changeReasonText: prefill });
+    this.setState({ calculatorOpen: false, pendingDateChange: { amounts: newAmounts, units: newUnits, startOverrides: st.startOverrides, stageDateOverrides: newDateOverrides, removeKeys, customStages: newCustomStages, substages: newSubs, holidays: newHolidays, skipWeekends: newSkip, stageOwners: newOwners, diffs }, changeReasonText: prefill });
   };
   onOpenAltName = () => this.setState(st => ({ altNameOpen: true, altNotesDraft: '', altNameDraft: 'Alternative ' + (((st.altTimelines || []).length) + 1) }));
   onAltNameCancel = () => this.setState({ altNameOpen: false });
@@ -3788,8 +3993,9 @@ class Component extends DCLogic {
           hasSubs: subList.length > 0, expanded, chevron: expanded ? '▾' : '▸', onToggleExpand: () => this.onToggleStageExpanded(s.key),
           subCountLabel: subList.length + ' sub-stage' + (subList.length === 1 ? '' : 's'),
           subExtended: !!s.extendedBySubs, subExtendedNote: s.extendedBySubs ? 'Extended by sub-stages (planned ' + s.ownDays + ' days)' : '',
-          subRows: subList.map(x => ({ key: x.key, label: x.label, startLabel: fmtDate(x.start), endLabel: fmtDate(x.end), durationLabel: durLabel(x.amount, x.unit) })),
+          subRows: subList.map(x => { const k = x.owner && TEAM[x.owner] ? x.owner : ''; const pr = k && window.lpProfile ? window.lpProfile(k) : null; return { key: x.key, label: x.label, startLabel: fmtDate(x.start), endLabel: fmtDate(x.end), durationLabel: durLabel(x.amount, x.unit), ownerLabel: k ? ((pr && pr.name) || TEAM[k].name.split(' ')[0]) : '' }; }),
           durationLabel: durLabel(s.amount, s.unit),
+          ...(() => { const oi = this.ownerInfo(s.key, s.start, s.end); return { ownerLabel: oi.ownerLabel, ownerColor: oi.ownerColor, ownerCur: oi.key ? 'pointer' : 'default', onAssignOwner: () => this.assignTo(oi.key, s.key) }; })(),
           hasPlainBadge: !!badge && !badgeIsLink, badgeIsLink, onBadgeClick: () => this.goToActualDates(s.key), hasBadge: !!badge, badgeLabel: badge ? badge.label : '', badgeBg: badge ? badge.bg : '', badgeColor: badge ? badge.color : '',
           textColor: st.stageComplete[s.key] ? 'var(--text-secondary)' : 'var(--text-primary)' };
       }),
@@ -3846,7 +4052,7 @@ class Component extends DCLogic {
       rows.push({ key: 'launch', label: 'Launch', startLabel: fmtDate(lastEnd), endLabel: fmtDate(lastEnd), durationLabel: '—', hasBadge: false, badgeLabel: '', badgeBg: '', badgeColor: '', textColor: 'var(--text-primary)' });
       return rows;
     })();
-    const timelineRows = timelineRowsRaw.map(r => ({ ...r, rowBg: r.rowBg || 'transparent', isNow: !!r.isNow, hasHoliday: !!r.hasHoliday, holidayNote: r.holidayNote || '' }));
+    const timelineRows = timelineRowsRaw.map(r => ({ ...r, rowBg: r.rowBg || 'transparent', ownerLabel: r.ownerLabel || '', ownerColor: r.ownerColor || 'var(--text-secondary)', isNow: !!r.isNow, hasHoliday: !!r.hasHoliday, holidayNote: r.holidayNote || '' }));
     const calRulesParts = [...(st.skipWeekends ? ['Weekends skipped'] : []), ...((st.holidays || []).length ? [(st.holidays.length) + ' holiday' + (st.holidays.length === 1 ? '' : 's') + ' blocked'] : [])];
     const timelineVersionSummary = tlUpdateCount === 0 ? 'Original timeline · never updated'
       : 'Updated ' + tlUpdateCount + ' time' + (tlUpdateCount === 1 ? '' : 's') + ' · last changed ' + tlFmtStamp(tlVersions[tlVersions.length - 1].group.timestamp);
@@ -4254,6 +4460,22 @@ class Component extends DCLogic {
       stages,
       overviewRows,
       settingsOpen: !!st.settingsOpen, onToggleSettings: this.onToggleSettings,
+      ...(() => {
+        // Completed reminders and moved due dates, written by the dashboard page; newest first.
+        const day = (v) => { const d = new Date(String(v || '').length <= 10 ? v + 'T00:00:00' : v); return isNaN(d) ? '?' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); };
+        const nm = (k) => { const pr = window.lpProfile ? window.lpProfile(k) : null; return (pr && pr.name) || (TEAM[k] ? TEAM[k].name.split(' ')[0] : String(k || 'someone').split('@')[0]); };
+        const rl = (Array.isArray(st.reminderLog) ? st.reminderLog : []).slice().reverse();
+        const dl = (Array.isArray(st.dueDateLog) ? st.dueDateLog : []).slice().reverse();
+        return {
+          reminderLogTitle: 'Completed reminders (' + rl.length + ')', reminderLogEmpty: !rl.length,
+          reminderLogRows: rl.map((r, i) => ({ key: (r.id || '') + i, text: r.text + (r.stage ? ' · ' + r.stage : ''),
+            meta: 'Completed ' + day(r.completedAt) + ' by ' + nm(r.completedBy) + (r.due ? ' · was due ' + day(r.due) : '') + (r.from && r.from !== r.completedBy ? ' · sent by ' + nm(r.from) : '') })),
+          dueLogTitle: 'Due date changes (' + dl.length + ')', dueLogEmpty: !dl.length,
+          dueLogRows: dl.map((e, i) => ({ key: (e.id || '') + i, text: (e.kind === 'reminder' ? 'Reminder: ' : 'Task: ') + e.label + (e.stage ? ' · ' + e.stage : ''),
+            meta: day(e.oldDue) + ' → ' + day(e.newDue) + ' · ' + nm(e.by) + ', ' + day(e.timestamp) })),
+        };
+      })(),
+      ...(() => { let on = false; try { on = localStorage.getItem('lp-home') === 'mywork'; } catch (e) {} return { homeMyWorkOn: on, homeMyWorkTrack: on ? 'var(--water-blue)' : 'var(--neutral-300)', homeMyWorkKnob: on ? '16px' : '2px', onToggleHomeMyWork: this.onToggleHomeMyWork }; })(),
       tlDefaultOptions: [
         { key: 'table', label: 'Table', desc: 'Projected Timeline opens as a list of stages and dates.' },
         { key: 'chart', label: 'Visual', desc: 'Projected Timeline opens as a bar chart.' },
@@ -4348,6 +4570,15 @@ class Component extends DCLogic {
         { label: 'Cameron Albright', value: 'cameron' },
       ],
       onOwnerChange: (e) => this.setState({ ownerOverride: e.target.value }),
+      ...(() => {
+        const po = this.ownerPicker(null);
+        const rows = stagesComputed.map(s => { const oi = this.ownerInfo(s.key, s.start, s.end); return { key: s.key, label: (s.label || '').trim() || 'Stage', ownerLabel: oi.ownerLabel, ownerColor: oi.ownerColor, ownerCur: oi.key ? 'pointer' : 'default', onAssignOwner: () => this.assignTo(oi.key, s.key), owned: !!oi.key, rangeLabel: fmtDate(s.start) + ' \u2013 ' + fmtDate(s.end) }; });
+        return {
+          ...(() => { const k = st.projectOwner && TEAM[st.projectOwner] ? st.projectOwner : ''; const pr = k && window.lpProfile ? window.lpProfile(k) : null; return { hasProjectOwner: !!k, assignProjectOwnerLabel: k ? 'Assign ' + ((pr && pr.name) || TEAM[k].name.split(' ')[0]) + ' a reminder or task' : '', onAssignProjectOwner: () => this.assignTo(k, '') }; })(),
+          projectOwnerText: po.text, projectOwnerPlaceholder: po.placeholder, onProjectOwnerChange: po.onChange, onProjectOwnerBlur: po.onBlur, onProjectOwnerKeyDown: po.onKeyDown,
+          stageOwnerRows: rows, ownersStat: rows.filter(r => r.owned).length + ' of ' + rows.length + ' stages have an owner',
+        };
+      })(),
       organizeOptions: [{ label: 'By stage', value: 'stage' }, { label: 'By assignee', value: 'assignee' }],
       checklistView: st.checklistView,
       onChecklistViewChange: this.onChecklistViewChange,
@@ -4539,12 +4770,17 @@ class Component extends DCLogic {
             onAmountChange: (e) => this.onCalcSubChange(s.key, x.key, { amount: Math.max(1, parseInt(e.target.value, 10) || 1) }),
             onUnitChange: (e) => this.onCalcSubChange(s.key, x.key, { unit: e.target.value }),
             onRemove: () => this.onCalcRemoveSub(s.key, x.key),
+            // Owner: type @name. An exact name sets it as you type; a partial one is settled when you leave the field.
+            ownerText: x.ownerDraft !== undefined ? x.ownerDraft : (x.owner && TEAM[x.owner] ? '@' + TEAM[x.owner].name.split(' ')[0] : ''),
+            onOwnerChange: (e) => { const v = e.target.value, r = this.resolveOwner(v, true); this.onCalcSubChange(s.key, x.key, r ? { owner: r, ownerDraft: undefined } : { ownerDraft: v }); },
+            onOwnerBlur: () => { if (x.ownerDraft === undefined) return; const r = this.resolveOwner(x.ownerDraft, false); this.onCalcSubChange(s.key, x.key, r === null ? { ownerDraft: undefined } : { owner: r || undefined, ownerDraft: undefined }); },
           })),
           hasSubs: !!((st.calcSubstages || st.substages || {})[s.key] || []).length,
           subExtended: !!s.extendedBySubs,
           ...(() => { const hl = holidaysIn(s.start, s.end, calcCal); return { hasHoliday: hl.length > 0, holidayNote: holidayNote(hl) }; })(),
           subNote: s.extendedBySubs ? 'Sub-stages run ' + s.subDays + ' days, so ' + s.label + ' is extended from ' + s.ownDays + ' to ' + s.subDays + ' days.' : '',
           key: s.key, label: s.label, startValue: fmtISO(s.start), endValue: fmtISO(s.end),
+          ...(() => { const pk = this.ownerPicker(s.key); return { showOwner: !st.altEditId, ownerText: pk.text, ownerOnChange: pk.onChange, ownerOnBlur: pk.onBlur, ownerOnKeyDown: pk.onKeyDown }; })(),
           amount: String(s.amount), unit: s.unit,
           onStartChange: (e) => this.onCalcStartChange(s.key, e.target.value),
           onEndChange: (e) => this.onCalcEndChange(s.key, s.start, e.target.value),
@@ -4553,7 +4789,7 @@ class Component extends DCLogic {
         }));
       })(),
       onToggleTimelineMenu: this.onToggleTimelineMenu,
-      onTimelineDownloadCsv: this.onTimelineDownloadCsv, onTimelineDownloadPng: this.onTimelineDownloadPng,
+      onTimelineDownloadCsv: this.onTimelineDownloadCsv, onTimelineDownloadPng: this.onTimelineDownloadPng, onTimelineShareSlack: this.onTimelineShareSlack, slackOn: !!(window.lpSlackOn && window.lpSlackOn()),
       onToggleStageEditor: this.onToggleStageEditor,
       onCloseStageEditor: this.onCloseStageEditor,
       onToggleExportMenu: this.onToggleExportMenu,

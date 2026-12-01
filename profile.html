@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+<script src="./profile.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="aquor-ds/tokens/colors.css">
+  <link rel="stylesheet" href="aquor-ds/tokens/typography.css">
+  <link rel="stylesheet" href="aquor-ds/tokens/spacing.css">
+  <link rel="stylesheet" href="aquor-ds/tokens/base.css">
+  <link rel="stylesheet" href="aquor-ds/styles.css">
+  <script src="aquor-ds/_ds_bundle.js"></script>
+  <style>
+    body{margin:0;background:var(--surface-sunken);font-family:var(--font-body);}
+    a{color:var(--text-link);}
+    a:hover{color:var(--text-link-hover);}
+    .lp-photo{position:relative;width:88px;height:88px;padding:0;border:none;border-radius:50%;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;background:var(--water-blue);color:#fff;font-family:var(--font-body);font-weight:700;font-size:32px;line-height:1;cursor:pointer;}
+    .lp-photo-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;box-sizing:border-box;background:rgba(0,0,0,0.55);color:#fff;font-size:12px;font-weight:600;line-height:1.25;opacity:0;transition:opacity 0.12s;}
+    .lp-photo:hover .lp-photo-hint,.lp-photo:focus-visible .lp-photo-hint{opacity:1;}
+    .lp-photo:focus-visible{outline:none;box-shadow:var(--focus-ring);}
+    @media (max-width:760px){
+      div[style*="max-width:760px"]{padding-left:16px!important;padding-right:16px!important;}
+      div[style*="max-width:1000px"]{padding-left:16px!important;padding-right:16px!important;}
+      div[style*="font-size:var(--text-h2-size)"]{font-size:26px!important;}
+    }
+  </style>
+</helmet>
+<div style="min-height:100vh;background:var(--surface-sunken);">
+  <div style="background:var(--surface-page);border-bottom:1px solid var(--border-default);">
+    <div style="max-width:1000px;margin:0 auto;padding:24px 32px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+      <a href="index.html" title="Back to all projects" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--text-primary);cursor:pointer;" style-hover="color:var(--water-blue);">
+        <img src="aquor-ds/aquor-logo-primary.png" alt="Aquor" style="height:28px;width:auto;display:block;">
+        <div style="width:1px;height:24px;background:var(--border-default);"></div>
+        <div style="font-family:var(--font-display);font-weight:600;font-size:23px;color:inherit;">Launch Planner</div>
+      </a>
+      <sc-if value="{{ authUser }}" hint-placeholder-val="{{ false }}">
+        <div style="margin-left:auto;display:flex;align-items:center;gap:16px;">
+          <a href="index.html" style="font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;">All projects</a>
+          <lp-settings></lp-settings>
+          <lp-profile></lp-profile>
+          <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="secondary" size="sm" onClick="{{ onSignOut }}" hint-size="auto,32px">Sign out</x-import>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+
+  <div style="max-width:760px;margin:0 auto;padding:32px;display:flex;flex-direction:column;gap:20px;box-sizing:border-box;">
+
+    <sc-if value="{{ needsAuth }}" hint-placeholder-val="{{ false }}">
+      <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" hint-size="100%,auto">
+        <div style="text-align:center;padding:24px;color:var(--text-secondary);font-size:15px;">You're signed out. <a href="index.html">Sign in on the projects page</a> to edit your profile.</div>
+      </x-import>
+    </sc-if>
+
+    <sc-if value="{{ authUser }}" hint-placeholder-val="{{ true }}">
+    <sc-if value="{{ loadError }}" hint-placeholder-val="{{ false }}">
+      <div style="padding:12px 16px;border-radius:var(--radius-md);background:#fdecea;color:var(--status-danger);font-size:14px;overflow-wrap:anywhere;">{{ loadError }}</div>
+    </sc-if>
+
+    <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" hint-size="100%,auto">
+      <div style="display:flex;flex-direction:column;gap:2px;">
+        <div style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">My Profile</div>
+        <div style="font-size:13px;color:var(--text-secondary);overflow-wrap:anywhere;">{{ authUserEmail }}</div>
+      </div>
+
+      <div style="margin-top:18px;display:flex;flex-direction:column;align-items:flex-start;gap:10px;">
+        <button class="lp-photo" onClick="{{ onPickPhoto }}" title="{{ photoBtnLabel }}" aria-label="{{ photoBtnLabel }}">
+          <sc-if value="{{ hasPhoto }}" hint-placeholder-val="{{ false }}"><img src="{{ photo }}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;"></sc-if>
+          <sc-if value="{{ noPhoto }}" hint-placeholder-val="{{ true }}"><span>{{ initials }}</span></sc-if>
+          <span class="lp-photo-hint">{{ photoBtnLabel }}</span>
+        </button>
+        <sc-if value="{{ hasPhoto }}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{ onRemovePhoto }}" style="border:none;background:none;padding:0;font-size:13px;font-weight:600;font-family:var(--font-body);color:var(--text-link);cursor:pointer;">Remove photo</button>
+        </sc-if>
+        <input id="lp-photo-file" type="file" accept="image/*" onChange="{{ onPhotoFile }}" style="display:none;">
+      </div>
+
+      <div style="margin-top:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;">
+        <label style="display:flex;flex-direction:column;gap:6px;min-width:0;"><span style="font-size:13px;font-weight:600;color:var(--text-primary);">Preferred name</span>
+          <input value="{{ name }}" onChange="{{ onNameChange }}" placeholder="Your name as you want it shown" maxlength="60" autocomplete="off" style="width:100%;box-sizing:border-box;font-family:var(--font-body);font-size:15px;padding:10px 12px;border-radius:var(--radius-md);border:1px solid var(--neutral-300);background:#fff;color:var(--text-primary);outline:none;" style-focus="border-color:var(--water-blue);box-shadow:var(--focus-ring);">
+        </label>
+        <label style="display:flex;flex-direction:column;gap:6px;min-width:0;"><span style="font-size:13px;font-weight:600;color:var(--text-primary);">Role</span>
+          <input value="{{ role }}" onChange="{{ onRoleChange }}" placeholder="e.g. Product Designer" maxlength="80" autocomplete="off" style="width:100%;box-sizing:border-box;font-family:var(--font-body);font-size:15px;padding:10px 12px;border-radius:var(--radius-md);border:1px solid var(--neutral-300);background:#fff;color:var(--text-primary);outline:none;" style-focus="border-color:var(--water-blue);box-shadow:var(--focus-ring);">
+        </label>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:12px;padding-top:20px;margin-top:20px;border-top:1px solid var(--border-default);">
+        <div style="display:flex;flex-direction:column;gap:2px;">
+          <div style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">Slack notifications</div>
+          <div style="font-size:13px;color:var(--text-secondary);">Choose what the Launch Planner app may message you about in Slack. Everything is off until you switch it on.</div>
+        </div>
+        <sc-for list="{{ notifyRows }}" as="n" hint-placeholder-count="5">
+          <button role="switch" aria-checked="{{ n.on }}" onClick="{{ n.onToggle }}" style="display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:10px 12px;border:1px solid var(--border-default);background:var(--surface-page);border-radius:var(--radius-sm);cursor:pointer;font-family:var(--font-body);text-align:left;">
+            <span style="display:flex;flex-direction:column;gap:2px;">
+              <span style="font-size:14px;font-weight:700;color:var(--text-primary);">{{ n.label }}</span>
+              <span style="font-size:12px;color:var(--text-secondary);line-height:1.4;">{{ n.desc }}</span>
+            </span>
+            <span style="position:relative;width:32px;height:18px;border-radius:9px;background:{{ n.track }};transition:background 0.15s;flex-shrink:0;"><span style="position:absolute;top:2px;left:{{ n.knob }};width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,0.2);transition:left 0.15s;"></span></span>
+          </button>
+        </sc-for>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:12px;padding-top:20px;margin-top:20px;border-top:1px solid var(--border-default);">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;">
+          <div style="display:flex;flex-direction:column;gap:2px;">
+            <div style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">Out of office</div>
+            <div style="font-size:13px;color:var(--text-secondary);">Dates you'll be away. Shown beside stages you own that overlap them.</div>
+          </div>
+          <button onClick="{{ onAddOoo }}" style="height:32px;padding:0 12px;border:1px solid var(--border-default);background:var(--surface-page);border-radius:var(--radius-sm);font-size:13px;font-weight:600;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;" style-hover="background:var(--surface-sunken);border-color:var(--neutral-600);">+ Add dates</button>
+        </div>
+        <sc-if value="{{ oooEmpty }}" hint-placeholder-val="{{ true }}">
+          <div style="font-size:13px;color:var(--text-secondary);padding:12px 14px;border:1px dashed var(--neutral-300);border-radius:var(--radius-md);">No time off added.</div>
+        </sc-if>
+        <sc-for list="{{ oooRows }}" as="row" hint-placeholder-count="0">
+          <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;">
+            <label style="display:flex;flex-direction:column;gap:4px;"><span style="font-size:12px;color:var(--text-secondary);">First day out</span>
+              <input type="date" value="{{ row.start }}" onChange="{{ row.onStart }}" style="box-sizing:border-box;font-family:var(--font-body);font-size:14px;padding:9px 10px;border-radius:var(--radius-md);border:1px solid {{ row.border }};background:#fff;color:var(--text-primary);outline:none;">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:4px;"><span style="font-size:12px;color:var(--text-secondary);">Last day out</span>
+              <input type="date" value="{{ row.end }}" onChange="{{ row.onEnd }}" style="box-sizing:border-box;font-family:var(--font-body);font-size:14px;padding:9px 10px;border-radius:var(--radius-md);border:1px solid {{ row.border }};background:#fff;color:var(--text-primary);outline:none;">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:160px;"><span style="font-size:12px;color:var(--text-secondary);">Note (optional)</span>
+              <input value="{{ row.note }}" onChange="{{ row.onNote }}" placeholder="e.g. Vacation" maxlength="80" autocomplete="off" style="width:100%;box-sizing:border-box;font-family:var(--font-body);font-size:14px;padding:9px 10px;border-radius:var(--radius-md);border:1px solid var(--neutral-300);background:#fff;color:var(--text-primary);outline:none;">
+            </label>
+            <button onClick="{{ row.onRemove }}" title="Remove" aria-label="Remove dates" style="width:36px;height:38px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);font-size:20px;line-height:1;color:var(--text-secondary);cursor:pointer;font-family:var(--font-body);" style-hover="background:#fdecea;color:var(--status-danger);">×</button>
+          </div>
+        </sc-for>
+      </div>
+
+      <sc-if value="{{ error }}" hint-placeholder-val="{{ false }}">
+        <div style="margin-top:16px;font-size:13px;color:var(--status-danger);overflow-wrap:anywhere;">{{ error }}</div>
+      </sc-if>
+      <div style="display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:20px;">
+        <span style="font-size:13px;color:var(--text-secondary);">{{ statusLabel }}</span>
+        <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="primary" size="sm" onClick="{{ onSave }}" hint-size="auto,32px"><span style="white-space:nowrap;">{{ saveLabel }}</span></x-import>
+      </div>
+    </x-import>
+
+    <a href="home.html" style="font-size:14px;font-weight:600;text-decoration:none;">Go to My work →</a>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{}">
+const NOTIFY_KEYS = ['assigned', 'late', 'ownerDone', 'ownerLate', 'weekly'];
+const blank = () => ({ name: '', role: '', photo: '', ooo: [], notify: {} });
+function rid() { return 'o' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+// Only the fields that are saved, in a stable shape, so "unsaved changes" can be detected by comparing text.
+function clean(d) {
+  return {
+    name: String(d.name || '').trim(), role: String(d.role || '').trim(), photo: d.photo || '',
+    // Slack notifications are opt-in: each one is off unless the person switched it on.
+    notify: Object.fromEntries(NOTIFY_KEYS.map(k => [k, !!(d.notify || {})[k]])),
+    ooo: (d.ooo || []).filter(x => x.start || x.end).map(x => ({ start: x.start || x.end, end: x.end || x.start, note: String(x.note || '').trim() }))
+      .sort((a, b) => a.start < b.start ? -1 : a.start > b.start ? 1 : 0),
+  };
+}
+
+class Component extends DCLogic {
+  state = { authChecked: false, authUser: null, loaded: false, loadError: '', draft: blank(), saved: JSON.stringify(clean(blank())), saving: false, error: '', justSaved: false };
+  async componentDidMount() {
+    const db = await import('./firebase-db.js');
+    this.db = db;
+    db.watchAuth((user) => {
+      this.setState({ authUser: user, authChecked: true });
+      if (user && !this._unsub) this._unsub = db.watchProfiles((list) => {
+        // Load the saved profile once; later updates must not overwrite what is being typed.
+        if (this.state.loaded) return;
+        const id = String(user.email || '').toLowerCase();
+        const p = list.find(x => String(x.id).toLowerCase() === id) || {};
+        const draft = { name: p.name || '', role: p.role || '', photo: p.photo || '', notify: { ...(p.notify || {}) }, ooo: (p.ooo || []).map(x => ({ id: rid(), start: x.start || '', end: x.end || '', note: x.note || '' })) };
+        this.setState({ loaded: true, loadError: '', draft, saved: JSON.stringify(clean(draft)) });
+      }, (e) => this.setState({ loaded: true, loadError: 'Your profile could not be loaded' + (e && e.message ? ': ' + e.message : '.') }));
+    });
+    this._onLeave = (e) => { if (this.isDirty()) { e.preventDefault(); e.returnValue = ''; } };
+    window.addEventListener('beforeunload', this._onLeave);
+  }
+  componentWillUnmount() { if (this._unsub) this._unsub(); window.removeEventListener('beforeunload', this._onLeave); }
+  isDirty() { return JSON.stringify(clean(this.state.draft)) !== this.state.saved; }
+  patch = (p) => this.setState(st => ({ draft: { ...st.draft, ...p }, justSaved: false, error: '' }));
+  editOoo = (fn) => this.setState(st => ({ draft: { ...st.draft, ooo: fn(st.draft.ooo) }, justSaved: false, error: '' }));
+  onSignOut = async () => { await this.db.signOut(); window.location.assign('index.html'); };
+  onPickPhoto = () => { const f = document.getElementById('lp-photo-file'); if (f) f.click(); };
+  onPhotoFile = (e) => {
+    const input = e.target; const f = input.files && input.files[0];
+    if (!f) return;
+    window.lpShrinkImage(f, 200).then((photo) => this.patch({ photo }), (err) => this.setState({ error: err.message }));
+    input.value = '';
+  };
+  onSave = async () => {
+    const st = this.state;
+    if (st.saving || !st.authUser) return;
+    const data = clean(st.draft);
+    if (data.ooo.some(x => x.end < x.start)) return this.setState({ error: 'A last day out is before its first day out. Fix the dates marked in red.' });
+    this.setState({ saving: true, error: '' });
+    try {
+      await this.db.saveProfile(String(st.authUser.email || '').toLowerCase(), { ...data, updatedAt: new Date().toISOString() });
+      this.setState({ saving: false, saved: JSON.stringify(data), justSaved: true });
+    } catch (e) {
+      this.setState({ saving: false, error: 'Could not save your profile' + (e && e.message ? ': ' + e.message : '.') });
+    }
+  };
+
+  renderVals() {
+    const st = this.state; const d = st.draft;
+    const dirty = this.isDirty();
+    return {
+      authUser: st.authUser, authUserEmail: st.authUser ? st.authUser.email : '',
+      needsAuth: st.authChecked && !st.authUser, loadError: st.loadError,
+      onSignOut: this.onSignOut,
+      notifyRows: [
+        ['assigned', 'Something is assigned to me', 'A task, a reminder, a stage or a project. The message says what it is, the project, the stage and the due date.'],
+        ['late', 'Something of mine is late', 'A stage I own, a task assigned to me or one of my reminders passes its due date. Sent once, the morning after.'],
+        ['ownerDone', 'A stage or task is completed on a project I own', 'Sent when someone marks it done.'],
+        ['ownerLate', 'A stage or task is late on a project I own', 'Sent once, the morning after it was due.'],
+        ['weekly', 'Monday summary', 'Every Monday morning: my open tasks, the stages I own and what is coming, and where my projects stand.'],
+      ].map(([k, label, desc]) => { const on = !!(d.notify || {})[k]; return { key: k, label, desc, on, track: on ? 'var(--water-blue)' : 'var(--neutral-300)', knob: on ? '16px' : '2px', onToggle: () => this.patch({ notify: { ...(d.notify || {}), [k]: !on } }) }; }),
+      photo: d.photo, hasPhoto: !!d.photo, noPhoto: !d.photo,
+      initials: window.lpInitials(d.name, st.authUser ? st.authUser.email : ''),
+      photoBtnLabel: d.photo ? 'Change Photo' : 'Upload Photo',
+      onPickPhoto: this.onPickPhoto, onPhotoFile: this.onPhotoFile, onRemovePhoto: () => this.patch({ photo: '' }),
+      name: d.name, onNameChange: (e) => this.patch({ name: e.target.value }),
+      role: d.role, onRoleChange: (e) => this.patch({ role: e.target.value }),
+      oooEmpty: !d.ooo.length,
+      oooRows: d.ooo.map(x => ({
+        key: x.id, start: x.start, end: x.end, note: x.note,
+        border: x.start && x.end && x.end < x.start ? 'var(--status-danger)' : 'var(--neutral-300)',
+        onStart: (e) => { const v = e.target.value; this.editOoo(l => l.map(r => r.id === x.id ? { ...r, start: v, end: r.end || v } : r)); },
+        onEnd: (e) => { const v = e.target.value; this.editOoo(l => l.map(r => r.id === x.id ? { ...r, end: v } : r)); },
+        onNote: (e) => { const v = e.target.value; this.editOoo(l => l.map(r => r.id === x.id ? { ...r, note: v } : r)); },
+        onRemove: () => this.editOoo(l => l.filter(r => r.id !== x.id)),
+      })),
+      onAddOoo: () => this.editOoo(l => [...l, { id: rid(), start: '', end: '', note: '' }]),
+      error: st.error,
+      onSave: this.onSave,
+      saveLabel: st.saving ? 'Saving…' : 'Save profile',
+      statusLabel: !st.loaded ? 'Loading…' : st.justSaved && !dirty ? 'Saved' : dirty ? 'Unsaved changes' : '',
+    };
+  }
+}
+</script>
+</body>
+</html>

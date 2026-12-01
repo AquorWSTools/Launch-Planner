@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
+<script src="./profile.js"></script>
 </head>
 <body>
 <x-dc>
@@ -28,9 +29,12 @@
 <div style="min-height:100vh;background:var(--surface-sunken);">
   <div style="background:var(--surface-page);border-bottom:1px solid var(--border-default);">
     <div style="max-width:1200px;margin:0 auto;padding:24px 32px;display:flex;align-items:center;gap:12px;">
-      <img src="aquor-ds/aquor-logo-primary.png" alt="Aquor" style="height:28px;width:auto;display:block;">
-      <div style="width:1px;height:24px;background:var(--border-default);"></div>
-      <div style="font-family:var(--font-display);font-weight:600;font-size:23px;color:var(--text-primary);">Launch Planner</div>
+      <a href="index.html" title="Back to all projects" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--text-primary);cursor:pointer;" style-hover="color:var(--water-blue);">
+        <img src="aquor-ds/aquor-logo-primary.png" alt="Aquor" style="height:28px;width:auto;display:block;">
+        <div style="width:1px;height:24px;background:var(--border-default);"></div>
+        <div style="font-family:var(--font-display);font-weight:600;font-size:23px;color:inherit;">Launch Planner</div>
+      </a>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:12px;"><lp-settings></lp-settings></div>
     </div>
   </div>
 
@@ -303,6 +307,7 @@ class Component extends DCLogic {
     projects: [], loaded: false, authChecked: false, authUser: null, align: null, view: 'visual',
   };
   async componentDidMount() {
+    window.addEventListener('lp-settings', () => this.setState({ settingsTick: Date.now() }));
     const { watchAuth, watchProjects } = await import('./firebase-db.js');
     watchAuth((user) => {
       this.setState({ authUser: user, authChecked: true });

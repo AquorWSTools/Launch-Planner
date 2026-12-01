@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
+<script src="./profile.js"></script>
 </head>
 <body>
 <x-dc>
@@ -19,6 +20,15 @@
     body{margin:0;background:var(--surface-sunken);font-family:var(--font-body);}
     a{color:var(--text-link);}
     a:hover{color:var(--text-link-hover);}
+    .lp-newproj{position:relative;display:inline-flex;}
+    .lp-newproj-menu{display:none;position:absolute;right:0;top:100%;padding-top:6px;z-index:30;}
+    .lp-newproj:hover .lp-newproj-menu,.lp-newproj:focus-within .lp-newproj-menu{display:block;}
+    .lp-newproj-list{width:280px;box-sizing:border-box;background:var(--surface-page);border:1px solid var(--border-default);border-radius:var(--radius-md);box-shadow:0 8px 24px rgba(0,0,0,0.14);padding:12px;display:flex;flex-direction:column;gap:8px;}
+    .lp-newproj-head{font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);padding:0 4px;}
+    .lp-newproj-list button{display:flex;flex-direction:column;gap:2px;text-align:left;width:100%;padding:10px;border:1px solid var(--border-default);background:var(--surface-page);border-radius:var(--radius-sm);cursor:pointer;font-family:var(--font-body);}
+    .lp-newproj-list button:hover,.lp-newproj-list button:focus-visible{background:var(--surface-sunken);border-color:var(--neutral-600);outline:none;}
+    .lp-newproj-title{font-size:14px;font-weight:700;color:var(--text-primary);}
+    .lp-newproj-desc{font-size:12px;color:var(--text-secondary);line-height:1.4;}
     @media (max-width:680px){
       div[style*="max-width:1000px"]{padding-left:16px!important;padding-right:16px!important;}
       div[style*="font-size:var(--text-h2-size)"]{font-size:26px!important;}
@@ -33,9 +43,11 @@
 <div style="min-height:100vh;background:var(--surface-sunken);">
   <div style="background:var(--surface-page);border-bottom:1px solid var(--border-default);">
     <div style="max-width:1000px;margin:0 auto;padding:24px 32px;display:flex;align-items:center;gap:12px;">
-      <img src="aquor-ds/aquor-logo-primary.png" alt="Aquor" style="height:28px;width:auto;display:block;">
-      <div style="width:1px;height:24px;background:var(--border-default);"></div>
-      <div style="font-family:var(--font-display);font-weight:600;font-size:23px;color:var(--text-primary);">Launch Planner</div>
+      <a href="index.html" title="Back to all projects" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--text-primary);cursor:pointer;" style-hover="color:var(--water-blue);">
+        <img src="aquor-ds/aquor-logo-primary.png" alt="Aquor" style="height:28px;width:auto;display:block;">
+        <div style="width:1px;height:24px;background:var(--border-default);"></div>
+        <div style="font-family:var(--font-display);font-weight:600;font-size:23px;color:inherit;">Launch Planner</div>
+      </a>
       <sc-if value="{{ authUser }}" hint-placeholder-val="{{ false }}">
         <div style="margin-left:auto;display:flex;align-items:center;gap:12px;">
           <div style="position:relative;">
@@ -60,6 +72,14 @@
                 </span>
                 <span style="position:relative;width:32px;height:18px;border-radius:9px;background:{{ numericDatesTrack }};transition:background 0.15s;flex-shrink:0;"><span style="position:absolute;top:2px;left:{{ numericDatesKnob }};width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,0.2);transition:left 0.15s;"></span></span>
               </button>
+              <span style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);padding:8px 4px 0;border-top:1px solid var(--border-default);margin-top:4px;">Home Page</span>
+              <button role="switch" aria-checked="{{ homeMyWorkOn }}" onClick="{{ onToggleHomeMyWork }}" style="display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:10px;border:1px solid var(--border-default);background:var(--surface-page);border-radius:var(--radius-sm);cursor:pointer;font-family:var(--font-body);text-align:left;">
+                <span style="display:flex;flex-direction:column;gap:2px;">
+                  <span style="font-size:14px;font-weight:700;color:var(--text-primary);">Open on Dashboard</span>
+                  <span style="font-size:12px;color:var(--text-secondary);line-height:1.4;">Start on your dashboard instead of All projects.</span>
+                </span>
+                <span style="position:relative;width:32px;height:18px;border-radius:9px;background:{{ homeMyWorkTrack }};transition:background 0.15s;flex-shrink:0;"><span style="position:absolute;top:2px;left:{{ homeMyWorkKnob }};width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,0.2);transition:left 0.15s;"></span></span>
+              </button>
               <span style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);padding:8px 4px 0;border-top:1px solid var(--border-default);margin-top:4px;">Default View</span>
               <sc-for list="{{ tlDefaultOptions }}" as="vm" hint-placeholder-count="2">
                 <button onClick="{{ vm.onSelect }}" style="display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:10px;border:1px solid {{ vm.border }};background:{{ vm.bg }};border-radius:var(--radius-sm);cursor:pointer;font-family:var(--font-body);">
@@ -73,6 +93,7 @@
             </div>
           </sc-if>
           </div>
+          <lp-profile></lp-profile>
           <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="secondary" size="sm" onClick="{{ onSignOut }}" hint-size="auto,32px">Sign out</x-import>
         </div>
       </sc-if>
@@ -91,8 +112,8 @@
       <div style="background:#fdecea;border:1px solid var(--status-danger);color:var(--status-danger);border-radius:var(--radius-md);padding:12px 16px;font-size:14px;">{{ loadError }}</div>
     </sc-if>
 
-    <div style="border:1px solid var(--border-default);border-radius:var(--radius-lg);box-shadow:var(--shadow-card);width:100%;box-sizing:border-box;overflow:hidden;">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--surface-page);padding:6px;">
+    <div style="border:1px solid var(--border-default);border-radius:var(--radius-lg);box-shadow:var(--shadow-card);width:100%;box-sizing:border-box;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--surface-page);padding:6px;border-radius:calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0;">
         <div style="display:flex;align-items:center;gap:4px;">
           <sc-if value="{{ isTimelineView }}" hint-placeholder-val="{{ false }}">
             
@@ -104,10 +125,6 @@
           </sc-for>
         </div>
         <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-        <div style="position:relative;display:flex;align-items:center;">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="position:absolute;left:10px;color:var(--text-secondary);pointer-events:none;"><circle cx="7" cy="7" r="5"></circle><path d="M11 11l3.5 3.5"></path></svg>
-          <input type="search" value="{{ searchQuery }}" onChange="{{ onSearchChange }}" placeholder="Search name, category or launch date" aria-label="Search projects" style="width:280px;max-width:100%;box-sizing:border-box;height:32px;padding:0 10px 0 30px;border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--surface-page);font-size:13px;font-family:var(--font-body);color:var(--text-primary);outline:none;" style-focus="border-color:var(--water-blue);box-shadow:var(--focus-ring);">
-        </div>
         <div style="display:flex;flex-shrink:0;">
           <button onClick="{{ onSetListView }}" style="{{ viewToggleListStyle }}">List</button>
           <button onClick="{{ onSetGridView }}" style="{{ viewToggleGridStyle }}">Grid</button>
@@ -116,7 +133,7 @@
         </div>
         </div>
       </div>
-      <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;background:var(--surface-sunken);border-top:1px solid var(--border-default);padding:12px 16px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;background:var(--surface-sunken);border-top:1px solid var(--border-default);padding:12px 16px;border-radius:0 0 calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px);">
         <div style="display:flex;align-items:center;gap:8px;">
           <span style="font-size:13px;font-weight:600;color:var(--text-primary);white-space:nowrap;">Sort by</span>
           <div style="min-width:160px;">
@@ -125,14 +142,30 @@
         </div>
         <div style="display:flex;gap:12px;">
           <input type="file" accept=".csv" ref="{{ importInputRef }}" onChange="{{ onImportFileChange }}" style="display:none;">
-          <sc-if value="{{ isListLikeView }}" hint-placeholder-val="{{ true }}">
-            <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="secondary" size="sm" onClick="{{ onToggleSelectMode }}" hint-size="auto,32px"><span style="white-space:nowrap;">{{ compareBtnLabel }}</span></x-import>
-          </sc-if>
-          <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="secondary" size="sm" onClick="{{ onClickImport }}" hint-size="auto,32px"><span style="white-space:nowrap;">Import CSV</span></x-import>
-          <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="primary" size="sm" onClick="{{ onToggleAddForm }}" hint-size="auto,32px"><span style="white-space:nowrap;">+ New Project</span></x-import>
+          <div class="lp-newproj">
+  <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="primary" size="sm" onClick="{{ onToggleAddForm }}" hint-size="auto,32px"><span style="white-space:nowrap;">+ New Project</span></x-import>
+            <div class="lp-newproj-menu">
+              <div class="lp-newproj-list" role="menu">
+                <span class="lp-newproj-head">New Project</span>
+                <button role="menuitem" onClick="{{ onToggleAddForm }}">
+                  <span class="lp-newproj-title">Add Manually</span>
+                  <span class="lp-newproj-desc">Name it and plan from a launch or start date.</span>
+                </button>
+                <button role="menuitem" onClick="{{ onClickImport }}">
+                  <span class="lp-newproj-title">Add CSV</span>
+                  <span class="lp-newproj-desc">Create projects from a spreadsheet file.</span>
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
+    <div style="position:relative;display:flex;align-items:center;">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="position:absolute;left:14px;color:var(--text-secondary);pointer-events:none;"><circle cx="7" cy="7" r="5"></circle><path d="M11 11l3.5 3.5"></path></svg>
+      <input type="search" value="{{ searchQuery }}" onChange="{{ onSearchChange }}" placeholder="Search name, category or launch date" aria-label="Search projects" style="width:100%;box-sizing:border-box;height:40px;padding:0 12px 0 36px;border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--surface-page);font-size:14px;font-family:var(--font-body);color:var(--text-primary);outline:none;" style-focus="border-color:var(--water-blue);box-shadow:var(--focus-ring);">
+    </div>
+
 
     <sc-if value="{{ showAddForm }}" hint-placeholder-val="{{ false }}">
       <div style="position:fixed;inset:0;z-index:100;background:rgba(37,45,55,0.45);display:flex;align-items:center;justify-content:center;padding:24px;">
@@ -360,6 +393,7 @@
         <span style="font-size:14px;font-weight:700;color:var(--text-primary);">{{ selectedCountLabel }}</span>
         <span style="font-size:13px;color:var(--text-secondary);">Click projects or sub-stages to pick them.</span>
         <div style="margin-left:auto;display:flex;gap:8px;">
+          <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="secondary" size="sm" onClick="{{ onCancelCompare }}" hint-size="auto,32px">Cancel</x-import>
           <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="secondary" size="sm" onClick="{{ onClearSelection }}" hint-size="auto,32px">Clear</x-import>
           <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="primary" size="sm" disabled="{{ compareDisabled }}" onClick="{{ onCompare }}" hint-size="auto,32px"><span style="white-space:nowrap;">Compare timelines →</span></x-import>
         </div>
@@ -377,6 +411,7 @@
         <div style="display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-bottom:16px;">
           <sc-if value="{{ tlExportError }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;font-weight:600;color:var(--status-danger);">{{ tlExportError }}</span></sc-if>
           <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="secondary" size="sm" onClick="{{ onExportTimelinePng }}" hint-size="auto,32px"><span style="white-space:nowrap;">{{ tlExportLabel }}</span></x-import>
+          <button data-slack-send="1" data-png-skip="1" onClick="{{ onExportTimelinePng }}" style="height:32px;padding:0 12px;border:1px solid var(--border-default);border-radius:var(--radius-sm);background:var(--surface-page);font-family:var(--font-body);font-size:13px;font-weight:600;color:var(--text-primary);cursor:pointer;white-space:nowrap;">Send in Slack</button>
         </div>
         <div id="lp-tl-export" style="background:var(--surface-page);">
         <sc-if value="{{ tlExporting }}" hint-placeholder-val="{{ false }}">
@@ -447,8 +482,10 @@
           </div>
           <sc-if value="{{ visHasCards }}" hint-placeholder-val="{{ true }}">
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="secondary" size="sm" onClick="{{ onToggleSelectMode }}" hint-size="auto,32px"><span style="white-space:nowrap;">Compare projects</span></x-import>
               <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="secondary" size="sm" onClick="{{ onSnapPickOpen }}" hint-size="auto,32px"><span style="white-space:nowrap;">Select Snapshot</span></x-import>
               <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="primary" size="sm" onClick="{{ onVisSnapshot }}" hint-size="auto,32px"><span style="white-space:nowrap;">{{ visDownloadLabel }}</span></x-import>
+              <button data-slack-send="1" data-png-skip="1" onClick="{{ onVisSnapshot }}" style="height:32px;padding:0 12px;border:1px solid var(--border-default);border-radius:var(--radius-sm);background:var(--surface-page);font-family:var(--font-body);font-size:13px;font-weight:600;color:var(--text-primary);cursor:pointer;white-space:nowrap;">Send in Slack</button>
             </div>
           </sc-if>
         </div>
@@ -496,6 +533,7 @@
                 <div style="display:flex;align-items:center;gap:12px;">
                   <span style="font-size:13px;font-weight:600;color:var(--text-primary);background:var(--surface-sunken);padding:4px 10px;border-radius:var(--radius-pill);white-space:nowrap;">{{ vc.launchLabel }}</span>
                   <button data-png-skip="1" onClick="{{ vc.onDownload }}" title="Download PNG" style="height:30px;padding:0 12px;border:1px solid var(--border-default);border-radius:var(--radius-sm);background:var(--surface-page);font-size:13px;font-weight:600;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;" style-hover="background:var(--surface-sunken);">Download PNG</button>
+                  <button data-png-skip="1" data-slack-send="1" onClick="{{ vc.onDownload }}" title="Send this chart in Slack" style="height:30px;padding:0 12px;border:1px solid var(--border-default);border-radius:var(--radius-sm);background:var(--surface-page);font-size:13px;font-weight:600;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;" style-hover="background:var(--surface-sunken);">Send in Slack</button>
                 </div>
               </div>
               <div style="display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);">
@@ -680,6 +718,14 @@ function fmtUpdated(iso) {
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 function addDays(d, n) { const r = new Date(d); r.setDate(r.getDate() + n); return r; }
+// Sign-in email -> team key (keep in sync with home.html), and whether a project involves that person.
+const LP_LOGIN_DOMAIN = 'aquorwatersystems.com';
+const LP_LOGIN_KEYS = ['leif', 'cameron', 'ronan', 'bailey', 'kamil', 'megan', 'aiyoko'];
+function lpMemberFor(email) { const [local, domain] = String(email || '').trim().toLowerCase().split('@'); return domain === LP_LOGIN_DOMAIN && LP_LOGIN_KEYS.includes(local) ? local : ''; }
+function lpIsMine(p, me) { if (!me) return false; const s = p.state || {}; const keys = (s.customStages || []).map(x => x.key); return s.projectOwner === me || Object.keys(s.stageOwners || {}).some(k => s.stageOwners[k] === me && (!keys.length || keys.includes(k))); }
+function lpHomeIsMyWork() { try { return localStorage.getItem('lp-home') === 'mywork'; } catch (e) { return false; } }
+// True when this page was opened from another page of the tool rather than a bookmark, typed address or outside link.
+const LP_CAME_FROM_TOOL = (() => { try { const r = document.referrer; return !!r && r.startsWith(window.location.origin + window.location.pathname.replace(/[^/]*$/, '')); } catch (e) { return false; } })();
 function fmtISO(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function stageDone(s, key) {
   const pr = ((s && s.stageProgress) || {})[key] || {};
@@ -932,6 +978,9 @@ class Component extends DCLogic {
     window.addEventListener('resize', this._onVisResize);
     const { watchAuth } = await import('./firebase-db.js');
     watchAuth((user) => {
+      // People who chose My work as their home page land there when they enter the tool or sign in.
+      // Coming here from another page of the tool (the "All projects" links) is deliberate, so stay.
+      if (user && lpHomeIsMyWork() && (!LP_CAME_FROM_TOOL || this._justSignedIn)) { window.location.replace('home.html'); return; }
       this.setState({ authUser: user, authChecked: true });
       if (user) this.startProjectsListener();
       else if (this._unsub) { this._unsub(); this._unsub = null; }
@@ -949,6 +998,7 @@ class Component extends DCLogic {
 
   onToggleNumericDates = () => { const on = !window.__LP_NUMERIC; window.__LP_NUMERIC = on; try { localStorage.setItem('lp-numeric-dates', on ? '1' : '0'); } catch (e) {} this.setState({ numericDatesSel: on }); };
   onToggleSettings = () => this.setState(st => ({ settingsOpen: !st.settingsOpen }));
+  onToggleHomeMyWork = () => { const on = !lpHomeIsMyWork(); try { localStorage.setItem('lp-home', on ? 'mywork' : 'projects'); } catch (e) {} this.setState({ homeSel: on }); };
   setTlDefault = (mode) => { try { localStorage.setItem('lp-tl-default', mode); } catch (e) {} LP_TL_DEFAULT = mode; this.setState({ tlViewMode: mode, settingsOpen: false }); };
   setViewMode = (mode) => { try { localStorage.setItem('lp-view', mode); } catch (e) {} LP_CALM = mode === 'calm'; this.setState({ viewModeSel: mode, settingsOpen: false }); };
   onAuthEmailChange = (e) => this.setState({ authEmail: e.target.value });
@@ -956,6 +1006,7 @@ class Component extends DCLogic {
   onSignIn = async () => {
     try {
       const { signIn } = await import('./firebase-db.js');
+      this._justSignedIn = true;
       await signIn(this.state.authEmail, this.state.authPassword);
       this.setState({ authError: '', authPassword: '' });
     } catch (e) {
@@ -1260,6 +1311,7 @@ class Component extends DCLogic {
     const tabFiltered = withLaunch.filter(matches).filter(p => {
       const launched = isProjectLaunched(p);
       if (st.viewTab === 'archived') return !!p.archived;
+      if (st.viewTab === 'mine') return !p.archived && lpIsMine(p, lpMemberFor(st.authUser && st.authUser.email));
       if (st.viewTab === 'launched') return !p.archived && launched;
       return !p.archived && !launched;
     });
@@ -1309,6 +1361,7 @@ class Component extends DCLogic {
         { key: 'table', label: 'Table', desc: 'Projected Timeline opens as a list of stages and dates.' },
         { key: 'chart', label: 'Visual', desc: 'Projected Timeline opens as a bar chart.' },
       ].map(o => { const on = LP_TL_DEFAULT === o.key; return { ...o, onSelect: () => this.setTlDefault(o.key), border: on ? 'var(--water-blue)' : 'var(--border-default)', bg: on ? '#E6F4FA' : 'var(--surface-page)', dot: on ? 'var(--water-blue)' : 'var(--neutral-300)', dotFill: on ? 'var(--water-blue)' : 'transparent' }; }),
+      homeMyWorkOn: lpHomeIsMyWork(), homeMyWorkTrack: lpHomeIsMyWork() ? 'var(--water-blue)' : 'var(--neutral-300)', homeMyWorkKnob: lpHomeIsMyWork() ? '16px' : '2px', onToggleHomeMyWork: this.onToggleHomeMyWork,
       numericDatesOn: !!window.__LP_NUMERIC, numericDatesTrack: window.__LP_NUMERIC ? 'var(--water-blue)' : 'var(--neutral-300)', numericDatesKnob: window.__LP_NUMERIC ? '16px' : '2px', onToggleNumericDates: this.onToggleNumericDates,
       viewModeOptions: [
         { key: 'standard', label: 'Standard', desc: 'All deadline warnings, late tags and alerts.' },
@@ -1511,6 +1564,7 @@ class Component extends DCLogic {
         { label: 'Active', value: 'active' },
         { label: 'Launched (' + withLaunch.filter(p => !p.archived && isProjectLaunched(p)).length + ')', value: 'launched' },
         { label: 'Archived (' + withLaunch.filter(p => p.archived).length + ')', value: 'archived' },
+        { label: 'My Projects (' + withLaunch.filter(p => !p.archived && lpIsMine(p, lpMemberFor(st.authUser && st.authUser.email))).length + ')', value: 'mine' },
       ].map(t => ({
         label: t.label,
         onClick: () => this.onViewTabChange(t.value),
@@ -1533,7 +1587,7 @@ class Component extends DCLogic {
         return { rows: g.rows, hasRows: g.rows.length > 0, noRows: g.rows.length === 0, ticks: g.ticks, chartWidth: g.chartWidth ? g.chartWidth + 'px' : '500px', nameColWidth: (g.nameColWidth || 220) + 'px', todayLeft: g.todayLeft, hasToday: !!g.todayLeft, legend: g.legend || [] };
       })(),
       searchQuery: st.searchQuery || '', onSearchChange: (e) => this.setState({ searchQuery: e.target.value }),
-      noProjectsLabel: q ? 'No projects match "' + st.searchQuery.trim() + '".' : st.viewTab === 'archived' ? 'No archived projects.' : st.viewTab === 'launched' ? 'No launched projects yet.' : 'No projects yet — click "+ Add project" to start one.',
+      noProjectsLabel: q ? 'No projects match "' + st.searchQuery.trim() + '".' : st.viewTab === 'archived' ? 'No archived projects.' : st.viewTab === 'mine' ? (lpMemberFor(st.authUser && st.authUser.email) ? 'You are not the owner of any project or stage yet.' : 'Your account is not linked to a team member, so there is no work to show.') : st.viewTab === 'launched' ? 'No launched projects yet.' : 'No projects yet — click "+ Add project" to start one.',
       projectRows: sorted.map(p => {
         const badge = projectDeadlineBadge(p);
         return {
@@ -1588,6 +1642,7 @@ class Component extends DCLogic {
       onDragEnd: this.onDragEnd,
       selectMode: st.selectMode,
       onToggleSelectMode: this.onToggleSelectMode,
+      onCancelCompare: () => this.setState({ selectMode: false, selected: [], viewMode: 'visuals' }),
       compareBtnLabel: st.selectMode ? 'Cancel compare' : 'Compare projects',
       viewToggleCompareStyle: 'padding:6px 14px;border-radius:0 var(--radius-md) var(--radius-md) 0;border:1px solid ' + (st.selectMode ? 'var(--water-blue)' : 'var(--border-default)') + ';border-left:none;font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font-body);white-space:nowrap;background:' + (st.selectMode ? 'var(--water-blue)' : 'var(--surface-page)') + ';color:' + (st.selectMode ? '#fff' : 'var(--text-primary)') + ';',
       selectedCountLabel: st.selected.length + ' selected' + (st.selected.length < 2 ? ' · pick at least 2' : ''),

@@ -1,0 +1,398 @@
+// Profile circle shown beside Sign out on every page: <lp-profile></lp-profile>.
+// Hovering (or clicking) it opens a small menu with "Profile" (profile.html) and "Dashboard" (home.html).
+// It also keeps everyone's profiles in window.LP_PROFILES and fires an "lp-profiles" window event
+// when they change, so pages can show preferred names, roles and time off wherever a person is mentioned.
+(function () {
+  if (window.customElements.get('lp-profile')) return;
+  window.LP_PROFILES = window.LP_PROFILES || {};
+  var LOGIN_DOMAIN = 'aquorwatersystems.com';
+  // Look up a profile by sign-in email or by team key (the part before the @).
+  window.lpProfile = function (who) {
+    var k = String(who || '').trim().toLowerCase();
+    if (!k) return null;
+    return window.LP_PROFILES[k.indexOf('@') >= 0 ? k : k + '@' + LOGIN_DOMAIN] || null;
+  };
+  window.lpInitials = function (name, email) {
+    var parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+    if (parts.length) return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
+    return (String(email || '?')[0] || '?').toUpperCase();
+  };
+  // Square-crop and shrink a chosen image so it is small enough to store with the profile.
+  window.lpShrinkImage = function (file, size) {
+    return new Promise(function (resolve, reject) {
+      if (!file || !/^image\//.test(file.type)) return reject(new Error('Choose an image file.'));
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var side = Math.min(img.naturalWidth, img.naturalHeight);
+        var c = document.createElement('canvas'); c.width = size; c.height = size;
+        c.getContext('2d').drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, size, size);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL('image/jpeg', 0.82));
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('That image could not be read.')); };
+      img.src = url;
+    });
+  };
+  // Time-off ranges ({start, end} as YYYY-MM-DD) of a person that touch the given date range.
+  window.lpTimeOff = function (who, startISO, endISO) {
+    var p = window.lpProfile(who);
+    return ((p && p.ooo) || []).filter(function (x) { return x && x.start && (x.end || x.start) >= startISO && x.start <= endISO; });
+  };
+  function el(tag, style, text) { var e = document.createElement(tag); if (style) e.style.cssText = style; if (text != null) e.textContent = text; return e; }
+
+  class LpProfile extends HTMLElement {
+    connectedCallback() {
+      if (this._ready) return;
+      this._ready = true;
+      this.s = { user: null, open: false };
+      this.style.cssText = 'position:relative;display:inline-flex;flex-shrink:0;';
+      this.addEventListener('mouseenter', () => { clearTimeout(this._t); this.setOpen(true); });
+      this.addEventListener('mouseleave', () => { clearTimeout(this._t); this._t = setTimeout(() => this.setOpen(false), 180); });
+      document.addEventListener('mousedown', (e) => { if (this.s.open && !this.contains(e.target)) this.setOpen(false); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.s.open) this.setOpen(false); });
+      this.render();
+      import('./firebase-db.js').then((db) => {
+        db.watchAuth((user) => {
+          this.s.user = user; window.LP_USER = user || null; this.render();
+          if (user && !this._unsub && db.watchProfiles) {
+            this._unsub = db.watchProfiles((list) => {
+              var map = {}; list.forEach(function (p) { map[String(p.id).toLowerCase()] = p; });
+              window.LP_PROFILES = map;
+              window.dispatchEvent(new CustomEvent('lp-profiles'));
+              this.render();
+            }, function (err) { console.warn('Profiles could not be loaded', err); });
+          }
+        });
+      });
+      window.addEventListener('lp-profiles', () => this.render());
+    }
+    setOpen(open) { if (this.s.open === open) return; this.s.open = open; this.render(); }
+    mine() { var u = this.s.user; return (u && window.LP_PROFILES[String(u.email || '').toLowerCase()]) || {}; }
+    render() {
+      var s = this.s, u = s.user;
+      this.textContent = '';
+      if (!u) return;
+      var m = this.mine();
+      var btn = el('button', 'width:36px;height:36px;padding:0;border:1px solid var(--border-default);border-radius:50%;background:var(--surface-page);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;');
+      btn.type = 'button'; btn.setAttribute('aria-label', 'Profile menu'); btn.setAttribute('aria-haspopup', 'menu'); btn.setAttribute('aria-expanded', s.open ? 'true' : 'false');
+      var a = el('span', 'width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;background:var(--water-blue);color:#fff;font-family:var(--font-body);font-weight:700;font-size:12px;line-height:1;');
+      if (m.photo) { var im = el('img', 'width:100%;height:100%;object-fit:cover;display:block;'); im.src = m.photo; im.alt = ''; a.appendChild(im); }
+      else a.textContent = window.lpInitials(m.name, u.email);
+      btn.appendChild(a);
+      btn.onclick = () => this.setOpen(!s.open);
+      this.appendChild(btn);
+      if (!s.open) return;
+
+      // The wrapper's top padding bridges the gap to the circle so the menu stays open while the pointer moves down.
+      var wrap = el('div', 'position:absolute;right:0;top:36px;padding-top:8px;z-index:60;');
+      var menu = el('div', 'min-width:210px;background:var(--surface-page);border:1px solid var(--border-default);border-radius:var(--radius-md);box-shadow:0 4px 16px rgba(0,0,0,0.12);overflow:hidden;font-family:var(--font-body);text-align:left;');
+      menu.setAttribute('role', 'menu');
+      var head = el('div', 'padding:10px 14px;border-bottom:1px solid var(--border-default);display:flex;flex-direction:column;gap:2px;');
+      head.appendChild(el('span', 'font-size:14px;font-weight:700;color:var(--text-primary);', m.name || String(u.email || '').split('@')[0]));
+      head.appendChild(el('span', 'font-size:12px;color:var(--text-secondary);overflow-wrap:anywhere;', m.role || u.email || ''));
+      menu.appendChild(head);
+      [['Profile', 'profile.html'], ['Dashboard', 'home.html']].forEach(function (it) {
+        var link = el('a', 'display:block;padding:10px 14px;font-size:14px;font-weight:600;color:var(--text-primary);text-decoration:none;white-space:nowrap;', it[0]);
+        link.href = it[1]; link.setAttribute('role', 'menuitem');
+        link.onmouseenter = function () { link.style.background = 'var(--surface-sunken)'; };
+        link.onmouseleave = function () { link.style.background = 'none'; };
+        menu.appendChild(link);
+      });
+      wrap.appendChild(menu);
+      this.appendChild(wrap);
+    }
+  }
+  window.customElements.define('lp-profile', LpProfile);
+
+  // Settings gear for pages without their own: <lp-settings></lp-settings>.
+  // Same choices as the gear on All projects; each is saved in this browser and announced with an "lp-settings" window event.
+  function pref(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function setPref(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  var GEAR = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>';
+  class LpSettings extends HTMLElement {
+    connectedCallback() {
+      // While the page is still being parsed this is the copy inside the page template, which the template
+      // engine reads and replaces; drawing into it would leak a stray button into the template.
+      if (this._ready || document.readyState === 'loading') return;
+      this._ready = true; this.open = false;
+      this.style.cssText = 'position:relative;display:inline-flex;flex-shrink:0;';
+      document.addEventListener('mousedown', (e) => { if (this.open && !this.contains(e.target)) { this.open = false; this.render(); } });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.open) { this.open = false; this.render(); } });
+      this.render();
+    }
+    change(k, v) {
+      setPref(k, v);
+      if (k === 'lp-numeric-dates') window.__LP_NUMERIC = v === '1';
+      window.dispatchEvent(new CustomEvent('lp-settings', { detail: { key: k, value: v } }));
+      this.render();
+    }
+    render() {
+      this.textContent = '';
+      var btn = el('button', 'width:32px;height:32px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border-default);background:var(--surface-page);border-radius:var(--radius-sm);padding:0;color:var(--text-secondary);cursor:pointer;');
+      btn.type = 'button'; btn.title = 'Settings'; btn.setAttribute('aria-label', 'Settings'); btn.setAttribute('aria-expanded', this.open ? 'true' : 'false');
+      btn.innerHTML = GEAR;
+      btn.onclick = () => { this.open = !this.open; this.render(); };
+      this.appendChild(btn);
+      if (!this.open) return;
+      var panel = el('div', 'position:absolute;right:0;top:40px;width:280px;max-width:calc(100vw - 32px);background:var(--surface-page);border:1px solid var(--border-default);border-radius:var(--radius-md);box-shadow:0 8px 24px rgba(0,0,0,0.14);z-index:60;padding:12px;display:flex;flex-direction:column;gap:8px;font-family:var(--font-body);text-align:left;');
+      var first = true;
+      var heading = (t) => { panel.appendChild(el('span', 'font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);' + (first ? 'padding:0 4px;' : 'padding:8px 4px 0;border-top:1px solid var(--border-default);margin-top:4px;'), t)); first = false; };
+      var text = (label, desc) => { var w = el('span', 'display:flex;flex-direction:column;gap:2px;'); w.appendChild(el('span', 'font-size:14px;font-weight:700;color:var(--text-primary);', label)); w.appendChild(el('span', 'font-size:12px;color:var(--text-secondary);line-height:1.4;', desc)); return w; };
+      var radio = (k, v, on, label, desc) => {
+        var b = el('button', 'display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:10px;border:1px solid ' + (on ? 'var(--water-blue)' : 'var(--border-default)') + ';background:' + (on ? '#E6F4FA' : 'var(--surface-page)') + ';border-radius:var(--radius-sm);cursor:pointer;font-family:var(--font-body);');
+        b.type = 'button';
+        var dot = el('span', 'width:16px;height:16px;flex-shrink:0;margin-top:1px;border-radius:50%;border:2px solid ' + (on ? 'var(--water-blue)' : 'var(--neutral-300)') + ';box-sizing:border-box;display:flex;align-items:center;justify-content:center;');
+        dot.appendChild(el('span', 'width:6px;height:6px;border-radius:50%;background:' + (on ? 'var(--water-blue)' : 'transparent') + ';'));
+        b.appendChild(dot); b.appendChild(text(label, desc));
+        b.onclick = () => this.change(k, v);
+        panel.appendChild(b);
+      };
+      var sw = (k, on, onV, offV, label, desc) => {
+        var b = el('button', 'display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:10px;border:1px solid var(--border-default);background:var(--surface-page);border-radius:var(--radius-sm);cursor:pointer;font-family:var(--font-body);text-align:left;');
+        b.type = 'button'; b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', on ? 'true' : 'false');
+        b.appendChild(text(label, desc));
+        var track = el('span', 'position:relative;width:32px;height:18px;border-radius:9px;background:' + (on ? 'var(--water-blue)' : 'var(--neutral-300)') + ';flex-shrink:0;');
+        track.appendChild(el('span', 'position:absolute;top:2px;left:' + (on ? '16px' : '2px') + ';width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,0.2);'));
+        b.appendChild(track);
+        b.onclick = () => this.change(k, on ? offV : onV);
+        panel.appendChild(b);
+      };
+      var calm = pref('lp-view') === 'calm', chart = pref('lp-tl-default') === 'chart';
+      heading('Display Preferences');
+      radio('lp-view', 'standard', !calm, 'Standard', 'All deadline warnings, late tags and alerts.');
+      radio('lp-view', 'calm', calm, 'Calm', 'Hides warning badges, late tags and alert banners.');
+      heading('Date Format');
+      sw('lp-numeric-dates', pref('lp-numeric-dates') === '1', '1', '0', 'Numeric dates', 'Show every date as MM.DD.YYYY.');
+      heading('Home Page');
+      sw('lp-home', pref('lp-home') === 'mywork', 'mywork', 'projects', 'Open on Dashboard', 'Start on your dashboard instead of All projects.');
+      heading('Default View');
+      radio('lp-tl-default', 'table', !chart, 'Table', 'Projected Timeline opens as a list of stages and dates.');
+      radio('lp-tl-default', 'chart', chart, 'Visual', 'Projected Timeline opens as a bar chart.');
+      this.appendChild(panel);
+    }
+  }
+  window.customElements.define('lp-settings', LpSettings);
+
+  // Slack bridge. The address of the Netlify site that runs netlify/functions/slack.mjs; while it is empty
+  // nothing is sent to Slack and the rest of the tool works as before.
+  window.LP_SLACK_URL = window.LP_SLACK_URL || 'https://productteamlaunchplanner.netlify.app';
+  window.lpSlackOn = function () { return !!window.LP_SLACK_URL; };
+  // lpSlack('dm', {...}) / lpSlack('share', {...}) -> { ok, error, skipped }. Never throws.
+  window.lpSlack = async function (action, payload) {
+    if (!window.LP_SLACK_URL) return { ok: false, skipped: true, error: 'Slack is not connected yet.' };
+    try {
+      var db = await import('./firebase-db.js');
+      var token = db.getIdToken ? await db.getIdToken() : null;
+      if (!token) return { ok: false, error: 'You are signed out.' };
+      var me = window.LP_USER && window.lpProfile ? window.lpProfile(window.LP_USER.email) : null;
+      var fromName = (me && me.name) || String((window.LP_USER && window.LP_USER.email) || '').split('@')[0].replace(/^./, function (c) { return c.toUpperCase(); });
+      var r = await fetch(String(window.LP_SLACK_URL).replace(/\/+$/, '') + '/.netlify/functions/slack', {
+        method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token },
+        body: JSON.stringify(Object.assign({ action: action, fromName: fromName }, payload || {})),
+      });
+      var data = await r.json().catch(function () { return null; });
+      return data || { ok: false, error: 'Slack did not answer (' + r.status + ').' };
+    } catch (e) { return { ok: false, error: 'Could not reach Slack.' }; }
+  };
+  // Has this person switched on a Slack notification in their profile? kind: assigned | late | ownerDone | ownerLate.
+  window.lpWants = function (who, kind) { var p = window.lpProfile(who); return !!(p && p.notify && p.notify[kind]); };
+  // Direct-message a teammate about something, but only if Slack is connected, they opted in to that kind,
+  // and they are not the person doing it. `to` is a team key or email; o.due is YYYY-MM-DD; o.heading is the bold first line.
+  // Resolves to { ok } / { ok:false, error } when a message was attempted, or { skipped:true } when none was due.
+  window.lpNotify = function (to, kind, text, o) {
+    var email = (String(to || '').indexOf('@') >= 0 ? String(to) : to + '@' + LOGIN_DOMAIN).toLowerCase();
+    var me = String((window.LP_USER && window.LP_USER.email) || '').toLowerCase();
+    if (!to || !window.lpSlackOn() || email === me || !window.lpWants(email, kind)) return Promise.resolve({ ok: false, skipped: true });
+    return window.lpSlackReminder(email, text, o);
+  };
+  // The message itself. Use lpNotify, which checks the person's choices first.
+  window.lpSlackReminder = function (to, text, o) {
+    o = o || {};
+    var email = String(to || '').indexOf('@') >= 0 ? to : to + '@' + LOGIN_DOMAIN;
+    var d = o.due ? new Date(o.due + 'T00:00:00') : null;
+    var link = o.projectId && /^https:/.test(location.href) ? new URL('planner.html?project=' + encodeURIComponent(o.projectId), location.href).href : '';
+    return window.lpSlack('dm', { toEmail: email, text: text, heading: o.heading || '', project: o.projectName || '', stage: o.stage || '',
+      due: d && !isNaN(d) ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '', link: link });
+  };
+  // Small message that fades out, for "Sent to Slack" and its failures.
+  window.lpToast = function (text, bad) {
+    var t = el('div', 'position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:200;max-width:calc(100vw - 32px);padding:10px 16px;border-radius:var(--radius-md);font-family:var(--font-body);font-size:14px;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,0.2);color:#fff;background:' + (bad ? '#A8483F' : '#1f2937') + ';', text);
+    t.setAttribute('role', 'status'); document.body.appendChild(t);
+    setTimeout(function () { t.remove(); }, bad ? 7000 : 3500);
+  };
+
+  // Confirm-and-comment pop-up before anything is posted to the team channel.
+  // lpSlackShareDialog({ title, note, send: async (comment) => ({ ok, error }) })
+  window.lpSlackShareDialog = function (o) {
+    var prev = document.getElementById('lp-share'); if (prev) prev.remove();
+    var btnCss = 'height:34px;padding:0 16px;border-radius:var(--radius-md);border:1px solid var(--border-default);background:var(--surface-page);font-family:var(--font-body);font-size:13px;font-weight:600;color:var(--text-primary);cursor:pointer;white-space:nowrap;';
+    var overlay = el('div', 'position:fixed;inset:0;z-index:120;background:rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;padding:16px;font-family:var(--font-body);');
+    overlay.id = 'lp-share'; overlay.setAttribute('role', 'dialog'); overlay.setAttribute('aria-modal', 'true'); overlay.setAttribute('aria-label', o.title);
+    var box = el('div', 'width:100%;max-width:440px;background:var(--surface-page);border-radius:var(--radius-lg);box-shadow:0 12px 40px rgba(0,0,0,0.25);padding:24px;display:flex;flex-direction:column;gap:12px;text-align:left;');
+    box.appendChild(el('div', 'font-family:var(--font-display);font-weight:700;font-size:20px;color:var(--text-primary);', o.title));
+    box.appendChild(el('div', 'font-size:13px;color:var(--text-secondary);margin-top:-6px;', o.note || ''));
+    var msg = el('textarea', 'box-sizing:border-box;width:100%;min-height:80px;padding:10px;border:1px solid var(--neutral-300);border-radius:var(--radius-sm);background:var(--surface-page);font-family:var(--font-body);font-size:14px;color:var(--text-primary);resize:vertical;');
+    msg.placeholder = 'Add a message (optional)'; msg.setAttribute('aria-label', 'Message');
+    var toIn = el('input', 'box-sizing:border-box;width:100%;height:38px;padding:0 10px;border:1px solid var(--neutral-300);border-radius:var(--radius-sm);background:var(--surface-page);font-family:var(--font-body);font-size:14px;color:var(--text-primary);');
+    toIn.type = 'text'; toIn.placeholder = 'Team channel — or type @name to send to one person'; toIn.setAttribute('aria-label', 'Send to'); toIn.autocomplete = 'off'; toIn.spellcheck = false;
+    var toLab = el('label', 'display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--text-primary);', 'Send to'); toLab.appendChild(toIn);
+    var err = el('div', 'font-size:13px;color:var(--status-danger);');
+    var actions = el('div', 'display:flex;justify-content:flex-end;gap:8px;');
+    var cancel = el('button', btnCss, 'Cancel'); cancel.type = 'button';
+    var ok = el('button', btnCss + 'background:var(--water-blue);border-color:var(--water-blue);color:#fff;', 'Post to channel'); ok.type = 'button';
+    actions.appendChild(cancel); actions.appendChild(ok);
+    box.appendChild(toLab); box.appendChild(msg); box.appendChild(err); box.appendChild(actions); overlay.appendChild(box); document.body.appendChild(overlay);
+    var setOk = function () { ok.textContent = toIn.value.trim() ? 'Send' : 'Post to channel'; }; toIn.oninput = setOk;
+    var close = function () { overlay.remove(); document.removeEventListener('keydown', onKey); };
+    var onKey = function (e) { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', onKey);
+    overlay.addEventListener('mousedown', function (e) { if (e.target === overlay) close(); });
+    cancel.onclick = close;
+    ok.onclick = async function () {
+      // "@megan" or "megan" -> that person's team email; blank -> the team channel.
+      var who = toIn.value.trim().replace(/^@+/, '').toLowerCase();
+      if (who && !/^[a-z0-9._-]+(@[a-z0-9.-]+)?$/.test(who)) { err.textContent = 'Type a teammate’s @name, or leave it blank for the team channel.'; return; }
+      var toEmail = !who ? '' : who.indexOf('@') >= 0 ? who : who + '@' + LOGIN_DOMAIN;
+      ok.disabled = true; cancel.disabled = true; ok.textContent = 'Sending…'; err.textContent = '';
+      var res;
+      // The pop-up is hidden while the picture is taken so it is not in the way.
+      overlay.style.visibility = 'hidden';
+      try { res = await o.send(msg.value.trim(), toEmail); } catch (e) { res = { ok: false, error: 'The picture could not be made.' }; }
+      overlay.style.visibility = 'visible';
+      if (res && res.ok) { close(); window.lpToast(toEmail ? 'Sent in Slack' : 'Posted to Slack'); }
+      else { ok.disabled = false; cancel.disabled = false; setOk(); err.textContent = (res && res.error) || 'That could not be posted.'; }
+    };
+    setTimeout(function () { msg.focus(); }, 0);
+  };
+
+  // "Send in Slack" for anything the tool can download. A button marked data-slack-send runs the very same
+  // export as its Download twin; the file that export would have saved is caught here and offered to Slack instead.
+  var armedUntil = 0;
+  (function () {
+    var css = document.createElement('style');
+    css.textContent = 'html:not(.lp-slack-on) [data-slack-send]{display:none !important;}';
+    document.head.appendChild(css);
+    document.documentElement.classList.toggle('lp-slack-on', window.lpSlackOn());
+    document.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-slack-send]') : null;
+      if (b && window.lpSlackOn()) armedUntil = Date.now() + 20000;
+    }, true);
+    var realClick = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function () {
+      if (this.download && this.href && Date.now() < armedUntil) { armedUntil = 0; sendDownload(this.href, this.download); return; }
+      return realClick.apply(this, arguments);
+    };
+  })();
+  function sendDownload(href, filename) {
+    // Read the file now: some exports discard it as soon as the "download" has been clicked.
+    var reading = fetch(href).then(function (r) { return r.blob(); }).then(function (blob) {
+      return new Promise(function (resolve, reject) { var fr = new FileReader(); fr.onload = function () { resolve(String(fr.result)); }; fr.onerror = reject; fr.readAsDataURL(blob); });
+    });
+    var pm = /[?&]project=([^&]+)/.exec(location.search);
+    var link = pm && /^https:/.test(location.href) ? new URL('planner.html?project=' + pm[1], location.href).href : '';
+    window.lpSlackShareDialog({ title: 'Send in Slack', note: filename, send: async function (comment, toEmail) {
+      var data; try { data = await reading; } catch (e) { return { ok: false, error: 'The export could not be read.' }; }
+      if (data.length > 5200000) return { ok: false, error: 'That export is too large to send in Slack. Download it instead.' };
+      return window.lpSlack('share', { file: data, filename: filename, title: filename.replace(/\.[a-z0-9]+$/i, ''), comment: comment, toEmail: toEmail, link: link });
+    } });
+  }
+
+  // Pop-up for handing someone a reminder or a checklist task, opened by clicking an owner.
+  // window.lpAssign({ ownerKey, ownerName, projectId, projectName, stages: [{ key, label, end }], stageKey, onTask })
+  //   Reminder -> lands in that person's Reminders list on their dashboard.
+  //   Task     -> added to the project's checklist for the chosen stage, assigned to them, with a due date.
+  //   onTask(task, dueISO) lets a page that already holds the project (the planner) add the task itself.
+  function isoDay(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  window.lpAssign = function (o) {
+    var prev = document.getElementById('lp-assign'); if (prev) prev.remove();
+    var kind = 'reminder', stages = o.stages || [];
+    var field = 'box-sizing:border-box;width:100%;height:38px;padding:0 10px;border:1px solid var(--neutral-300);border-radius:var(--radius-sm);background:var(--surface-page);font-family:var(--font-body);font-size:14px;color:var(--text-primary);';
+    var btnCss = 'height:34px;padding:0 16px;border-radius:var(--radius-md);border:1px solid var(--border-default);background:var(--surface-page);font-family:var(--font-body);font-size:13px;font-weight:600;color:var(--text-primary);cursor:pointer;white-space:nowrap;';
+    var overlay = el('div', 'position:fixed;inset:0;z-index:120;background:rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;padding:16px;font-family:var(--font-body);');
+    overlay.id = 'lp-assign'; overlay.setAttribute('role', 'dialog'); overlay.setAttribute('aria-modal', 'true'); overlay.setAttribute('aria-label', 'Assign to ' + o.ownerName);
+    var box = el('div', 'width:100%;max-width:440px;background:var(--surface-page);border-radius:var(--radius-lg);box-shadow:0 12px 40px rgba(0,0,0,0.25);padding:24px;display:flex;flex-direction:column;gap:12px;text-align:left;');
+    box.appendChild(el('div', 'font-family:var(--font-display);font-weight:700;font-size:20px;color:var(--text-primary);', 'Assign to ' + o.ownerName));
+    box.appendChild(el('div', 'font-size:13px;color:var(--text-secondary);margin-top:-6px;', o.projectName || ''));
+    var seg = el('div', 'display:flex;gap:6px;');
+    var note = el('div', 'font-size:12px;color:var(--text-secondary);');
+    var lab = function (t, node) { var l = el('label', 'display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--text-primary);', t); l.appendChild(node); return l; };
+    var text = el('input', field); text.type = 'text';
+    var stage = el('select', field + 'cursor:pointer;');
+    var due = el('input', field); due.type = 'date';
+    var err = el('div', 'font-size:13px;color:var(--status-danger);min-height:0;');
+    var fillStages = function () {
+      var keep = stage.value || o.stageKey || '';
+      stage.textContent = '';
+      (kind === 'reminder' ? [{ key: '', label: 'No stage' }] : []).concat(stages).forEach(function (x) { var op = el('option', '', x.label); op.value = x.key; stage.appendChild(op); });
+      stage.value = keep; if (stage.selectedIndex < 0) stage.selectedIndex = 0;
+    };
+    var defaultDue = function () {
+      var x = stages.filter(function (q) { return q.key === stage.value; })[0], today = isoDay(new Date());
+      due.value = x && x.end && x.end > today ? x.end : today;
+    };
+    var drawSeg = function () {
+      seg.textContent = '';
+      [['reminder', 'Reminder'], ['task', 'Task']].forEach(function (k) {
+        var on = kind === k[0];
+        var b = el('button', 'flex:1;height:34px;border-radius:var(--radius-md);font-family:var(--font-body);font-size:13px;font-weight:600;cursor:pointer;border:1px solid ' + (on ? 'var(--water-blue);background:var(--water-blue);color:#fff;' : 'var(--neutral-300);background:var(--surface-page);color:var(--text-primary);'), k[1]);
+        b.type = 'button'; b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.onclick = function () { kind = k[0]; drawSeg(); fillStages(); };
+        seg.appendChild(b);
+      });
+      text.placeholder = kind === 'task' ? 'What needs to be done?' : 'What should they remember?';
+      note.textContent = kind === 'task' ? 'Adds a task to this project’s checklist for the chosen stage, assigned to ' + o.ownerName + '.' : 'Shows up in ' + o.ownerName + '’s Reminders on their dashboard.';
+    };
+    drawSeg(); fillStages(); defaultDue();
+    stage.onchange = defaultDue;
+    box.appendChild(seg); box.appendChild(note);
+    box.appendChild(lab(kind === 'task' ? 'Details' : 'Details', text));
+    var row = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:12px;');
+    row.appendChild(lab('Stage', stage)); row.appendChild(lab('Due', due));
+    box.appendChild(row); box.appendChild(err);
+    var actions = el('div', 'display:flex;justify-content:flex-end;gap:8px;margin-top:4px;');
+    var cancel = el('button', btnCss, 'Cancel'); cancel.type = 'button';
+    var ok = el('button', btnCss + 'background:var(--water-blue);border-color:var(--water-blue);color:#fff;', 'Assign'); ok.type = 'button';
+    actions.appendChild(cancel); actions.appendChild(ok); box.appendChild(actions);
+    overlay.appendChild(box); document.body.appendChild(overlay);
+    var close = function () { overlay.remove(); document.removeEventListener('keydown', onKey); };
+    var onKey = function (e) { if (e.key === 'Escape') close(); else if (e.key === 'Enter' && e.target === text) submit(); };
+    document.addEventListener('keydown', onKey);
+    overlay.addEventListener('mousedown', function (e) { if (e.target === overlay) close(); });
+    cancel.onclick = close;
+    var submit = async function () {
+      var t = text.value.trim(), d = due.value || isoDay(new Date());
+      var st = stages.filter(function (q) { return q.key === stage.value; })[0] || null;
+      if (!t) { err.textContent = 'Add a short description first.'; text.focus(); return; }
+      if (kind === 'task' && !st) { err.textContent = 'Pick the stage this task belongs to.'; return; }
+      ok.disabled = true; ok.textContent = 'Assigning…'; err.textContent = '';
+      try {
+        var db = await import('./firebase-db.js');
+        var id = (kind === 'task' ? 'a' : 'r') + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        var meEmail = String((window.LP_USER && window.LP_USER.email) || '').toLowerCase();
+        if (kind === 'reminder') {
+          await db.saveReminder(id, { to: o.ownerKey + '@' + LOGIN_DOMAIN, from: meEmail, text: t, projectId: o.projectId || '', projectName: o.projectName || '', stage: st ? st.label : '', due: d, done: false, createdAt: new Date().toISOString() });
+        } else {
+          var task = { id: id, text: t, assignees: [o.ownerKey], stage: st.key };
+          if (o.onTask) o.onTask(task, d);
+          else {
+            var proj = await db.getProject(o.projectId);
+            if (!proj) throw new Error('project not found');
+            var state = Object.assign({}, proj.state || {});
+            // The checklist only exists once the project has been saved from the planner; adding to a missing list would replace the default tasks.
+            if (!Array.isArray(state.customTasks)) throw new Error('open this project in the planner and save it once, then try again');
+            state.customTasks = state.customTasks.concat([task]);
+            state.taskDue = Object.assign({}, state.taskDue || {}); state.taskDue[id] = d;
+            await db.saveProject(Object.assign({}, proj, { state: state, updatedAt: new Date().toISOString() }));
+          }
+        }
+        close();
+        // Tell them in Slack what they were given, if they asked for that. It is saved either way.
+        window.lpNotify(o.ownerKey, 'assigned', t, { heading: (kind === 'task' ? 'New task' : 'New reminder') + ' from {from}', projectId: o.projectId, projectName: o.projectName, stage: st ? st.label : '', due: d })
+          .then(function (res) { if (!res.skipped) window.lpToast(res.ok ? 'Sent to ' + o.ownerName + ' in Slack' : 'Saved, but not sent in Slack: ' + res.error, !res.ok); });
+        if (o.onDone) o.onDone(kind);
+      } catch (e) { ok.disabled = false; ok.textContent = 'Assign'; err.textContent = 'That could not be saved' + (e && e.message ? ': ' + e.message : '.'); }
+    };
+    ok.onclick = submit;
+    setTimeout(function () { text.focus(); }, 0);
+  };
+})();
