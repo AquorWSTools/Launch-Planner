@@ -648,7 +648,7 @@ class Component extends DCLogic {
 
     const myEmail = this.myEmail();
     const remDue = (m) => String(m.due || m.createdAt || '').slice(0, 10);
-    const reminderRows = st.reminders.slice().sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0) || remDue(a).localeCompare(remDue(b)) || String(a.createdAt || '').localeCompare(String(b.createdAt || ''))).map(m => {
+    const noteRows = st.reminders.slice().sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0) || remDue(a).localeCompare(remDue(b)) || String(a.createdAt || '').localeCompare(String(b.createdAt || ''))).map(m => {
       const dd = fromISO(remDue(m)), dn = dd ? diffDays(dd, today) : 0;
       const proj = m.projectId ? st.projects.find(x => x.id === m.projectId) : null;
       const from = m.from && m.from !== myEmail ? personName(memberFor(m.from)) || m.from : '';
@@ -661,6 +661,30 @@ class Component extends DCLogic {
         ...moveNote(Array.isArray(m.dueHistory) ? m.dueHistory : []),
         onToggle: () => this.askCompleteReminder(m), onRemove: () => this.removeReminder(m) };
     });
+    // Checklist tasks on any project that were given to me by name also belong in my Tasks box, wherever their stage is.
+    // (Names inherited from the old starting checklist do not count until the project has been cleaned up.)
+    const assignedRows = [];
+    if (me) active.forEach(p => {
+      const s = p.state || {};
+      if (s.isLaunched) return;
+      const stages = projectStages(p);
+      (Array.isArray(s.customTasks) ? s.customTasks : []).forEach(t => {
+        if (!t || !t.id || !(s.todoAssignReset || /^a/.test(String(t.id))) || !(t.assignees || []).includes(me)) return;
+        const ov = st.taskOverrides[p.id + '|' + t.id];
+        if (ov === undefined ? (s.doneTasks || {})[t.id] : ov) return;
+        const x = stages.find(q => q.key === t.stage);
+        const dv = st.taskDueOverrides[p.id + '|' + t.id];
+        const due = (dv === undefined ? (s.taskDue || {})[t.id] : dv) || (x ? isoOf(x.end) : '');
+        const dd = fromISO(due), dn = dd ? diffDays(dd, today) : 0;
+        assignedRows.push({ isLate: !!dd && dn < 0, isToday: !!dd && dn === 0, isSent: false, key: 'task-' + p.id + '-' + t.id, text: t.text, done: false, color: 'var(--text-primary)', deco: 'none',
+          hasProject: true, project: p.name, href: href(p) + '&tab=checklist', hasStage: !!x, stage: x ? x.label : '', hasFrom: false, from: '', hasSecond: true,
+          due: dueWords(due, false), dueColor: dd && dn < 0 ? 'var(--status-danger)' : dn === 0 && dd ? 'var(--text-primary)' : 'var(--text-secondary)',
+          dueISO: due, openPicker, onDue: (e) => this.setTaskDue(p.id, t, x ? x.label : '', x ? isoOf(x.end) : '', due, e.target.value),
+          ...moveNote((Array.isArray(s.dueDateLog) ? s.dueDateLog : []).filter(e => e && e.kind === 'task' && e.id === t.id)),
+          onToggle: () => this.setState({ confirmTask: { pid: p.id, tid: t.id, text: t.text, project: p.name } }) });
+      });
+    });
+    const reminderRows = noteRows.concat(assignedRows).sort((a, b) => String(a.dueISO || '9999').localeCompare(String(b.dueISO || '9999')));
     const remProj = active.find(x => x.id === st.remProject) || null;
 
     const chipStyle = (on) => 'height:28px;padding:0 12px;border-radius:var(--radius-pill);font-size:12px;font-weight:600;font-family:var(--font-body);cursor:pointer;white-space:nowrap;border:1px solid ' + (on ? 'var(--water-blue);background:var(--water-blue);color:#fff;' : 'var(--neutral-300);background:#fff;color:var(--text-primary);');
