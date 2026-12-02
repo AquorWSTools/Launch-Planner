@@ -1086,7 +1086,7 @@
           <div style="position:relative;padding-top:14px;">
             <div style="display:flex;gap:3px;height:14px;">
               <sc-for list="{{ tlBarSegs }}" as="seg" hint-placeholder-count="6">
-                <div title="{{ seg.title }}" style="flex-grow:{{ seg.grow }};flex-basis:0;min-width:6px;height:100%;background:{{ seg.trackColor }};border-radius:3px;overflow:hidden;">
+                <div title="{{ seg.title }}" style="flex-grow:{{ seg.grow }};flex-basis:0;min-width:6px;height:100%;box-sizing:border-box;background:{{ seg.trackColor }};box-shadow:{{ seg.outline }};border-radius:3px;overflow:hidden;">
                   <div style="height:100%;width:{{ seg.fillWidth }};background:{{ seg.fillColor }};"></div>
                 </div>
               </sc-for>
@@ -4359,9 +4359,11 @@ class Component extends DCLogic {
         const status = done ? 'Complete' : late ? 'Late' : fill > 0 ? 'In progress' : 'Upcoming';
         return {
           key: s.key + '-' + i, label: s.label, grow: String(days),
-          fillWidth: fill + '%',
-          fillColor: late ? 'var(--status-danger)' : 'var(--water-blue)',
-          trackColor: late ? '#fdecea' : 'var(--neutral-300)',
+          // Done = solid; in progress = outlined (no partial fill); not started = plain grey.
+          fillWidth: done ? '100%' : '0%',
+          fillColor: 'var(--water-blue)',
+          trackColor: done ? 'var(--water-blue)' : 'var(--neutral-300)',
+          outline: !done && fill > 0 ? 'inset 0 0 0 2px ' + (late ? 'var(--status-danger)' : 'var(--water-blue)') : 'none',
           dateLabel: fmtDate(s.start),
           title: s.label + ' · ' + fmtDate(s.start) + ' – ' + fmtDate(s.end) + ' · ' + status,
           labelColor: done ? 'var(--text-secondary)' : late ? 'var(--status-danger)' : 'var(--text-primary)',

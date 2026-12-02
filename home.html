@@ -215,7 +215,7 @@
               <sc-for list="{{ r.bar }}" as="b" hint-placeholder-count="3">
                 <div class="mw-seg" style="flex:{{ b.grow }} 1 0;min-width:48px;display:flex;flex-direction:column;gap:5px;">
                   <span style="width:24px;height:24px;flex-shrink:0;border-radius:50%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;background:{{ b.bg }};color:{{ b.fg }};border:{{ b.ring }};box-sizing:border-box;font-size:10px;font-weight:700;line-height:1;cursor:{{ b.cur }};box-shadow:{{ b.outRing }};" title="{{ b.title }}" role="button" tabindex="0" onClick="{{ b.onAssign }}"><sc-if value="{{ b.hasPhoto }}" hint-placeholder-val="{{ false }}"><img src="{{ b.photo }}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;"></sc-if><sc-if value="{{ !b.hasPhoto }}" hint-placeholder-val="{{ true }}">{{ b.initials }}</sc-if></span>
-                  <div style="height:10px;border-radius:{{ b.radius }};background:var(--neutral-300);overflow:hidden;"><div style="height:100%;width:{{ b.fill }};background:{{ b.fillColor }};"></div></div>
+                  <div style="height:10px;box-sizing:border-box;border-radius:{{ b.radius }};background:{{ b.track }};box-shadow:{{ b.outline }};"></div>
                   <span style="font-size:11px;color:{{ b.labelColor }};font-weight:{{ b.labelWeight }};overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ b.label }}</span>
                 </div>
               </sc-for>
@@ -567,7 +567,8 @@ class Component extends DCLogic {
             const elapsed = bi === 0 ? Math.min(1, Math.max(0.04, diffDays(today, n.start) / len)) : 0;
             const out = oooText(n.owner, n.start, n.end);
             return { key: n.key, label: n.label, grow: len, out, hasOut: !!out, outRing: out ? '0 0 0 2px #fff, 0 0 0 3.5px var(--neutral-300)' : 'none', outLine: out ? ownerName(n.owner) + (n.owner === me ? ' are' : ' is') + ' out ' + out + ' during ' + n.label : '', ...avatar(n.owner), ...assignTo(n.owner, p, stages, n.key), title: ownerName(n.owner) + ' · ' + n.label + ' · ' + shortLabel(n.start) + ' – ' + shortLabel(n.end),
-              fill: Math.round(elapsed * 100) + '%', fillColor: late ? 'var(--status-danger)' : 'var(--water-blue)',
+              // The stage in progress is outlined (red when late) instead of partly filled.
+              track: 'var(--neutral-300)', outline: bi === 0 ? 'inset 0 0 0 2px ' + (late ? 'var(--status-danger)' : 'var(--water-blue)') : 'none',
               labelColor: bi === 0 ? 'var(--text-primary)' : 'var(--text-secondary)', labelWeight: bi === 0 ? '700' : '400',
               radius: [bi === 0, bi === rest.length - 1, bi === rest.length - 1, bi === 0].map(r => r ? '5px' : '0').join(' ') };
           });
