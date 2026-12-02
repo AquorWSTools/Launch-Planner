@@ -258,7 +258,7 @@
     msg.placeholder = 'Add a message (optional)'; msg.setAttribute('aria-label', 'Message');
     if (o.defaultMessage) msg.value = o.defaultMessage;
     var toIn = el('input', 'box-sizing:border-box;width:100%;height:38px;padding:0 10px;border:1px solid var(--neutral-300);border-radius:var(--radius-sm);background:var(--surface-page);font-family:var(--font-body);font-size:14px;color:var(--text-primary);');
-    toIn.type = 'text'; toIn.placeholder = 'Team channel — or type @name to send to one person'; toIn.setAttribute('aria-label', 'Send to'); toIn.autocomplete = 'off'; toIn.spellcheck = false;
+    toIn.type = 'text'; toIn.placeholder = o.personOnly ? 'Type @name' : 'Team channel — or type @name to send to one person'; toIn.setAttribute('aria-label', 'Send to'); toIn.autocomplete = 'off'; toIn.spellcheck = false;
     var toLab = el('label', 'display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--text-primary);', 'Send to'); toLab.appendChild(toIn);
     var err = el('div', 'font-size:13px;color:var(--status-danger);');
     var actions = el('div', 'display:flex;justify-content:flex-end;gap:8px;');
@@ -280,11 +280,12 @@
     var setOk = function () {
       var raw = toIn.value.trim(), k = window.lpMatchTeammate(raw), p = k ? window.lpProfile(k) : null;
       var name = k ? ((p && p.name) || k.replace(/^./, function (c) { return c.toUpperCase(); })) : '';
-      if (!raw.replace(/^@+/, '')) { toNote.textContent = '✓ Goes to the team channel'; toNote.style.color = 'var(--text-secondary)'; toIn.style.borderColor = 'var(--neutral-300)'; }
+      if (!raw.replace(/^@+/, '') && o.personOnly) { toNote.textContent = 'Type a teammate\u2019s name, for example @megan'; toNote.style.color = 'var(--text-secondary)'; toIn.style.borderColor = 'var(--neutral-300)'; }
+      else if (!raw.replace(/^@+/, '')) { toNote.textContent = '✓ Goes to the team channel'; toNote.style.color = 'var(--text-secondary)'; toIn.style.borderColor = 'var(--neutral-300)'; }
       else if (k) { toNote.textContent = '✓ Goes to ' + name + ' as a direct message'; toNote.style.color = 'var(--status-success)'; toIn.style.borderColor = 'var(--status-success)'; }
       else { toNote.textContent = '✗ No teammate matches “' + raw + '”'; toNote.style.color = 'var(--status-danger)'; toIn.style.borderColor = 'var(--status-danger)'; }
-      ok.textContent = raw ? 'Send' : 'Post to channel';
-      ok.disabled = !!raw.replace(/^@+/, '') && !k; ok.style.opacity = ok.disabled ? '0.5' : '1';
+      ok.textContent = raw || o.personOnly ? 'Send' : 'Post to channel';
+      ok.disabled = !k && (o.personOnly || !!raw.replace(/^@+/, '')); ok.style.opacity = ok.disabled ? '0.5' : '1';
     };
     toIn.oninput = setOk; setOk();
     var close = function () { overlay.remove(); document.removeEventListener('keydown', onKey); };
