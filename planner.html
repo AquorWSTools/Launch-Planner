@@ -1059,7 +1059,7 @@
 
       <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" hint-size="100%,auto">
         <div style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">Financials — {{ postLaunchCpLabel }}</div>
-        <div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">Compared against the yearly volume &amp; pricing set in the Financials tab, prorated to this checkpoint.</div>
+        <div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">Compared against the yearly volume &amp; pricing saved with this project, prorated to this checkpoint.</div>
         <div style="display:flex;justify-content:flex-end;margin-top:12px;">
           <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="secondary" size="sm" onClick="{{ onTogglePostLaunchPaste }}" hint-size="auto,32px"><span style="white-space:nowrap;">Paste from CSV</span></x-import>
         </div>
@@ -4437,6 +4437,7 @@ class Component extends DCLogic {
     Object.keys(this.state.stageProgress || {}).forEach(k => { if (this.state.stageProgress[k] && this.state.stageProgress[k].ended) effComplete[k] = true; });
     if (this.state.isLaunched) effComplete.launch = true;
     const st = { ...this.state, stageComplete: effComplete };
+    if (st.tab === 'financials') st.tab = 'timeline'; // projects last left on the removed Financials tab open on the Timeline
     const productName = st.productName;
     const targetLaunchDate = st.targetLaunch ? new Date(st.targetLaunch + 'T00:00:00') : null;
 
@@ -4898,7 +4899,7 @@ class Component extends DCLogic {
       toolingStartLabel: findStageStart('tooling'),
       productionStartLabel: findStageStart('production'),
       shippingStartLabel: findStageStart('shipping'),
-      tabItems: [...(st.isLaunched ? [{ label: 'Post-Launch', value: 'postlaunch' }] : []), { label: 'Timeline', value: 'timeline' }, { label: 'To-Do List', value: 'checklist' }, { label: 'Product Summary', value: 'summary' }, { label: 'Financials', value: 'financials' }],
+      tabItems: [...(st.isLaunched ? [{ label: 'Post-Launch', value: 'postlaunch' }] : []), { label: 'Timeline', value: 'timeline' }, { label: 'Product Summary', value: 'summary' }, { label: 'To-Do List', value: 'checklist' }],
       tab: st.tab,
       onTabChange: this.onTabChange,
       isSummaryTab: st.tab === 'summary',
@@ -4909,7 +4910,7 @@ class Component extends DCLogic {
       isActualsTab: st.tab === 'actuals',
       isGanttTab: st.tab === 'gantt',
       isChecklistTab: st.tab === 'checklist',
-      isFinancialsTab: st.tab === 'financials',
+      isFinancialsTab: false, // The Financials tab was removed; its saved numbers stay with each project.
       isPostLaunchTab: st.tab === 'postlaunch' && st.isLaunched,
       isLaunched: st.isLaunched,
       onToggleLaunched: this.onToggleLaunched,
