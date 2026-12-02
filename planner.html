@@ -171,7 +171,6 @@
             <div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">Last updated: {{ summaryLastUpdatedLabel }}</div>
           </div>
           <div style="display:flex;gap:8px;align-items:center;">
-            <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="{{ launchToggleVariant }}" size="sm" onClick="{{ onToggleLaunched }}" hint-size="auto,32px"><span style="white-space:nowrap;">{{ launchToggleLabel }}</span></x-import>
             <div style="position:relative;flex-shrink:0;">
               <button onClick="{{ onToggleSummaryMenu }}" title="Download" style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border-default);background:var(--surface-page);border-radius:var(--radius-sm);font-size:16px;line-height:1;letter-spacing:1px;color:var(--text-secondary);font-family:var(--font-body);cursor:pointer;">•••</button>
               <sc-if value="{{ summaryMenuOpen }}" hint-placeholder-val="{{ false }}">
@@ -234,8 +233,20 @@
     </div>
   </sc-if>
 
-  <sc-if value="{{ isSummaryTab }}" hint-placeholder-val="{{ false }}">
-    <div style="max-width:1280px;margin:0 auto;padding:16px 32px 0;display:flex;flex-direction:column;gap:16px;">
+  <sc-if value="{{ isTeamTab }}" hint-placeholder-val="{{ false }}">
+    <div style="max-width:1280px;margin:0 auto;padding:24px 32px 0;display:flex;flex-direction:column;gap:16px;">
+      <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" hint-size="100%,auto">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div>
+            <div style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">Launch Status</div>
+            <div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">Mark the project as launched once it is live. This adds the Post-Launch tab.</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="{{ launchToggleVariant }}" size="sm" onClick="{{ onToggleLaunched }}" hint-size="auto,32px"><span style="white-space:nowrap;">{{ launchToggleLabel }}</span></x-import>
+            <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="primary" size="sm" onClick="{{ onSaveProject }}" hint-size="auto,32px"><span style="white-space:nowrap;">{{ saveLabel }}</span></x-import>
+          </div>
+        </div>
+      </x-import>
       <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" hint-size="100%,auto">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;"><div><div style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">Owners</div><div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">Who runs this project and who each stage is handed to. Shown on each person's My Work page. Type @ and a name for the project owner, e.g. @leif.</div></div><span style="font-size:13px;color:var(--text-secondary);background:var(--surface-sunken);padding:4px 10px;border-radius:var(--radius-pill);white-space:nowrap;">{{ ownersStat }}</span></div>
         <div style="margin-top:18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;">
@@ -276,6 +287,11 @@
           </sc-for>
         </div>
       </x-import>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isSummaryTab }}" hint-placeholder-val="{{ false }}">
+    <div style="max-width:1280px;margin:0 auto;padding:16px 32px 0;display:flex;flex-direction:column;gap:16px;">
 
       <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" hint-size="100%,auto">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;"><div><div style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">Listing Information</div><div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">What customers, sales, and support see.</div></div><span style="font-size:13px;color:var(--text-secondary);background:var(--surface-sunken);padding:4px 10px;border-radius:var(--radius-pill);white-space:nowrap;">{{ customerFilesStat }}</span></div>
@@ -304,7 +320,7 @@
         <div style="margin-top:18px;display:flex;flex-direction:column;gap:14px;">
           <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;"><label style="display:flex;flex-direction:column;gap:6px;min-width:0;"><span style="font-size:13px;font-weight:600;color:var(--text-primary);">Product name</span><input value="{{ productName }}" onChange="{{ onProductNameChange }}" placeholder="New Product" style="width:100%;box-sizing:border-box;font-family:var(--font-body);font-size:15px;padding:10px 12px;border-radius:var(--radius-md);border:1px solid var(--neutral-300);background:#fff;color:var(--text-primary);outline:none;" style-focus="border-color:var(--water-blue);box-shadow:var(--focus-ring);"></label><label style="display:flex;flex-direction:column;gap:6px;min-width:0;"><span style="font-size:13px;font-weight:600;color:var(--text-primary);">MSRP</span><input value="{{ msrp }}" onChange="{{ onMsrpChange }}" placeholder="$0.00" style="width:100%;box-sizing:border-box;font-family:var(--font-body);font-size:15px;padding:10px 12px;border-radius:var(--radius-md);border:1px solid var(--neutral-300);background:#fff;color:var(--text-primary);outline:none;" style-focus="border-color:var(--water-blue);box-shadow:var(--focus-ring);"></label><label style="display:flex;flex-direction:column;gap:6px;min-width:0;"><span style="font-size:13px;font-weight:600;color:var(--text-primary);">SKU</span><input value="{{ sku }}" onChange="{{ onSkuChange }}" placeholder="e.g. AQ-1001" style="width:100%;box-sizing:border-box;font-family:var(--font-body);font-size:15px;padding:10px 12px;border-radius:var(--radius-md);border:1px solid var(--neutral-300);background:#fff;color:var(--text-primary);outline:none;" style-focus="border-color:var(--water-blue);box-shadow:var(--focus-ring);"></label><label style="display:flex;flex-direction:column;gap:6px;min-width:0;"><span style="font-size:13px;font-weight:600;color:var(--text-primary);">Category</span><input value="{{ category }}" onChange="{{ onCategoryChange }}" placeholder="e.g. Hose Storage" style="width:100%;box-sizing:border-box;font-family:var(--font-body);font-size:15px;padding:10px 12px;border-radius:var(--radius-md);border:1px solid var(--neutral-300);background:#fff;color:var(--text-primary);outline:none;" style-focus="border-color:var(--water-blue);box-shadow:var(--focus-ring);"></label></div>
         </div>
-        <div style="display:flex;flex-direction:column;gap:14px;padding-top:20px;margin-top:20px;border-top:1px solid var(--border-default);"><div style="display:flex;flex-direction:column;gap:2px;"><div style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">Customer documents</div><div style="font-size:13px;color:var(--text-secondary);">Linked from AWS, Google Drive, OneDrive or Notion.</div></div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px;">
+        <div style="display:flex;flex-direction:column;gap:14px;padding-top:20px;margin-top:20px;border-top:1px solid var(--border-default);"><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px;">
 <sc-for list="{{ customerSlots }}" as="slot" hint-placeholder-count="2">
 <div style="border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--surface-page);padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-width:0;">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
@@ -2329,7 +2345,7 @@ const docStepLabel = (slot, step) => (DOC_STEP_LABELS[slot] || {})[step] || (DOC
 const docBoxLabel = (slot) => CARD_STEP_SLOTS[slot] || (DRIVE_SLOTS[slot] || {}).label || 'Document';
 const docDefaultOwner = (slot, step) => CARD_STEP_SLOTS[slot] ? '' : (DOC_STEP_DEFAULT_OWNER[step] || '');
 const docTaskId = (slot, step) => 'adoc_' + slot + '_' + step;
-const PACKAGING_DOC_SLOTS = ['packagingInfo', 'techSpecs', 'installGuide', 'inserts', 'packagingFiles', 'packagingGuides'];
+const PACKAGING_DOC_SLOTS = ['packagingInfo', 'techSpecs', 'installGuide', 'inserts', 'packagingFiles'];
 const PK_PACK_TYPES = [['retail', 'Individually packed (retail kit)'], ['bulk', 'Bulk packed'], ['undecided', 'Undecided']];
 const PK_SHIP_METHODS = [['sea', 'Sea'], ['air', 'Air']];
 const PK_YES_NO = [['yes', 'Yes'], ['no', 'No']];
@@ -4892,10 +4908,11 @@ class Component extends DCLogic {
       toolingStartLabel: findStageStart('tooling'),
       productionStartLabel: findStageStart('production'),
       shippingStartLabel: findStageStart('shipping'),
-      tabItems: [...(st.isLaunched ? [{ label: 'Post-Launch', value: 'postlaunch' }] : []), { label: 'Timeline', value: 'timeline' }, { label: 'Product Details', value: 'summary' }, { label: 'To-Do List', value: 'checklist' }],
+      tabItems: [...(st.isLaunched ? [{ label: 'Post-Launch', value: 'postlaunch' }] : []), { label: 'Timeline', value: 'timeline' }, { label: 'Product Details', value: 'summary' }, { label: 'To-Do List', value: 'checklist' }, { label: 'Team & Status', value: 'team' }],
       tab: st.tab,
       onTabChange: this.onTabChange,
       isSummaryTab: st.tab === 'summary',
+      isTeamTab: st.tab === 'team',
       showSummaryFields: st.tab !== 'summary',
       ...this.productInfoVals(),
       showSummaryCard: st.tab === 'summary',

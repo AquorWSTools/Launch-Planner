@@ -308,7 +308,7 @@
     </x-import>
 
     <sc-if value="{{ hasUnowned }}" hint-placeholder-val="{{ false }}">
-      <div style="font-size:13px;color:var(--text-secondary);">{{ unownedNote }} Set stage owners on a project's Timeline tab and the project owner in its Product Details tab.</div>
+      <div style="font-size:13px;color:var(--text-secondary);">{{ unownedNote }} Set stage owners on a project's Timeline tab and the project owner in its Team &amp; Status tab.</div>
     </sc-if>
 
     </sc-if>
@@ -730,7 +730,7 @@ class Component extends DCLogic {
       onToggleRemMore: () => this.setState(o => ({ remShowAll: !o.remShowAll })),
       ...(() => { const m = st.reminders.find(x => x.id === st.confirmRem), ct = st.confirmTask; return { confirmOpen: !!m || !!ct, confirmText: ct ? ct.text : m ? m.text : '',
         confirmTitle: ct ? 'Mark this task completed?' : 'Mark this reminder completed?',
-        confirmNote: ct ? 'It will be ticked off on ' + ct.project + '\u2019s checklist.' : m && m.projectId ? 'It will leave this list and be recorded on ' + (m.projectName || 'its project') + '\u2019s Product Details.' : 'It will leave this list.',
+        confirmNote: ct ? 'It will be ticked off on ' + ct.project + '\u2019s checklist.' : m && m.projectId ? 'It will leave this list and be recorded on ' + (m.projectName || 'its project') + '\u2019s Team & Status tab.' : 'It will leave this list.',
         onCancelComplete: this.onCancelComplete, onConfirmComplete: this.onConfirmComplete }; })(),
       // Your stages: count pills (click to filter), and only the first two shown until "Show more".
       ...(() => {
