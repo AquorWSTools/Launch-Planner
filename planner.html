@@ -1143,10 +1143,12 @@
             <sc-if value="{{ timelineMenuOpen }}" hint-placeholder-val="{{ false }}">
               <div style="position:absolute;right:0;top:38px;background:var(--surface-page);border:1px solid var(--border-default);border-radius:var(--radius-md);box-shadow:0 4px 16px rgba(0,0,0,0.12);min-width:170px;z-index:20;overflow:hidden;">
                 <button onClick="{{ onTimelineDownloadCsv }}" style="display:block;width:100%;text-align:left;padding:10px 14px;border:none;background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">Download CSV</button>
+                <button onClick="{{ onTimelineDownloadActuals }}" style="display:block;width:100%;text-align:left;padding:10px 14px;border:none;border-top:1px solid var(--border-default);background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">Download actual dates and notes</button>
                 <button onClick="{{ onExportPdfClick }}" style="display:block;width:100%;text-align:left;padding:10px 14px;border:none;border-top:1px solid var(--border-default);background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">Download PDF</button>
                 <div data-slack-send="1" style="padding:10px 14px 4px;border-top:1px solid var(--border-default);font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">Send in Slack</div>
                 <sc-if value="{{ slackOn }}" hint-placeholder-val="{{ false }}"><button onClick="{{ onTimelineShareSlack }}" style="display:block;width:100%;text-align:left;padding:8px 14px 8px 22px;border:none;background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">PNG picture</button></sc-if>
                 <button onClick="{{ onTimelineDownloadCsv }}" data-slack-send="1" style="display:block;width:100%;text-align:left;padding:8px 14px 8px 22px;border:none;background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">CSV spreadsheet</button>
+                <button onClick="{{ onTimelineDownloadActuals }}" data-slack-send="1" style="display:block;width:100%;text-align:left;padding:8px 14px 8px 22px;border:none;background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">Actual dates and notes</button>
                 <button onClick="{{ onExportPdfClick }}" data-slack-send="1" style="display:block;width:100%;text-align:left;padding:8px 14px 8px 22px;border:none;background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">PDF document</button>
               </div>
             </sc-if>
@@ -1226,7 +1228,7 @@
                     <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:var(--radius-pill);background:{{ row.badgeBg }};color:{{ row.badgeColor }};">{{ row.badgeLabel }}</span>
                   </sc-if>
                   <sc-if value="{{ row.badgeIsLink }}" hint-placeholder-val="{{ false }}">
-                    <button onClick="{{ row.onBadgeClick }}" title="Go to actual dates in Stage Notes" style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:var(--radius-pill);background:{{ row.badgeBg }};color:{{ row.badgeColor }};border:none;font-family:var(--font-body);cursor:pointer;display:flex;align-items:center;gap:4px;" style-hover="text-decoration:underline;">{{ row.badgeLabel }}</button>
+                    <button onClick="{{ row.onBadgeClick }}" title="Show this stage's notes" style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:var(--radius-pill);background:{{ row.badgeBg }};color:{{ row.badgeColor }};border:none;font-family:var(--font-body);cursor:pointer;display:flex;align-items:center;gap:4px;" style-hover="text-decoration:underline;">{{ row.badgeLabel }}</button>
                   </sc-if>
                 </div>
                 <sc-if value="{{ row.hasSubs }}" hint-placeholder-val="{{ false }}">
@@ -1248,7 +1250,7 @@
               <div style="padding:10px 8px;border-bottom:1px solid var(--border-default);background:{{ row.rowBg }};font-size:14px;color:{{ row.ownerColor }};"><span onClick="{{ row.onAssignOwner }}" title="Assign a reminder or task" style="cursor:{{ row.ownerCur }};text-decoration:underline dotted;text-underline-offset:3px;">{{ row.ownerLabel }}</span></div>
               <div style="padding:10px 8px;border-bottom:1px solid var(--border-default);background:{{ row.rowBg }};display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0;">
                 <span style="font-size:13px;font-weight:600;white-space:nowrap;color:{{ row.statusColor }};">{{ row.statusLabel }}</span>
-                <sc-if value="{{ row.statusSub }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:var(--text-secondary);white-space:nowrap;">{{ row.statusSub }}</span></sc-if>
+                <sc-if value="{{ row.statusSub }}" hint-placeholder-val="{{ false }}"><button data-png-skip="1" onClick="{{ row.onEditStart }}" title="Change the start date" style="align-self:flex-start;background:none;border:none;padding:0;font-family:var(--font-body);font-size:12px;color:var(--text-secondary);white-space:nowrap;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;">{{ row.statusSub }}</button></sc-if>
               </div>
               <div data-png-skip="1" style="padding:10px 8px;border-bottom:1px solid var(--border-default);background:{{ row.rowBg }};display:flex;align-items:center;justify-content:center;">
                 <sc-if value="{{ row.hasAction }}" hint-placeholder-val="{{ false }}">
@@ -1258,7 +1260,7 @@
               <sc-if value="{{ row.notesOpen }}" hint-placeholder-val="{{ false }}">
                 <div data-png-skip="1" style="grid-column:1 / -1;padding:12px 14px 14px 38px;border-bottom:1px solid var(--border-default);background:var(--surface-sunken);display:flex;flex-direction:column;gap:6px;">
                   <sc-for list="{{ row.notesList }}" as="nt" hint-placeholder-count="1">
-                    <div style="font-size:13px;color:var(--text-primary);overflow-wrap:anywhere;"><span style="color:var(--text-secondary);margin-right:8px;white-space:nowrap;">{{ nt.dateLabel }}</span>{{ nt.text }}</div>
+                    <div style="display:flex;align-items:baseline;gap:8px;font-size:13px;color:var(--text-primary);"><span style="color:var(--text-secondary);white-space:nowrap;">{{ nt.dateLabel }}</span><span style="flex:1;min-width:0;overflow-wrap:anywhere;">{{ nt.text }}</span><button onClick="{{ nt.onDelete }}" title="Delete note" aria-label="Delete note" style="background:none;border:none;padding:0 4px;font-size:16px;line-height:1;color:var(--text-secondary);cursor:pointer;" style-hover="color:var(--status-danger);">×</button></div>
                   </sc-for>
                   <div style="display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap;">
                     <input type="text" value="{{ row.noteDraftTl }}" onChange="{{ row.onNoteDraftTl }}" onKeyDown="{{ row.onNoteKeyTl }}" placeholder="Add a progress or delay note" aria-label="New note" style="flex:1 1 240px;min-width:0;box-sizing:border-box;height:28px;padding:0 9px;border:1px solid var(--neutral-300);border-radius:var(--radius-sm);background:var(--surface-page);font-family:var(--font-body);font-size:13px;color:var(--text-primary);outline:none;">
@@ -3011,7 +3013,7 @@ class Component extends DCLogic {
   };
   // Timeline tab: starting or completing a stage goes through a short confirmation (date + optional note)
   // and is saved straight away, the same data the Stage Notes tab edits.
-  onTlAction = (key, kind, label) => { const pr = this.state.stageProgress[key] || {}; this.setState({ tlAction: { key, kind, label, date: (kind === 'edit' && pr.endedDate) || fmtISO(new Date()), note: '', error: '' } }); };
+  onTlAction = (key, kind, label) => { const pr = this.state.stageProgress[key] || {}; this.setState({ tlAction: { key, kind, label, date: (kind === 'edit' && pr.endedDate) || (kind === 'editstart' && pr.startedDate) || fmtISO(new Date()), note: '', error: '' } }); };
   onTlActionCancel = () => this.setState({ tlAction: null });
   onTlActionConfirm = () => {
     const a = this.state.tlAction;
@@ -3019,7 +3021,7 @@ class Component extends DCLogic {
     if (!a.date) return this.setState({ tlAction: { ...a, error: 'Pick a date first.' } });
     this.setState(st => {
       const cur = st.stageProgress[a.key] || {};
-      const next = a.kind === 'start'
+      const next = a.kind === 'start' || a.kind === 'editstart'
         ? { ...cur, started: true, startedUnsure: false, startedDate: a.date }
         : { ...cur, ended: true, endedUnsure: false, endedDate: a.date, started: true, startedDate: cur.started && cur.startedDate ? cur.startedDate : (cur.startedUnsure ? cur.startedDate : a.date) };
       if (a.note.trim()) next.notes = [...(cur.notes || []), { text: a.note.trim(), date: a.date }];
@@ -3446,21 +3448,11 @@ class Component extends DCLogic {
   onCalcFromStartChange = (e) => { if (e.target.checked) this.onPlanModeStart(); else this.onPlanModeGoal(); };
   onCalcFromLaunchChange = (e) => { if (e.target.checked) this.onPlanModeGoal(); else this.onPlanModeStart(); };
   onTabChange = (v) => this.setState({ tab: v });
-  goToActualDates = (key) => this.setState({ tab: 'actuals' }, () => {
+  // The Stage Notes tab is gone; its dates and notes live on the Timeline. Old "see actual dates" links open that stage's notes there.
+  goToActualDates = (key) => {
     if (key === 'launch') { const cs = this.computeStages(); key = cs.length ? cs[cs.length - 1].key : key; }
-    let tries = 0;
-    const go = () => {
-      const el = document.getElementById('lp-actual-' + String(key).replace(/[^\w-]/g, '_'));
-      if (!el) { if (tries++ < 20) setTimeout(go, 50); return; }
-      let sc = el.parentElement;
-      while (sc && sc !== document.body) { const oy = getComputedStyle(sc).overflowY; if ((oy === 'auto' || oy === 'scroll') && sc.scrollHeight > sc.clientHeight) break; sc = sc.parentElement; }
-      if (sc && sc !== document.body) sc.scrollTo({ top: sc.scrollTop + el.getBoundingClientRect().top - sc.getBoundingClientRect().top - 96, behavior: 'smooth' });
-      else { const root = document.scrollingElement || document.documentElement; root.scrollTo({ top: root.scrollTop + el.getBoundingClientRect().top - 96, behavior: 'smooth' }); }
-      el.style.boxShadow = '0 0 0 3px var(--water-blue)';
-      setTimeout(() => { el.style.boxShadow = ''; }, 1600);
-    };
-    go();
-  });
+    this.setState(x => ({ tab: 'timeline', tlNotesOpen: { ...(x.tlNotesOpen || {}), [key]: true } }));
+  };
   downloadCsv = (filename, csv) => {
     const blob = new Blob([csv], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
@@ -3756,6 +3748,7 @@ class Component extends DCLogic {
     } });
   };
   onTimelineDownloadCsv = () => { this.onExportTimeline(); this.setState({ timelineMenuOpen: false }); };
+  onTimelineDownloadActuals = () => { this.onDownloadChangelog(); this.setState({ timelineMenuOpen: false }); };
   onToggleSummaryMenu = () => this.setState(st => ({ summaryMenuOpen: !st.summaryMenuOpen }));
   onSummaryDownloadClick = () => { this.onExportSummary(); this.setState({ summaryMenuOpen: false }); };
   onToggleFinancialsMenu = () => this.setState(st => ({ financialsMenuOpen: !st.financialsMenuOpen }));
@@ -4271,15 +4264,16 @@ class Component extends DCLogic {
             const notes = (pr.notes || []).slice().reverse(), open = !!(st.tlNotesOpen || {})[s.key];
             return {
               statusLabel: done ? '✓ Done' + (pr.endedDate ? ' ' + d(pr.endedDate) : '') : pr.started ? 'In progress' : kind === 'start' ? 'Up next' : 'Not started',
-              statusSub: !done && pr.started && pr.startedDate ? 'since ' + d(pr.startedDate) : '',
+              statusSub: pr.started && pr.startedDate ? (done ? 'started ' : 'since ') + d(pr.startedDate) : '',
+              onEditStart: () => this.onTlAction(s.key, 'editstart', s.label),
               statusColor: done ? 'var(--status-success)' : pr.started ? 'var(--text-primary)' : 'var(--text-secondary)',
               hasAction: !!kind, actionLabel: kind === 'edit' ? 'Edit date' : kind === 'complete' ? 'Complete' : 'Start',
               actionBorder: kind === 'edit' ? 'var(--border-default)' : 'var(--neutral-300)', actionColor: kind === 'edit' ? 'var(--text-secondary)' : 'var(--text-primary)',
               onAction: () => this.onTlAction(s.key, kind, s.label),
               hasNotesToggle: true, notesOpen: open, notesToggleLabel: (open ? '▾ ' : '▸ ') + (notes.length ? notes.length + ' note' + (notes.length === 1 ? '' : 's') : 'Add note'),
               onToggleNotes: () => this.setState(x => ({ tlNotesOpen: { ...(x.tlNotesOpen || {}), [s.key]: !open } })),
-              notesList: notes.slice(0, 3).map((n, i) => ({ key: 'n' + i, text: n.text, dateLabel: d(n.date) })),
-              hasMoreNotes: notes.length > 3, moreNotesLabel: 'See all ' + notes.length + ' in Stage Notes',
+              notesList: (pr.notes || []).map((n, i) => ({ key: 'n' + i, text: n.text, dateLabel: d(n.date), onDelete: () => this.setState({ confirmNote: { key: s.key, index: i, text: n.text, stage: s.label } }) })).reverse(),
+              hasMoreNotes: false, moreNotesLabel: '',
               noteDraftTl: (st.tlNoteDrafts || {})[s.key] || '', onNoteDraftTl: (e) => { const v = e.target.value; this.setState(x => ({ tlNoteDrafts: { ...(x.tlNoteDrafts || {}), [s.key]: v } })); },
               onNoteKeyTl: (e) => { if (e.key === 'Enter') this.onTlAddNote(s.key); }, onAddNoteTl: () => this.onTlAddNote(s.key),
             };
@@ -4638,7 +4632,7 @@ class Component extends DCLogic {
       toolingStartLabel: findStageStart('tooling'),
       productionStartLabel: findStageStart('production'),
       shippingStartLabel: findStageStart('shipping'),
-      tabItems: [...(st.isLaunched ? [{ label: 'Post-Launch', value: 'postlaunch' }] : []), { label: 'Timeline', value: 'timeline' }, { label: 'To-Do List', value: 'checklist' }, { label: 'Stage Notes', value: 'actuals' }, { label: 'Product Summary', value: 'summary' }, { label: 'Financials', value: 'financials' }],
+      tabItems: [...(st.isLaunched ? [{ label: 'Post-Launch', value: 'postlaunch' }] : []), { label: 'Timeline', value: 'timeline' }, { label: 'To-Do List', value: 'checklist' }, { label: 'Product Summary', value: 'summary' }, { label: 'Financials', value: 'financials' }],
       tab: st.tab,
       onTabChange: this.onTabChange,
       isSummaryTab: st.tab === 'summary',
@@ -4750,9 +4744,9 @@ class Component extends DCLogic {
       overviewRows,
       settingsOpen: !!st.settingsOpen, onToggleSettings: this.onToggleSettings,
       ...(() => { const a = st.tlAction; if (!a) return { tlActionOpen: false }; const name = (a.label || 'stage').trim(); return {
-        tlActionOpen: true, tlActionTitle: a.kind === 'start' ? 'Start ' + name + '?' : a.kind === 'edit' ? 'Change when ' + name + ' was completed?' : 'Mark ' + name + ' complete?',
-        tlActionSub: a.kind === 'start' ? 'Records the day work actually began. Later stages shift if it differs from the plan.' : 'Later stages shift if this differs from the plan. This is saved straight away.',
-        tlActionDateLabel: a.kind === 'start' ? 'Started on' : 'Completed on', tlActionDate: a.date, tlActionNote: a.note, tlActionError: a.error, tlActionCanReopen: a.kind === 'edit',
+        tlActionOpen: true, tlActionTitle: a.kind === 'start' ? 'Start ' + name + '?' : a.kind === 'editstart' ? 'Change when ' + name + ' started?' : a.kind === 'edit' ? 'Change when ' + name + ' was completed?' : 'Mark ' + name + ' complete?',
+        tlActionSub: a.kind === 'start' || a.kind === 'editstart' ? 'Records the day work actually began. Later stages shift if it differs from the plan.' : 'Later stages shift if this differs from the plan. This is saved straight away.',
+        tlActionDateLabel: a.kind === 'start' || a.kind === 'editstart' ? 'Started on' : 'Completed on', tlActionDate: a.date, tlActionNote: a.note, tlActionError: a.error, tlActionCanReopen: a.kind === 'edit',
         onTlActionDate: (e) => { const v = e.target.value; this.setState(x => ({ tlAction: { ...x.tlAction, date: v, error: '' } })); },
         onTlActionNote: (e) => { const v = e.target.value; this.setState(x => ({ tlAction: { ...x.tlAction, note: v } })); },
         onTlActionCancel: this.onTlActionCancel, onTlActionConfirm: this.onTlActionConfirm, onTlActionReopen: this.onTlActionReopen }; })(),
@@ -5101,7 +5095,7 @@ class Component extends DCLogic {
         }));
       })(),
       onToggleTimelineMenu: this.onToggleTimelineMenu,
-      onTimelineDownloadCsv: this.onTimelineDownloadCsv, onTimelineDownloadPng: this.onTimelineDownloadPng, onTimelineShareSlack: this.onTimelineShareSlack, slackOn: !!(window.lpSlackOn && window.lpSlackOn()),
+      onTimelineDownloadCsv: this.onTimelineDownloadCsv, onTimelineDownloadActuals: this.onTimelineDownloadActuals, onTimelineDownloadPng: this.onTimelineDownloadPng, onTimelineShareSlack: this.onTimelineShareSlack, slackOn: !!(window.lpSlackOn && window.lpSlackOn()),
       onToggleStageEditor: this.onToggleStageEditor,
       onCloseStageEditor: this.onCloseStageEditor,
       onToggleExportMenu: this.onToggleExportMenu,
