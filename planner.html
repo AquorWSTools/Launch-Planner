@@ -321,6 +321,26 @@
   <sc-if value="{{ slot.hasAmount }}" hint-placeholder-val="{{ false }}">
     <label style="display:flex;align-items:center;gap:10px;"><span style="font-size:13px;font-weight:600;color:var(--text-primary);">Quoted amount</span><input value="{{ slot.amount }}" onChange="{{ slot.onAmount }}" placeholder="$0.00" style="width:100%;box-sizing:border-box;font-family:var(--font-body);font-size:15px;padding:10px 12px;border-radius:var(--radius-md);border:1px solid var(--neutral-300);background:#fff;color:var(--text-primary);outline:none;max-width:180px;padding:6px 10px;font-size:14px;" style-focus="border-color:var(--water-blue);box-shadow:var(--focus-ring);"></label>
   </sc-if>
+  <sc-if value="{{ slot.hasSteps }}" hint-placeholder-val="{{ false }}">
+    <div data-doc-steps="1" style="display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--border-default);padding-top:10px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <span style="font-size:12px;color:var(--text-secondary);min-width:0;overflow-wrap:anywhere;">{{ slot.stepsSummary }}</span>
+        <button onClick="{{ slot.onToggleSteps }}" style="flex-shrink:0;border:none;background:none;padding:0;font-family:var(--font-body);font-size:12px;font-weight:600;color:var(--water-blue);cursor:pointer;white-space:nowrap;" style-hover="text-decoration:underline;">{{ slot.stepsToggleLabel }}</button>
+      </div>
+      <sc-if value="{{ slot.stepsOpen }}" hint-placeholder-val="{{ false }}">
+        <div style="display:grid;grid-template-columns:22px 52px minmax(0,1fr) 128px;gap:6px 8px;align-items:center;font-size:11px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;color:var(--text-secondary);"><span></span><span>Step</span><span>Owner</span><span>Due</span></div>
+        <sc-for list="{{ slot.steps }}" as="sp" hint-placeholder-count="3">
+          <div style="display:grid;grid-template-columns:22px 52px minmax(0,1fr) 128px;gap:6px 8px;align-items:center;">
+            <button onClick="{{ sp.onToggle }}" title="{{ sp.tickTitle }}" aria-label="{{ sp.tickTitle }}" style="width:20px;height:20px;padding:0;display:flex;align-items:center;justify-content:center;border:1.5px solid {{ sp.tickBorder }};background:{{ sp.tickBg }};border-radius:4px;color:#fff;font-size:13px;line-height:1;cursor:pointer;">{{ sp.tick }}</button>
+            <span style="font-size:13px;font-weight:600;color:{{ sp.color }};text-decoration:{{ sp.deco }};">{{ sp.label }}</span>
+            <input value="{{ sp.ownerText }}" onChange="{{ sp.onOwnerChange }}" onBlur="{{ sp.onOwnerBlur }}" placeholder="@name" autocomplete="off" spellcheck="false" aria-label="{{ sp.ownerAria }}" style="box-sizing:border-box;width:100%;min-width:0;height:30px;padding:0 8px;border-radius:var(--radius-sm);background:#fff;font-family:var(--font-body);font-size:13px;color:var(--text-primary);outline:none;border:1px solid {{ sp.ownerBorder }};" style-focus="box-shadow:var(--focus-ring);">
+            <input type="date" value="{{ sp.due }}" onChange="{{ sp.onDue }}" aria-label="{{ sp.dueAria }}" style="box-sizing:border-box;width:100%;min-width:0;height:30px;padding:0 8px;border-radius:var(--radius-sm);background:#fff;font-family:var(--font-body);font-size:13px;color:var(--text-primary);outline:none;border:1px solid var(--neutral-300);" style-focus="border-color:var(--water-blue);box-shadow:var(--focus-ring);">
+          </div>
+        </sc-for>
+        <div style="font-size:12px;color:var(--text-secondary);">Owners see their step in their dashboard Tasks once the project is saved.</div>
+      </sc-if>
+    </div>
+  </sc-if>
   <sc-if value="{{ slot.hasFiles }}" hint-placeholder-val="{{ false }}">
     <div style="display:flex;flex-direction:column;gap:6px;">
       <sc-for list="{{ slot.files }}" as="f" hint-placeholder-count="1">
@@ -328,7 +348,7 @@
           <span style="display:inline-flex;align-items:center;justify-content:center;min-width:34px;padding:0 5px;box-sizing:border-box;height:20px;border-radius:4px;background:{{ f.kindBg }};color:{{ f.kindFg }};font-size:10px;font-weight:700;letter-spacing:0.04em;flex-shrink:0;">{{ f.kindShort }}</span>
           <a href="{{ f.url }}" target="_blank" rel="noopener" title="Open in Google Drive" style="flex:1;min-width:0;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none;">{{ f.name }} ↗</a>
           <span style="font-size:12px;color:var(--text-secondary);white-space:nowrap;">{{ f.addedLabel }}</span>
-          <button data-png-skip="1" onClick="{{ f.onSlack }}" title="Send this file to a teammate in Slack" aria-label="Send in Slack" style="width:28px;height:28px;flex-shrink:0;display:{{ f.slackDisplay }};align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);color:var(--text-secondary);cursor:pointer;" style-hover="background:var(--surface-sunken);color:var(--water-blue);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></button><button onClick="{{ f.onRemove }}" title="Disconnect file" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);font-size:18px;line-height:1;color:var(--text-secondary);cursor:pointer;font-family:var(--font-body);" style-hover="background:#fdecea;color:var(--status-danger);">×</button>
+          <button data-png-skip="1" onClick="{{ f.onPreview }}" title="Preview this file" aria-label="Preview file" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);color:var(--text-secondary);cursor:pointer;" style-hover="background:var(--surface-sunken);color:var(--water-blue);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button><button data-png-skip="1" onClick="{{ f.onSlack }}" title="Send this file to a teammate in Slack" aria-label="Send in Slack" style="width:28px;height:28px;flex-shrink:0;display:{{ f.slackDisplay }};align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);color:var(--text-secondary);cursor:pointer;" style-hover="background:var(--surface-sunken);color:var(--water-blue);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></button><button onClick="{{ f.onRemove }}" title="Disconnect file" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);font-size:18px;line-height:1;color:var(--text-secondary);cursor:pointer;font-family:var(--font-body);" style-hover="background:#fdecea;color:var(--status-danger);">×</button>
         </div>
       </sc-for>
     </div>
@@ -358,7 +378,7 @@
     </div>
     <div style="position:relative;display:flex;gap:6px;flex-shrink:0;">
       <sc-if value="{{ slot.noTemplate }}" hint-placeholder-val="{{ true }}"><button onClick="{{ slot.onToggleNew }}" style="display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--border-default);background:var(--surface-page);border-radius:var(--radius-sm);font-size:13px;font-weight:600;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;" style-hover="background:var(--surface-sunken);border-color:var(--neutral-600);">+ New <span style="font-size:10px;color:var(--text-secondary);">▾</span></button></sc-if>
-      <sc-if value="{{ slot.hasTemplate }}" hint-placeholder-val="{{ false }}"><a href="{{ slot.templateUrl }}" title="Opens the blank template in Notion. Click Duplicate there to add a copy to your Notion." target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;box-sizing:border-box;flex-shrink:0;border:1px solid var(--border-default);background:var(--surface-page);border-radius:var(--radius-sm);font-size:13px;font-weight:600;font-family:var(--font-body);color:var(--text-primary);text-decoration:none;cursor:pointer;white-space:nowrap;" style-hover="background:var(--surface-sunken);border-color:var(--neutral-600);">Open Notion template</a></sc-if>
+      <sc-if value="{{ slot.hasTemplate }}" hint-placeholder-val="{{ false }}"><a href="{{ slot.templateUrl }}" title="Opens the blank template in Notion. Click Duplicate there to add a copy to your Notion." target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;box-sizing:border-box;flex-shrink:0;border:1px solid var(--border-default);background:var(--surface-page);border-radius:var(--radius-sm);font-size:13px;font-weight:600;font-family:var(--font-body);color:var(--text-primary);text-decoration:none;cursor:pointer;white-space:nowrap;" style-hover="background:var(--surface-sunken);border-color:var(--neutral-600);">Open Template</a></sc-if>
       <button onClick="{{ slot.onConnect }}" style="display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--border-default);background:var(--surface-page);border-radius:var(--radius-sm);font-size:13px;font-weight:600;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;" style-hover="background:var(--surface-sunken);border-color:var(--neutral-600);">{{ slot.connectLabel }}</button>
       <sc-if value="{{ slot.menuOpen }}" hint-placeholder-val="{{ false }}">
         <div style="position:absolute;right:0;top:38px;background:var(--surface-page);border:1px solid var(--border-default);border-radius:var(--radius-md);box-shadow:0 4px 16px rgba(0,0,0,0.12);min-width:210px;z-index:30;overflow:hidden;">
@@ -374,6 +394,26 @@
   <sc-if value="{{ slot.hasAmount }}" hint-placeholder-val="{{ false }}">
     <label style="display:flex;align-items:center;gap:10px;"><span style="font-size:13px;font-weight:600;color:var(--text-primary);">Quoted amount</span><input value="{{ slot.amount }}" onChange="{{ slot.onAmount }}" placeholder="$0.00" style="width:100%;box-sizing:border-box;font-family:var(--font-body);font-size:15px;padding:10px 12px;border-radius:var(--radius-md);border:1px solid var(--neutral-300);background:#fff;color:var(--text-primary);outline:none;max-width:180px;padding:6px 10px;font-size:14px;" style-focus="border-color:var(--water-blue);box-shadow:var(--focus-ring);"></label>
   </sc-if>
+  <sc-if value="{{ slot.hasSteps }}" hint-placeholder-val="{{ false }}">
+    <div data-doc-steps="1" style="display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--border-default);padding-top:10px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <span style="font-size:12px;color:var(--text-secondary);min-width:0;overflow-wrap:anywhere;">{{ slot.stepsSummary }}</span>
+        <button onClick="{{ slot.onToggleSteps }}" style="flex-shrink:0;border:none;background:none;padding:0;font-family:var(--font-body);font-size:12px;font-weight:600;color:var(--water-blue);cursor:pointer;white-space:nowrap;" style-hover="text-decoration:underline;">{{ slot.stepsToggleLabel }}</button>
+      </div>
+      <sc-if value="{{ slot.stepsOpen }}" hint-placeholder-val="{{ false }}">
+        <div style="display:grid;grid-template-columns:22px 52px minmax(0,1fr) 128px;gap:6px 8px;align-items:center;font-size:11px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;color:var(--text-secondary);"><span></span><span>Step</span><span>Owner</span><span>Due</span></div>
+        <sc-for list="{{ slot.steps }}" as="sp" hint-placeholder-count="3">
+          <div style="display:grid;grid-template-columns:22px 52px minmax(0,1fr) 128px;gap:6px 8px;align-items:center;">
+            <button onClick="{{ sp.onToggle }}" title="{{ sp.tickTitle }}" aria-label="{{ sp.tickTitle }}" style="width:20px;height:20px;padding:0;display:flex;align-items:center;justify-content:center;border:1.5px solid {{ sp.tickBorder }};background:{{ sp.tickBg }};border-radius:4px;color:#fff;font-size:13px;line-height:1;cursor:pointer;">{{ sp.tick }}</button>
+            <span style="font-size:13px;font-weight:600;color:{{ sp.color }};text-decoration:{{ sp.deco }};">{{ sp.label }}</span>
+            <input value="{{ sp.ownerText }}" onChange="{{ sp.onOwnerChange }}" onBlur="{{ sp.onOwnerBlur }}" placeholder="@name" autocomplete="off" spellcheck="false" aria-label="{{ sp.ownerAria }}" style="box-sizing:border-box;width:100%;min-width:0;height:30px;padding:0 8px;border-radius:var(--radius-sm);background:#fff;font-family:var(--font-body);font-size:13px;color:var(--text-primary);outline:none;border:1px solid {{ sp.ownerBorder }};" style-focus="box-shadow:var(--focus-ring);">
+            <input type="date" value="{{ sp.due }}" onChange="{{ sp.onDue }}" aria-label="{{ sp.dueAria }}" style="box-sizing:border-box;width:100%;min-width:0;height:30px;padding:0 8px;border-radius:var(--radius-sm);background:#fff;font-family:var(--font-body);font-size:13px;color:var(--text-primary);outline:none;border:1px solid var(--neutral-300);" style-focus="border-color:var(--water-blue);box-shadow:var(--focus-ring);">
+          </div>
+        </sc-for>
+        <div style="font-size:12px;color:var(--text-secondary);">Owners see their step in their dashboard Tasks once the project is saved.</div>
+      </sc-if>
+    </div>
+  </sc-if>
   <sc-if value="{{ slot.hasFiles }}" hint-placeholder-val="{{ false }}">
     <div style="display:flex;flex-direction:column;gap:6px;">
       <sc-for list="{{ slot.files }}" as="f" hint-placeholder-count="1">
@@ -381,7 +421,7 @@
           <span style="display:inline-flex;align-items:center;justify-content:center;min-width:34px;padding:0 5px;box-sizing:border-box;height:20px;border-radius:4px;background:{{ f.kindBg }};color:{{ f.kindFg }};font-size:10px;font-weight:700;letter-spacing:0.04em;flex-shrink:0;">{{ f.kindShort }}</span>
           <a href="{{ f.url }}" target="_blank" rel="noopener" title="Open in Google Drive" style="flex:1;min-width:0;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none;">{{ f.name }} ↗</a>
           <span style="font-size:12px;color:var(--text-secondary);white-space:nowrap;">{{ f.addedLabel }}</span>
-          <button data-png-skip="1" onClick="{{ f.onSlack }}" title="Send this file to a teammate in Slack" aria-label="Send in Slack" style="width:28px;height:28px;flex-shrink:0;display:{{ f.slackDisplay }};align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);color:var(--text-secondary);cursor:pointer;" style-hover="background:var(--surface-sunken);color:var(--water-blue);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></button><button onClick="{{ f.onRemove }}" title="Disconnect file" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);font-size:18px;line-height:1;color:var(--text-secondary);cursor:pointer;font-family:var(--font-body);" style-hover="background:#fdecea;color:var(--status-danger);">×</button>
+          <button data-png-skip="1" onClick="{{ f.onPreview }}" title="Preview this file" aria-label="Preview file" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);color:var(--text-secondary);cursor:pointer;" style-hover="background:var(--surface-sunken);color:var(--water-blue);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button><button data-png-skip="1" onClick="{{ f.onSlack }}" title="Send this file to a teammate in Slack" aria-label="Send in Slack" style="width:28px;height:28px;flex-shrink:0;display:{{ f.slackDisplay }};align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);color:var(--text-secondary);cursor:pointer;" style-hover="background:var(--surface-sunken);color:var(--water-blue);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></button><button onClick="{{ f.onRemove }}" title="Disconnect file" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);font-size:18px;line-height:1;color:var(--text-secondary);cursor:pointer;font-family:var(--font-body);" style-hover="background:#fdecea;color:var(--status-danger);">×</button>
         </div>
       </sc-for>
     </div>
@@ -398,9 +438,15 @@
       <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" hint-size="100%,auto">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;"><div><div style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">Design &amp; Manufacturer Information</div><div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">Internal — engineering, sourcing, and supply chain.</div></div><span style="font-size:13px;color:var(--text-secondary);background:var(--surface-sunken);padding:4px 10px;border-radius:var(--radius-pill);white-space:nowrap;">{{ designFilesStat }}</span></div>
         <div style="margin-top:18px;display:flex;flex-direction:column;gap:14px;">
-          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;"><label style="display:flex;flex-direction:column;gap:6px;min-width:0;"><span style="font-size:13px;font-weight:600;color:var(--text-primary);">Manufacturer name</span><input value="{{ pi.manufacturer }}" onChange="{{ piSet.manufacturer }}" placeholder="e.g. Ningbo Precision Co." style="width:100%;box-sizing:border-box;font-family:var(--font-body);font-size:15px;padding:10px 12px;border-radius:var(--radius-md);border:1px solid var(--neutral-300);background:#fff;color:var(--text-primary);outline:none;" style-focus="border-color:var(--water-blue);box-shadow:var(--focus-ring);"></label></div>
+          <div style="display:flex;flex-direction:column;gap:10px;min-width:0;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;"><div style="display:flex;flex-direction:column;gap:2px;"><div style="font-size:13px;font-weight:600;color:var(--text-primary);">Manufacturers</div><div style="font-size:13px;color:var(--text-secondary);">Each manufacturer and what they are working on.</div></div><button onClick="{{ onAddOtherMfr }}" style="display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--border-default);background:var(--surface-page);border-radius:var(--radius-sm);font-size:13px;font-weight:600;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;" style-hover="background:var(--surface-sunken);border-color:var(--neutral-600);">+ Add new</button></div>
+            <sc-if value="{{ otherMfrRowsEmpty }}" hint-placeholder-val="{{ true }}"><div style="font-size:13px;color:var(--text-secondary);padding:12px 14px;border:1px dashed var(--neutral-300);border-radius:var(--radius-md);">No manufacturers yet.</div></sc-if>
+            <sc-for list="{{ otherMfrRows }}" as="row" hint-placeholder-count="0">
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><input value="{{ row.name }}" onChange="{{ row.on_name }}" placeholder="Manufacturer name" aria-label="Manufacturer name" style="width:100%;box-sizing:border-box;font-family:var(--font-body);font-size:15px;padding:10px 12px;border-radius:var(--radius-md);border:1px solid var(--neutral-300);background:#fff;color:var(--text-primary);outline:none;flex:1 1 180px;min-width:0;" style-focus="border-color:var(--water-blue);box-shadow:var(--focus-ring);"><input value="{{ row.work }}" onChange="{{ row.on_work }}" placeholder="Description, e.g. main assembly, packaging inserts" aria-label="Description" style="width:100%;box-sizing:border-box;font-family:var(--font-body);font-size:15px;padding:10px 12px;border-radius:var(--radius-md);border:1px solid var(--neutral-300);background:#fff;color:var(--text-primary);outline:none;flex:2 1 260px;min-width:0;" style-focus="border-color:var(--water-blue);box-shadow:var(--focus-ring);"><button onClick="{{ row.onRemove }}" title="Remove" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);font-size:18px;line-height:1;color:var(--text-secondary);cursor:pointer;font-family:var(--font-body);" style-hover="background:#fdecea;color:var(--status-danger);">×</button></div>
+            </sc-for>
+          </div>
         </div>
-        <div style="display:flex;flex-direction:column;gap:14px;padding-top:20px;margin-top:20px;border-top:1px solid var(--border-default);"><div style="display:flex;flex-direction:column;gap:2px;"><div style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">Design, testing &amp; packaging files</div><div style="font-size:13px;color:var(--text-secondary);">Linked from AWS, Google Drive, OneDrive or Notion.</div></div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px;">
+        <div style="display:flex;flex-direction:column;gap:14px;padding-top:20px;margin-top:20px;border-top:1px solid var(--border-default);"><div style="display:flex;flex-direction:column;gap:2px;"><div style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">Design &amp; testing files</div><div style="font-size:13px;color:var(--text-secondary);">Linked from AWS, Google Drive, OneDrive or Notion.</div></div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px;">
 <sc-for list="{{ designSlots }}" as="slot" hint-placeholder-count="2">
 <div style="border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--surface-page);padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-width:0;">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
@@ -425,6 +471,26 @@
   <sc-if value="{{ slot.hasAmount }}" hint-placeholder-val="{{ false }}">
     <label style="display:flex;align-items:center;gap:10px;"><span style="font-size:13px;font-weight:600;color:var(--text-primary);">Quoted amount</span><input value="{{ slot.amount }}" onChange="{{ slot.onAmount }}" placeholder="$0.00" style="width:100%;box-sizing:border-box;font-family:var(--font-body);font-size:15px;padding:10px 12px;border-radius:var(--radius-md);border:1px solid var(--neutral-300);background:#fff;color:var(--text-primary);outline:none;max-width:180px;padding:6px 10px;font-size:14px;" style-focus="border-color:var(--water-blue);box-shadow:var(--focus-ring);"></label>
   </sc-if>
+  <sc-if value="{{ slot.hasSteps }}" hint-placeholder-val="{{ false }}">
+    <div data-doc-steps="1" style="display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--border-default);padding-top:10px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <span style="font-size:12px;color:var(--text-secondary);min-width:0;overflow-wrap:anywhere;">{{ slot.stepsSummary }}</span>
+        <button onClick="{{ slot.onToggleSteps }}" style="flex-shrink:0;border:none;background:none;padding:0;font-family:var(--font-body);font-size:12px;font-weight:600;color:var(--water-blue);cursor:pointer;white-space:nowrap;" style-hover="text-decoration:underline;">{{ slot.stepsToggleLabel }}</button>
+      </div>
+      <sc-if value="{{ slot.stepsOpen }}" hint-placeholder-val="{{ false }}">
+        <div style="display:grid;grid-template-columns:22px 52px minmax(0,1fr) 128px;gap:6px 8px;align-items:center;font-size:11px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;color:var(--text-secondary);"><span></span><span>Step</span><span>Owner</span><span>Due</span></div>
+        <sc-for list="{{ slot.steps }}" as="sp" hint-placeholder-count="3">
+          <div style="display:grid;grid-template-columns:22px 52px minmax(0,1fr) 128px;gap:6px 8px;align-items:center;">
+            <button onClick="{{ sp.onToggle }}" title="{{ sp.tickTitle }}" aria-label="{{ sp.tickTitle }}" style="width:20px;height:20px;padding:0;display:flex;align-items:center;justify-content:center;border:1.5px solid {{ sp.tickBorder }};background:{{ sp.tickBg }};border-radius:4px;color:#fff;font-size:13px;line-height:1;cursor:pointer;">{{ sp.tick }}</button>
+            <span style="font-size:13px;font-weight:600;color:{{ sp.color }};text-decoration:{{ sp.deco }};">{{ sp.label }}</span>
+            <input value="{{ sp.ownerText }}" onChange="{{ sp.onOwnerChange }}" onBlur="{{ sp.onOwnerBlur }}" placeholder="@name" autocomplete="off" spellcheck="false" aria-label="{{ sp.ownerAria }}" style="box-sizing:border-box;width:100%;min-width:0;height:30px;padding:0 8px;border-radius:var(--radius-sm);background:#fff;font-family:var(--font-body);font-size:13px;color:var(--text-primary);outline:none;border:1px solid {{ sp.ownerBorder }};" style-focus="box-shadow:var(--focus-ring);">
+            <input type="date" value="{{ sp.due }}" onChange="{{ sp.onDue }}" aria-label="{{ sp.dueAria }}" style="box-sizing:border-box;width:100%;min-width:0;height:30px;padding:0 8px;border-radius:var(--radius-sm);background:#fff;font-family:var(--font-body);font-size:13px;color:var(--text-primary);outline:none;border:1px solid var(--neutral-300);" style-focus="border-color:var(--water-blue);box-shadow:var(--focus-ring);">
+          </div>
+        </sc-for>
+        <div style="font-size:12px;color:var(--text-secondary);">Owners see their step in their dashboard Tasks once the project is saved.</div>
+      </sc-if>
+    </div>
+  </sc-if>
   <sc-if value="{{ slot.hasFiles }}" hint-placeholder-val="{{ false }}">
     <div style="display:flex;flex-direction:column;gap:6px;">
       <sc-for list="{{ slot.files }}" as="f" hint-placeholder-count="1">
@@ -432,7 +498,7 @@
           <span style="display:inline-flex;align-items:center;justify-content:center;min-width:34px;padding:0 5px;box-sizing:border-box;height:20px;border-radius:4px;background:{{ f.kindBg }};color:{{ f.kindFg }};font-size:10px;font-weight:700;letter-spacing:0.04em;flex-shrink:0;">{{ f.kindShort }}</span>
           <a href="{{ f.url }}" target="_blank" rel="noopener" title="Open in Google Drive" style="flex:1;min-width:0;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none;">{{ f.name }} ↗</a>
           <span style="font-size:12px;color:var(--text-secondary);white-space:nowrap;">{{ f.addedLabel }}</span>
-          <button data-png-skip="1" onClick="{{ f.onSlack }}" title="Send this file to a teammate in Slack" aria-label="Send in Slack" style="width:28px;height:28px;flex-shrink:0;display:{{ f.slackDisplay }};align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);color:var(--text-secondary);cursor:pointer;" style-hover="background:var(--surface-sunken);color:var(--water-blue);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></button><button onClick="{{ f.onRemove }}" title="Disconnect file" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);font-size:18px;line-height:1;color:var(--text-secondary);cursor:pointer;font-family:var(--font-body);" style-hover="background:#fdecea;color:var(--status-danger);">×</button>
+          <button data-png-skip="1" onClick="{{ f.onPreview }}" title="Preview this file" aria-label="Preview file" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);color:var(--text-secondary);cursor:pointer;" style-hover="background:var(--surface-sunken);color:var(--water-blue);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button><button data-png-skip="1" onClick="{{ f.onSlack }}" title="Send this file to a teammate in Slack" aria-label="Send in Slack" style="width:28px;height:28px;flex-shrink:0;display:{{ f.slackDisplay }};align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);color:var(--text-secondary);cursor:pointer;" style-hover="background:var(--surface-sunken);color:var(--water-blue);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></button><button onClick="{{ f.onRemove }}" title="Disconnect file" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);font-size:18px;line-height:1;color:var(--text-secondary);cursor:pointer;font-family:var(--font-body);" style-hover="background:#fdecea;color:var(--status-danger);">×</button>
         </div>
       </sc-for>
     </div>
@@ -465,6 +531,26 @@
   <sc-if value="{{ slot.hasAmount }}" hint-placeholder-val="{{ false }}">
     <label style="display:flex;align-items:center;gap:10px;"><span style="font-size:13px;font-weight:600;color:var(--text-primary);">Quoted amount</span><input value="{{ slot.amount }}" onChange="{{ slot.onAmount }}" placeholder="$0.00" style="width:100%;box-sizing:border-box;font-family:var(--font-body);font-size:15px;padding:10px 12px;border-radius:var(--radius-md);border:1px solid var(--neutral-300);background:#fff;color:var(--text-primary);outline:none;max-width:180px;padding:6px 10px;font-size:14px;" style-focus="border-color:var(--water-blue);box-shadow:var(--focus-ring);"></label>
   </sc-if>
+  <sc-if value="{{ slot.hasSteps }}" hint-placeholder-val="{{ false }}">
+    <div data-doc-steps="1" style="display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--border-default);padding-top:10px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <span style="font-size:12px;color:var(--text-secondary);min-width:0;overflow-wrap:anywhere;">{{ slot.stepsSummary }}</span>
+        <button onClick="{{ slot.onToggleSteps }}" style="flex-shrink:0;border:none;background:none;padding:0;font-family:var(--font-body);font-size:12px;font-weight:600;color:var(--water-blue);cursor:pointer;white-space:nowrap;" style-hover="text-decoration:underline;">{{ slot.stepsToggleLabel }}</button>
+      </div>
+      <sc-if value="{{ slot.stepsOpen }}" hint-placeholder-val="{{ false }}">
+        <div style="display:grid;grid-template-columns:22px 52px minmax(0,1fr) 128px;gap:6px 8px;align-items:center;font-size:11px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;color:var(--text-secondary);"><span></span><span>Step</span><span>Owner</span><span>Due</span></div>
+        <sc-for list="{{ slot.steps }}" as="sp" hint-placeholder-count="3">
+          <div style="display:grid;grid-template-columns:22px 52px minmax(0,1fr) 128px;gap:6px 8px;align-items:center;">
+            <button onClick="{{ sp.onToggle }}" title="{{ sp.tickTitle }}" aria-label="{{ sp.tickTitle }}" style="width:20px;height:20px;padding:0;display:flex;align-items:center;justify-content:center;border:1.5px solid {{ sp.tickBorder }};background:{{ sp.tickBg }};border-radius:4px;color:#fff;font-size:13px;line-height:1;cursor:pointer;">{{ sp.tick }}</button>
+            <span style="font-size:13px;font-weight:600;color:{{ sp.color }};text-decoration:{{ sp.deco }};">{{ sp.label }}</span>
+            <input value="{{ sp.ownerText }}" onChange="{{ sp.onOwnerChange }}" onBlur="{{ sp.onOwnerBlur }}" placeholder="@name" autocomplete="off" spellcheck="false" aria-label="{{ sp.ownerAria }}" style="box-sizing:border-box;width:100%;min-width:0;height:30px;padding:0 8px;border-radius:var(--radius-sm);background:#fff;font-family:var(--font-body);font-size:13px;color:var(--text-primary);outline:none;border:1px solid {{ sp.ownerBorder }};" style-focus="box-shadow:var(--focus-ring);">
+            <input type="date" value="{{ sp.due }}" onChange="{{ sp.onDue }}" aria-label="{{ sp.dueAria }}" style="box-sizing:border-box;width:100%;min-width:0;height:30px;padding:0 8px;border-radius:var(--radius-sm);background:#fff;font-family:var(--font-body);font-size:13px;color:var(--text-primary);outline:none;border:1px solid var(--neutral-300);" style-focus="border-color:var(--water-blue);box-shadow:var(--focus-ring);">
+          </div>
+        </sc-for>
+        <div style="font-size:12px;color:var(--text-secondary);">Owners see their step in their dashboard Tasks once the project is saved.</div>
+      </sc-if>
+    </div>
+  </sc-if>
   <sc-if value="{{ slot.hasFiles }}" hint-placeholder-val="{{ false }}">
     <div style="display:flex;flex-direction:column;gap:6px;">
       <sc-for list="{{ slot.files }}" as="f" hint-placeholder-count="1">
@@ -472,7 +558,7 @@
           <span style="display:inline-flex;align-items:center;justify-content:center;min-width:34px;padding:0 5px;box-sizing:border-box;height:20px;border-radius:4px;background:{{ f.kindBg }};color:{{ f.kindFg }};font-size:10px;font-weight:700;letter-spacing:0.04em;flex-shrink:0;">{{ f.kindShort }}</span>
           <a href="{{ f.url }}" target="_blank" rel="noopener" title="Open in Google Drive" style="flex:1;min-width:0;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none;">{{ f.name }} ↗</a>
           <span style="font-size:12px;color:var(--text-secondary);white-space:nowrap;">{{ f.addedLabel }}</span>
-          <button data-png-skip="1" onClick="{{ f.onSlack }}" title="Send this file to a teammate in Slack" aria-label="Send in Slack" style="width:28px;height:28px;flex-shrink:0;display:{{ f.slackDisplay }};align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);color:var(--text-secondary);cursor:pointer;" style-hover="background:var(--surface-sunken);color:var(--water-blue);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></button><button onClick="{{ f.onRemove }}" title="Disconnect file" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);font-size:18px;line-height:1;color:var(--text-secondary);cursor:pointer;font-family:var(--font-body);" style-hover="background:#fdecea;color:var(--status-danger);">×</button>
+          <button data-png-skip="1" onClick="{{ f.onPreview }}" title="Preview this file" aria-label="Preview file" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);color:var(--text-secondary);cursor:pointer;" style-hover="background:var(--surface-sunken);color:var(--water-blue);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button><button data-png-skip="1" onClick="{{ f.onSlack }}" title="Send this file to a teammate in Slack" aria-label="Send in Slack" style="width:28px;height:28px;flex-shrink:0;display:{{ f.slackDisplay }};align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);color:var(--text-secondary);cursor:pointer;" style-hover="background:var(--surface-sunken);color:var(--water-blue);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></button><button onClick="{{ f.onRemove }}" title="Disconnect file" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);font-size:18px;line-height:1;color:var(--text-secondary);cursor:pointer;font-family:var(--font-body);" style-hover="background:#fdecea;color:var(--status-danger);">×</button>
         </div>
       </sc-for>
     </div>
@@ -512,6 +598,26 @@
   <sc-if value="{{ slot.hasAmount }}" hint-placeholder-val="{{ false }}">
     <label style="display:flex;align-items:center;gap:10px;"><span style="font-size:13px;font-weight:600;color:var(--text-primary);">Quoted amount</span><input value="{{ slot.amount }}" onChange="{{ slot.onAmount }}" placeholder="$0.00" style="width:100%;box-sizing:border-box;font-family:var(--font-body);font-size:15px;padding:10px 12px;border-radius:var(--radius-md);border:1px solid var(--neutral-300);background:#fff;color:var(--text-primary);outline:none;max-width:180px;padding:6px 10px;font-size:14px;" style-focus="border-color:var(--water-blue);box-shadow:var(--focus-ring);"></label>
   </sc-if>
+  <sc-if value="{{ slot.hasSteps }}" hint-placeholder-val="{{ false }}">
+    <div data-doc-steps="1" style="display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--border-default);padding-top:10px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <span style="font-size:12px;color:var(--text-secondary);min-width:0;overflow-wrap:anywhere;">{{ slot.stepsSummary }}</span>
+        <button onClick="{{ slot.onToggleSteps }}" style="flex-shrink:0;border:none;background:none;padding:0;font-family:var(--font-body);font-size:12px;font-weight:600;color:var(--water-blue);cursor:pointer;white-space:nowrap;" style-hover="text-decoration:underline;">{{ slot.stepsToggleLabel }}</button>
+      </div>
+      <sc-if value="{{ slot.stepsOpen }}" hint-placeholder-val="{{ false }}">
+        <div style="display:grid;grid-template-columns:22px 52px minmax(0,1fr) 128px;gap:6px 8px;align-items:center;font-size:11px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;color:var(--text-secondary);"><span></span><span>Step</span><span>Owner</span><span>Due</span></div>
+        <sc-for list="{{ slot.steps }}" as="sp" hint-placeholder-count="3">
+          <div style="display:grid;grid-template-columns:22px 52px minmax(0,1fr) 128px;gap:6px 8px;align-items:center;">
+            <button onClick="{{ sp.onToggle }}" title="{{ sp.tickTitle }}" aria-label="{{ sp.tickTitle }}" style="width:20px;height:20px;padding:0;display:flex;align-items:center;justify-content:center;border:1.5px solid {{ sp.tickBorder }};background:{{ sp.tickBg }};border-radius:4px;color:#fff;font-size:13px;line-height:1;cursor:pointer;">{{ sp.tick }}</button>
+            <span style="font-size:13px;font-weight:600;color:{{ sp.color }};text-decoration:{{ sp.deco }};">{{ sp.label }}</span>
+            <input value="{{ sp.ownerText }}" onChange="{{ sp.onOwnerChange }}" onBlur="{{ sp.onOwnerBlur }}" placeholder="@name" autocomplete="off" spellcheck="false" aria-label="{{ sp.ownerAria }}" style="box-sizing:border-box;width:100%;min-width:0;height:30px;padding:0 8px;border-radius:var(--radius-sm);background:#fff;font-family:var(--font-body);font-size:13px;color:var(--text-primary);outline:none;border:1px solid {{ sp.ownerBorder }};" style-focus="box-shadow:var(--focus-ring);">
+            <input type="date" value="{{ sp.due }}" onChange="{{ sp.onDue }}" aria-label="{{ sp.dueAria }}" style="box-sizing:border-box;width:100%;min-width:0;height:30px;padding:0 8px;border-radius:var(--radius-sm);background:#fff;font-family:var(--font-body);font-size:13px;color:var(--text-primary);outline:none;border:1px solid var(--neutral-300);" style-focus="border-color:var(--water-blue);box-shadow:var(--focus-ring);">
+          </div>
+        </sc-for>
+        <div style="font-size:12px;color:var(--text-secondary);">Owners see their step in their dashboard Tasks once the project is saved.</div>
+      </sc-if>
+    </div>
+  </sc-if>
   <sc-if value="{{ slot.hasFiles }}" hint-placeholder-val="{{ false }}">
     <div style="display:flex;flex-direction:column;gap:6px;">
       <sc-for list="{{ slot.files }}" as="f" hint-placeholder-count="1">
@@ -519,7 +625,7 @@
           <span style="display:inline-flex;align-items:center;justify-content:center;min-width:34px;padding:0 5px;box-sizing:border-box;height:20px;border-radius:4px;background:{{ f.kindBg }};color:{{ f.kindFg }};font-size:10px;font-weight:700;letter-spacing:0.04em;flex-shrink:0;">{{ f.kindShort }}</span>
           <a href="{{ f.url }}" target="_blank" rel="noopener" title="Open in Google Drive" style="flex:1;min-width:0;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none;">{{ f.name }} ↗</a>
           <span style="font-size:12px;color:var(--text-secondary);white-space:nowrap;">{{ f.addedLabel }}</span>
-          <button data-png-skip="1" onClick="{{ f.onSlack }}" title="Send this file to a teammate in Slack" aria-label="Send in Slack" style="width:28px;height:28px;flex-shrink:0;display:{{ f.slackDisplay }};align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);color:var(--text-secondary);cursor:pointer;" style-hover="background:var(--surface-sunken);color:var(--water-blue);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></button><button onClick="{{ f.onRemove }}" title="Disconnect file" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);font-size:18px;line-height:1;color:var(--text-secondary);cursor:pointer;font-family:var(--font-body);" style-hover="background:#fdecea;color:var(--status-danger);">×</button>
+          <button data-png-skip="1" onClick="{{ f.onPreview }}" title="Preview this file" aria-label="Preview file" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);color:var(--text-secondary);cursor:pointer;" style-hover="background:var(--surface-sunken);color:var(--water-blue);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button><button data-png-skip="1" onClick="{{ f.onSlack }}" title="Send this file to a teammate in Slack" aria-label="Send in Slack" style="width:28px;height:28px;flex-shrink:0;display:{{ f.slackDisplay }};align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);color:var(--text-secondary);cursor:pointer;" style-hover="background:var(--surface-sunken);color:var(--water-blue);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></button><button onClick="{{ f.onRemove }}" title="Disconnect file" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);font-size:18px;line-height:1;color:var(--text-secondary);cursor:pointer;font-family:var(--font-body);" style-hover="background:#fdecea;color:var(--status-danger);">×</button>
         </div>
       </sc-for>
     </div>
@@ -591,7 +697,7 @@
                     </div>
                     <span style="font-size:12px;color:var(--text-secondary);white-space:nowrap;">{{ f.addedLabel }}</span>
                     <button onClick="{{ f.onEdit }}" style="height:28px;padding:0 10px;border:none;background:none;border-radius:var(--radius-sm);font-size:13px;font-weight:600;color:var(--text-link);cursor:pointer;font-family:var(--font-body);white-space:nowrap;flex-shrink:0;" style-hover="background:#fff;">Name &amp; tags</button>
-                    <button data-png-skip="1" onClick="{{ f.onSlack }}" title="Send this file to a teammate in Slack" aria-label="Send in Slack" style="width:28px;height:28px;flex-shrink:0;display:{{ f.slackDisplay }};align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);color:var(--text-secondary);cursor:pointer;" style-hover="background:var(--surface-sunken);color:var(--water-blue);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></button><button onClick="{{ f.onRemove }}" title="Disconnect file" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);font-size:18px;line-height:1;color:var(--text-secondary);cursor:pointer;font-family:var(--font-body);" style-hover="background:#fdecea;color:var(--status-danger);">×</button>
+                    <button data-png-skip="1" onClick="{{ f.onPreview }}" title="Preview this file" aria-label="Preview file" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);color:var(--text-secondary);cursor:pointer;" style-hover="background:var(--surface-sunken);color:var(--water-blue);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button><button data-png-skip="1" onClick="{{ f.onSlack }}" title="Send this file to a teammate in Slack" aria-label="Send in Slack" style="width:28px;height:28px;flex-shrink:0;display:{{ f.slackDisplay }};align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);color:var(--text-secondary);cursor:pointer;" style-hover="background:var(--surface-sunken);color:var(--water-blue);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></button><button onClick="{{ f.onRemove }}" title="Disconnect file" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);font-size:18px;line-height:1;color:var(--text-secondary);cursor:pointer;font-family:var(--font-body);" style-hover="background:#fdecea;color:var(--status-danger);">×</button>
                   </sc-if>
                 </div>
               </sc-for>
@@ -602,6 +708,26 @@
     </div>
   </sc-if>
 
+  <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Dialog" open="{{ confirmDelOpen }}" onClose="{{ onCancelDel }}" title="{{ confirmDelTitle }}" hint-size="440px,220px">
+    <div style="color:var(--text-secondary);font-size:14px;">Are you sure? This can't be undone.</div>
+    <sc-if value="{{ confirmDelHasText }}" hint-placeholder-val="{{ false }}"><div style="margin-top:12px;padding:10px 12px;background:var(--surface-sunken);border-radius:var(--radius-md);font-size:13px;color:var(--text-primary);overflow-wrap:anywhere;">{{ confirmDelText }}</div></sc-if>
+    <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+      <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="secondary" onClick="{{ onCancelDel }}" hint-size="auto,40px">Cancel</x-import>
+      <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="primary" onClick="{{ onConfirmDel }}" hint-size="auto,40px">{{ confirmDelButton }}</x-import>
+    </div>
+  </x-import>
+  <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Dialog" open="{{ docConfirmOpen }}" onClose="{{ onDocConfirmClose }}" title="{{ docConfirmTitle }}" hint-size="440px,220px">
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div style="font-size:14px;color:var(--text-secondary);">{{ docConfirmNote }}</div>
+      <sc-if value="{{ docConfirmCanTell }}" hint-placeholder-val="{{ false }}">
+        <label style="display:flex;align-items:flex-start;gap:8px;font-size:14px;color:var(--text-primary);cursor:pointer;"><input type="checkbox" checked="{{ docConfirmTell }}" onChange="{{ onDocConfirmTell }}" style="margin-top:3px;"><span>{{ docConfirmTellLabel }}</span></label>
+      </sc-if>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="secondary" onClick="{{ onDocConfirmClose }}" hint-size="auto,40px">Cancel</x-import>
+        <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="primary" onClick="{{ onDocConfirmSave }}" hint-size="auto,40px">Mark done</x-import>
+      </div>
+    </div>
+  </x-import>
   <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Dialog" open="{{ driveDialogOpen }}" onClose="{{ onDriveDialogClose }}" title="{{ driveDialogTitle }}" hint-size="480px,300px">
     <div style="display:flex;flex-direction:column;gap:14px;">
       <sc-if value="{{ driveDialogNote }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:var(--text-primary);background:var(--surface-sunken);padding:10px 12px;border-radius:var(--radius-md);">{{ driveDialogNote }}</div></sc-if>
@@ -2157,19 +2283,26 @@ const PERSISTED_KEYS = ['ownerOverride', 'productName', 'targetLaunch', 'project
 // Optional: fill in to enable in-app Drive browsing + one-click file creation (Google Cloud OAuth client + API key with Drive & Picker APIs enabled).
 const DRIVE_CONFIG = { clientId: '', apiKey: '', appId: '' };
 const DRIVE_SLOTS = {
-  packagingInfo: { label: 'Packaging Information', templateUrl: 'https://aquorwatersystems.notion.site/packaging-information-template-8f7af34501f38236a40b01645174be85', connectLabel: 'Add Notion link' },
-  techSpecs: { label: 'Product Tech Specs', templateUrl: '', connectLabel: 'Add Notion link' }, installGuide: { label: 'Product Install Guide', templateUrl: '', connectLabel: 'Add Notion link' }, eps: { label: 'EPS File' },
+  packagingInfo: { label: 'Packaging Information', templateUrl: 'https://aquorwatersystems.notion.site/packaging-information-template-8f7af34501f38236a40b01645174be85' },
+  techSpecs: { label: 'Product Tech Specs', templateUrl: 'https://aquorwatersystems.notion.site/Product-Name-SKU-Template-1b3af34501f38014b12df78b28414733' }, installGuide: { label: 'Product Install Guide', templateUrl: 'https://aquorwatersystems.notion.site/Product-Name-SKU-Template-1b3af34501f380d79edbd3fe535bf50c' }, eps: { label: 'EPS File' },
   renders: { label: 'Renders' }, cad: { label: 'CAD' }, bom: { label: 'BOM' }, partsList: { label: 'Parts List' },
-  testing: { label: 'Testing Guidelines' }, packagingFiles: { label: 'Packaging Files' }, packagingGuides: { label: 'Packaging Guides' },
+  testing: { label: 'Testing Guidelines' }, packagingFiles: { label: 'Packaging Files' }, packagingGuides: { label: 'Packing Guides' },
   quoteTooling: { label: 'Quote — Tooling' }, quoteProduction: { label: 'Quote — Production' }, quoteOther: { label: 'Quote — Other' },
   pos: { label: 'PO/s' }, firstOrderFiles: { label: 'First Order Files' }, inserts: { label: 'Inserts', noNew: true }, repository: { label: 'File Repository' },
 };
 const CUSTOMER_SLOTS = ['techSpecs', 'installGuide'];
-const DESIGN_SLOTS = ['renders', 'eps', 'cad', 'bom', 'partsList', 'testing', 'packagingFiles', 'packagingGuides'];
+const DESIGN_SLOTS = ['renders', 'eps', 'cad', 'bom', 'partsList', 'testing'];
 const QUOTE_SLOTS = ['quoteTooling', 'quoteProduction', 'quoteOther', 'pos'];
 const PK_LABELS = { pkProdVolume: 'Production volume (units/month)', pkCurrentSales: 'Current sales (units/month)', pkTargetSales: 'Target sales (units/month)', pkVulnerabilities: 'Vulnerabilities', pkMinProtection: 'Minimum protection required', pkStackNest: 'Stacked or nested — notes', pkRetailUnitsPerCarton: 'Retail kitted — Units per carton', pkRetailCartonsPerPallet: 'Retail kitted — Cartons per pallet', pkRetailPalletsPerMonth: 'Retail kitted — Pallets per month', pkBulkUnitsPerCarton: 'Bulk packed — Units per carton', pkBulkCartonsPerPallet: 'Bulk packed — Cartons per pallet', pkBulkPalletsPerMonth: 'Bulk packed — Pallets per month', pkWarehouseSpace: 'Warehouse space considerations', pkPacker: 'Who is packing it', pkWarningNotes: 'Other warning and label notes', pkWarehouseFactory: 'Warehouse or factory considerations', pkPainPoints: 'Pain points with current packaging' };
 const PI_FIELDS = ['manufacturer', 'foItems', 'foQuantity', 'foPrice', 'foTray', 'foCaseQty', 'foPalletQty', 'foContainerQty', 'foPackaging', 'foShipFrom', 'foShipTo', 'foTariffNotes', ...Object.keys(PK_LABELS)];
-const PACKAGING_DOC_SLOTS = ['packagingInfo', 'techSpecs', 'installGuide', 'inserts'];
+// Draft -> Review -> Final on a file box: each step is an ordinary project task (so it shows on dashboards and
+// the To-Do List) with an id starting "adoc_". Boxes listed in NO_STEP_SLOTS do not get steps.
+const DOC_STEPS = [['draft', 'Draft'], ['review', 'Review'], ['final', 'Final']];
+const DOC_STEP_DEFAULT_OWNER = { final: 'megan' };
+const DOC_STAGE = '__docs';
+const NO_STEP_SLOTS = ['quoteTooling', 'quoteProduction', 'quoteOther', 'pos', 'testing', 'bom', 'cad', 'eps', 'repository'];
+const docTaskId = (slot, step) => 'adoc_' + slot + '_' + step;
+const PACKAGING_DOC_SLOTS = ['packagingInfo', 'techSpecs', 'installGuide', 'inserts', 'packagingFiles', 'packagingGuides'];
 const PK_PACK_TYPES = [['retail', 'Individually packed (retail kit)'], ['bulk', 'Bulk packed'], ['undecided', 'Undecided']];
 const PK_SHIP_METHODS = [['sea', 'Sea'], ['air', 'Air']];
 const PK_YES_NO = [['yes', 'Yes'], ['no', 'No']];
@@ -2602,6 +2735,11 @@ class Component extends DCLogic {
       const k = nOwn[s.key];
       if (k && TEAM[k] && k !== pOwn[s.key]) window.lpNotify(k, 'assigned', 'You are now the owner of the ' + (s.label || '').trim() + ' stage, ' + short(s.start) + ' – ' + short(s.end) + '.',
         { ...base, heading: 'Stage assigned by {from}', stage: (s.label || '').trim(), due: fmtISO(s.end) });
+    });
+    const prevTasks = {}; (prev.customTasks || []).forEach(t => { if (t) prevTasks[t.id] = t; });
+    (next.customTasks || []).filter(t => t && t.stage === DOC_STAGE && !(next.doneTasks || {})[t.id]).forEach(t => {
+      const k = (t.assignees || []).find(a => TEAM[a]) || ''; const was = prevTasks[t.id] ? ((prevTasks[t.id].assignees || []).find(a => TEAM[a]) || '') : '';
+      if (k && k !== was) window.lpNotify(k, 'assigned', t.text + ' for ' + name + ' is yours.', { ...base, heading: 'Document step assigned by {from}', due: (next.taskDue || {})[t.id] || '' });
     });
     if (!po) return;
     const wasDone = (snap, key) => !!(((snap.stageComplete || {})[key]) || (((snap.stageProgress || {})[key]) || {}).ended);
@@ -3175,6 +3313,10 @@ class Component extends DCLogic {
   onSkuChange = (e) => this.setState({ sku: e.target.value });
   onMsrpChange = (e) => this.setState({ msrp: e.target.value });
   onDescriptionChange = (e) => this.setState({ description: e.target.value });
+  // Every \u00d7 button asks first. An empty row has nothing to lose, so it goes straight away.
+  askRemove = (what, text, fn, verb) => { const t = String(text || '').trim(); if (!t) { fn(); return; } this._removeFn = fn; this.setState({ confirmDel: { title: (verb || 'Remove') + ' ' + what + '?', text: t, button: verb || 'Remove' } }); };
+  onCancelDel = () => { this._removeFn = null; this.setState({ confirmDel: null }); };
+  onConfirmDel = () => { const fn = this._removeFn; this._removeFn = null; this.setState({ confirmDel: null }, () => { if (fn) fn(); }); };
   setPI = (patch) => this.setState(st => ({ productInfo: { ...(st.productInfo || {}), ...patch } }));
   editPIList = (key, fn) => this.setState(st => { const pi = st.productInfo || {}; return { productInfo: { ...pi, [key]: fn(pi[key] || []) } }; });
   addPIRow = (key) => this.editPIList(key, l => [...l, { id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5) }]);
@@ -3237,6 +3379,98 @@ class Component extends DCLogic {
       this.setState(st => ({ driveDialog: st.driveDialog && { ...st.driveDialog, error: 'Couldn’t open Google Drive. Paste a link instead.' } }));
     }
   };
+  // The three step tasks of a box are created together the first time anyone sets an owner, a date or a tick on it.
+  docTasksWith(st, slot) {
+    const have = new Set(st.customTasks.map(t => t.id));
+    const add = DOC_STEPS.filter(([k]) => !have.has(docTaskId(slot, k))).map(([k, l]) => ({ id: docTaskId(slot, k), text: DRIVE_SLOTS[slot].label + ' \u2014 ' + l, assignees: DOC_STEP_DEFAULT_OWNER[k] ? [DOC_STEP_DEFAULT_OWNER[k]] : [], stage: DOC_STAGE, doc: slot, step: k }));
+    return add.length ? [...st.customTasks, ...add] : st.customTasks;
+  }
+  docSetOwner = (slot, step, key) => this.setState(st => ({ customTasks: this.docTasksWith(st, slot).map(t => t.id === docTaskId(slot, step) ? { ...t, assignees: key ? [key] : [] } : t) }));
+  docSetDue = (slot, step, iso) => this.setState(st => { const due = { ...(st.taskDue || {}) }, id = docTaskId(slot, step); if (iso) due[id] = iso; else delete due[id]; return { customTasks: this.docTasksWith(st, slot), taskDue: due }; });
+  docSetDone = (slot, step, done) => this.setState(st => ({ customTasks: this.docTasksWith(st, slot), doneTasks: { ...st.doneTasks, [docTaskId(slot, step)]: !!done } }));
+  docStepOwner(slot, step) { const t = this.state.customTasks.find(x => x.id === docTaskId(slot, step)); return t ? ((t.assignees || []).find(a => TEAM[a]) || '') : (DOC_STEP_DEFAULT_OWNER[step] || ''); }
+  docFirst(k) { const pr = window.lpProfile ? window.lpProfile(k) : null; return (pr && pr.name) || TEAM[k].name.split(' ')[0]; }
+  docStepVals(slot) {
+    const st = this.state;
+    if (NO_STEP_SLOTS.includes(slot)) return { hasSteps: false, steps: [], stepsOpen: false, stepsSummary: '', stepsToggleLabel: '' };
+    const drafts = st.docOwnerDrafts || {}; const open = !!(st.docStepsOpen || {})[slot];
+    const started = DOC_STEPS.some(([k]) => st.customTasks.some(t => t.id === docTaskId(slot, k)));
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const setDraft = (id, v) => this.setState(x => ({ docOwnerDrafts: { ...(x.docOwnerDrafts || {}), [id]: v } }));
+    const drop = (id) => this.setState(x => { const n = { ...(x.docOwnerDrafts || {}) }; delete n[id]; return { docOwnerDrafts: n }; });
+    const steps = DOC_STEPS.map(([step, label]) => {
+      const id = docTaskId(slot, step); const owner = this.docStepOwner(slot, step); const done = !!st.doneTasks[id]; const due = (st.taskDue || {})[id] || '';
+      const fb = this.ownerFeedback(drafts[id] !== undefined ? drafts[id] : '');
+      const dd = due ? new Date(due + 'T00:00:00') : null;
+      return { key: id, label, done, owner, due, late: !!dd && !done && dd < today, dueLabel: dd ? dd.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '',
+        ownerText: drafts[id] !== undefined ? drafts[id] : (owner ? '@' + TEAM[owner].name.split(' ')[0] : ''), ownerBorder: fb.Border,
+        ownerAria: label + ' owner', dueAria: label + ' due date',
+        tick: done ? '\u2713' : '', tickBg: done ? 'var(--status-success)' : '#fff', tickBorder: done ? 'var(--status-success)' : 'var(--neutral-600)', tickTitle: done ? 'Mark ' + label + ' not done' : 'Mark ' + label + ' done',
+        color: done ? 'var(--text-secondary)' : 'var(--text-primary)', deco: done ? 'line-through' : 'none',
+        onOwnerChange: (e) => { const v = e.target.value, r = this.resolveOwner(v, true); if (r) { this.docSetOwner(slot, step, r); drop(id); } else setDraft(id, v); },
+        onOwnerBlur: () => { const d = (this.state.docOwnerDrafts || {})[id]; if (d === undefined) return; const r = this.resolveOwner(d, false); if (r !== null) this.docSetOwner(slot, step, r); drop(id); },
+        onDue: (e) => this.docSetDue(slot, step, e.target.value),
+        onToggle: () => done ? this.docSetDone(slot, step, false) : this.setState({ docStepConfirm: { slot, step, tell: true } }) };
+    });
+    const summary = started ? steps.map(x => x.label + (x.done ? ' \u2713' : '') + (x.owner ? ' \u00b7 ' + this.docFirst(x.owner) : '') + (x.done || !x.dueLabel ? '' : ' \u00b7 ' + (x.late ? 'late, was due ' : 'due ') + x.dueLabel)).join('  \u2192  ')
+      : 'Draft \u2192 Review \u2192 Final \u00b7 no owners or due dates yet';
+    return { hasSteps: true, steps, stepsOpen: open, stepsSummary: summary, stepsToggleLabel: open ? 'Hide' : started ? 'Edit steps' : 'Set owners and dates',
+      onToggleSteps: () => this.setState(x => ({ docStepsOpen: { ...(x.docStepsOpen || {}), [slot]: !open } })) };
+  }
+  // What the "mark done" pop-up needs: the next step and who owns it, for the optional Slack hand-off.
+  docConfirmInfo() {
+    const c = this.state.docStepConfirm; if (!c) return null;
+    const i = DOC_STEPS.findIndex(x => x[0] === c.step); const next = DOC_STEPS[i + 1] || null;
+    const nextOwner = next ? this.docStepOwner(c.slot, next[0]) : '';
+    const me = String((window.LP_USER && window.LP_USER.email) || '').split('@')[0].toLowerCase();
+    return { c, label: DOC_STEPS[i][1], next, nextOwner, canTell: !!(next && nextOwner && nextOwner !== me && window.lpSlackOn && window.lpSlackOn()) };
+  }
+  onDocConfirmClose = () => this.setState({ docStepConfirm: null });
+  onDocConfirmTell = (e) => { const v = !!e.target.checked; this.setState(x => ({ docStepConfirm: x.docStepConfirm && { ...x.docStepConfirm, tell: v } })); };
+  onDocConfirmSave = () => {
+    const info = this.docConfirmInfo(); if (!info) return;
+    const { c, label, next, nextOwner, canTell } = info; const st = this.state;
+    this.docSetDone(c.slot, c.step, true);
+    this.setState({ docStepConfirm: null });
+    if (!(canTell && c.tell)) return;
+    const box = DRIVE_SLOTS[c.slot].label; const linked = (((st.productInfo || {}).files || {})[c.slot] || []).slice(0, 3);
+    const text = [box + ': ' + label + ' is done and ready for ' + next[1] + '.', ...linked.map(f => f.name + ': ' + f.url)].join('\n');
+    window.lpSlackReminder(nextOwner, text, { heading: '{from} handed off a document', projectName: st.productName || 'New Product', projectId: st.projectId, due: (st.taskDue || {})[docTaskId(c.slot, next[0])] || '' })
+      .then(r => window.lpToast && window.lpToast(r && r.ok ? this.docFirst(nextOwner) + ' was told in Slack' : 'Marked done, but the Slack message was not sent: ' + ((r && r.error) || 'unknown problem'), !(r && r.ok)));
+  };
+  // Eye button: show a linked file in a pop-up without leaving the page. Google files, pictures and PDFs can be shown
+  // here; Notion and OneDrive do not allow themselves to be shown inside another site, so those get a link instead.
+  previewFile = (f) => {
+    const url = String(f.url || ''); if (!/^https:\/\//.test(url)) return;
+    const id = (url.match(/\/d\/([\w-]{10,})/) || url.match(/[?&]id=([\w-]{10,})/) || url.match(/\/folders\/([\w-]{10,})/) || [])[1];
+    const path = url.split(/[?#]/)[0].toLowerCase();
+    let src = '', img = false, why = '';
+    if (/^https:\/\/docs\.google\.com\/(document|spreadsheets|presentation)\/d\//.test(url) && id) src = url.replace(/\/d\/([\w-]+).*$/, '/d/$1/preview');
+    else if (/^https:\/\/drive\.google\.com\//.test(url) && /\/folders\//.test(url) && id) src = 'https://drive.google.com/embeddedfolderview?id=' + id + '#list';
+    else if (/^https:\/\/drive\.google\.com\//.test(url) && id) src = 'https://drive.google.com/file/d/' + id + '/preview';
+    else if (/\.(png|jpe?g|gif|webp|svg)$/.test(path)) { src = url; img = true; }
+    else if (/\.pdf$/.test(path)) src = url;
+    else why = NOTION_URL.test(url) ? 'Notion pages can\u2019t be shown inside another site.' : ONEDRIVE_URL.test(url) ? 'OneDrive files can\u2019t be shown inside another site.' : 'This kind of file can\u2019t be shown here.';
+    const el = (tag, css, text) => { const n = document.createElement(tag); if (css) n.style.cssText = css; if (text != null) n.textContent = text; return n; };
+    const prev = document.getElementById('lp-file-preview'); if (prev) prev.remove();
+    const overlay = el('div', 'position:fixed;inset:0;z-index:120;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;padding:16px;font-family:var(--font-body);');
+    overlay.id = 'lp-file-preview'; overlay.setAttribute('role', 'dialog'); overlay.setAttribute('aria-modal', 'true'); overlay.setAttribute('aria-label', 'Preview: ' + (f.name || 'file'));
+    const box = el('div', 'width:100%;max-width:960px;height:' + (src ? 'min(86vh,820px)' : 'auto') + ';background:var(--surface-page);border-radius:var(--radius-lg);box-shadow:0 12px 40px rgba(0,0,0,0.3);display:flex;flex-direction:column;overflow:hidden;');
+    const head = el('div', 'display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border-default);');
+    head.appendChild(el('div', 'flex:1;min-width:0;font-weight:700;font-size:15px;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;', f.name || 'File'));
+    const open = el('a', 'flex-shrink:0;font-size:13px;font-weight:600;color:var(--water-blue);text-decoration:none;white-space:nowrap;', 'Open in new tab \u2197'); open.href = url; open.target = '_blank'; open.rel = 'noopener';
+    const x = el('button', 'flex-shrink:0;width:30px;height:30px;border:none;background:none;border-radius:var(--radius-sm);font-size:20px;line-height:1;color:var(--text-secondary);cursor:pointer;', '\u00d7'); x.type = 'button'; x.setAttribute('aria-label', 'Close preview');
+    head.appendChild(open); head.appendChild(x); box.appendChild(head);
+    if (img) { const wrap = el('div', 'flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:var(--surface-sunken);padding:12px;'); const im = el('img', 'max-width:100%;max-height:100%;object-fit:contain;'); im.src = src; im.alt = f.name || 'Linked picture'; wrap.appendChild(im); box.appendChild(wrap); }
+    else if (src) { const fr = el('iframe', 'flex:1;min-height:0;width:100%;border:0;background:var(--surface-sunken);'); fr.src = src; fr.title = f.name || 'File preview'; fr.setAttribute('referrerpolicy', 'no-referrer'); box.appendChild(fr);
+      box.appendChild(el('div', 'padding:8px 16px;font-size:12px;color:var(--text-secondary);border-top:1px solid var(--border-default);', 'Blank or asking you to sign in? You may not have access to this file, or it may not allow previews. Use Open in new tab.')); }
+    else { const body = el('div', 'padding:24px 16px;display:flex;flex-direction:column;gap:12px;align-items:flex-start;'); body.appendChild(el('div', 'font-size:14px;color:var(--text-primary);', why + ' Open it in a new tab to view it.'));
+      const go = el('a', 'display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:var(--radius-md);background:var(--water-blue);color:#fff;font-size:14px;font-weight:600;text-decoration:none;', 'Open in new tab \u2197'); go.href = url; go.target = '_blank'; go.rel = 'noopener'; body.appendChild(go); box.appendChild(body); }
+    overlay.appendChild(box); document.body.appendChild(overlay);
+    const close = () => { overlay.remove(); document.removeEventListener('keydown', onKey); };
+    const onKey = (e) => { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', onKey); x.onclick = close; overlay.addEventListener('mousedown', (e) => { if (e.target === overlay) close(); }); x.focus();
+  };
   // Direct-message a teammate the link to a connected file. Only ever runs when someone asks for it.
   slackFileTo(to, slot, file, comment) {
     const st = this.state; const label = (DRIVE_SLOTS[slot] || {}).label || 'File';
@@ -3269,11 +3503,12 @@ class Component extends DCLogic {
     const mkSlot = (key) => {
       const def = DRIVE_SLOTS[key]; const list = files[key] || [];
       return {
+        ...this.docStepVals(key),
         key, label: def.label, templateUrl: def.templateUrl || '', hasTemplate: !!def.templateUrl, noTemplate: !def.templateUrl && !def.noNew, connectLabel: def.connectLabel || 'Connect file',
         countLabel: list.length ? list.length + (list.length === 1 ? ' file connected' : ' files connected') : 'Not connected',
         dotColor: list.length ? 'var(--status-success)' : 'var(--neutral-300)',
         hasFiles: list.length > 0,
-        files: list.map(f => { const k = DRIVE_KINDS[f.kind] || DRIVE_KINDS.file; return { name: f.name, url: f.url, kindShort: k.short, kindBg: k.bg, kindFg: k.fg, addedLabel: f.addedAt ? fmtDate(new Date(f.addedAt)) : '', slackDisplay: window.lpSlackOn && window.lpSlackOn() ? 'flex' : 'none', onSlack: () => this.sendFileInSlack(key, f), onRemove: () => this.editDriveFiles(key, l => l.filter(x => x.id !== f.id)) }; }),
+        files: list.map(f => { const k = DRIVE_KINDS[f.kind] || DRIVE_KINDS.file; return { name: f.name, url: f.url, kindShort: k.short, kindBg: k.bg, kindFg: k.fg, addedLabel: f.addedAt ? fmtDate(new Date(f.addedAt)) : '', slackDisplay: window.lpSlackOn && window.lpSlackOn() ? 'flex' : 'none', onPreview: () => this.previewFile(f), onSlack: () => this.sendFileInSlack(key, f), onRemove: () => this.askRemove('linked file', f.name || f.url, () => this.editDriveFiles(key, l => l.filter(x => x.id !== f.id)), 'Disconnect') }; }),
         menuOpen: st.driveMenu === key,
         onToggleNew: () => this.setState(s => ({ driveMenu: s.driveMenu === key ? null : key })),
         newDoc: () => this.newDriveFile(key, 'doc'), newSheet: () => this.newDriveFile(key, 'sheet'), newSlides: () => this.newDriveFile(key, 'slides'), newFolder: () => this.newDriveFile(key, 'folder'),
@@ -3284,13 +3519,19 @@ class Component extends DCLogic {
     };
     const stat = (keys) => { const n = keys.filter(k => (files[k] || []).length).length; return n + ' of ' + keys.length + ' file slots connected'; };
     const rows = (key, fields) => (pi[key] || []).map(r => {
-      const o = { onRemove: () => this.editPIList(key, l => l.filter(x => x.id !== r.id)) };
+      const o = { onRemove: () => this.askRemove({ finishes: 'finish', sizes: 'size', addOns: 'add-on', packedItems: 'packed item', otherManufacturers: 'manufacturer' }[key] || 'row', fields.map(f => r[f]).filter(Boolean).join(' \u2014 '), () => this.editPIList(key, l => l.filter(x => x.id !== r.id))) };
       fields.forEach(f => { o[f] = r[f] || ''; o['on_' + f] = (e) => { const v = e.target.value; this.editPIList(key, l => l.map(x => x.id === r.id ? { ...x, [f]: v } : x)); }; });
       return o;
     });
     const finishRows = rows('finishes', ['name', 'price']);
     const sizeRows = rows('sizes', ['name', 'price']);
     const addOnRows = rows('addOns', ['name', 'sku', 'note']);
+    // One list of manufacturers. The first row is the project's original "manufacturer" field, so older projects keep theirs.
+    const mfrOthers = rows('otherManufacturers', ['name', 'work']);
+    const mfrMainOn = !!(pi.manufacturer || pi.manufacturerWork || pi.mfrMain);
+    const otherMfrRows = (mfrMainOn ? [{ key: '__main', name: pi.manufacturer || '', work: pi.manufacturerWork || '',
+      on_name: (e) => this.setPI({ manufacturer: e.target.value, mfrMain: true }), on_work: (e) => this.setPI({ manufacturerWork: e.target.value, mfrMain: true }),
+      onRemove: () => this.askRemove('manufacturer', [pi.manufacturer, pi.manufacturerWork].filter(Boolean).join(' \u2014 '), () => { const rest = (this.state.productInfo || {}).otherManufacturers || []; if (rest.length) this.setPI({ manufacturer: rest[0].name || '', manufacturerWork: rest[0].work || '', mfrMain: true, otherManufacturers: rest.slice(1) }); else this.setPI({ manufacturer: '', manufacturerWork: '', mfrMain: false }); }) }] : []).concat(mfrOthers);
     const packedRows = rows('packedItems', ['name', 'dims', 'weight']);
     const pkList = (key, single) => { const n = (pi[key] || []).map(r => r.name).filter(Boolean); return n.length ? n.join(', ') : single; };
     const segBase = 'padding:10px 18px;font-size:14px;font-weight:600;font-family:var(--font-body);cursor:pointer;border:1px solid var(--neutral-300);';
@@ -3310,7 +3551,8 @@ class Component extends DCLogic {
       tags: (f.tags || []).map(tg => ({ label: tg, onClick: () => this.setState({ repoTagFilter: tg }) })),
       editing, notEditing: !editing,
       onEdit: () => this.setState({ repoEdit: { id: f.id, name: f.name || '', tags: (f.tags || []).join(', ') } }),
-      onRemove: () => this.editDriveFiles('repository', l => l.filter(x => x.id !== f.id)),
+      slackDisplay: window.lpSlackOn && window.lpSlackOn() ? 'flex' : 'none', onSlack: () => this.sendFileInSlack('repository', f), onPreview: () => this.previewFile(f),
+      onRemove: () => this.askRemove('linked file', f.name || f.url, () => this.editDriveFiles('repository', l => l.filter(x => x.id !== f.id)), 'Disconnect'),
     }; };
     let repoGroups;
     if (repoSort === 'tag') {
@@ -3340,6 +3582,7 @@ class Component extends DCLogic {
       packagingDocSlots: PACKAGING_DOC_SLOTS.map(mkSlot), packagingFilesStat: stat(PACKAGING_DOC_SLOTS),
       pkName: st.productName || '\u2014', pkSku: st.sku || '\u2014', pkFinishes: pkList('finishes', 'Single finish'), pkSizes: pkList('sizes', 'Single size'),
       packedRows, packedRowsEmpty: !packedRows.length,
+      otherMfrRows, otherMfrRowsEmpty: !otherMfrRows.length, onAddOtherMfr: () => mfrMainOn ? this.addPIRow('otherManufacturers') : this.setPI({ mfrMain: true }),
       onAddPacked: () => this.editPIList('packedItems', l => [...l, { id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: l.length ? '' : 'Main product' }]),
       pkPackTypeChips: pkOne('pkPackType', PK_PACK_TYPES), pkShipChips: pkOne('pkShipMethod', PK_SHIP_METHODS), pkStackChips: pkOne('pkStackable', PK_YES_NO),
       pkProp65: !!pi.pkProp65, onPkProp65: (e) => this.setPI({ pkProp65: !!e.target.checked }),
@@ -3351,6 +3594,8 @@ class Component extends DCLogic {
       onAddFinish: () => this.addPIRow('finishes'), onAddSize: () => this.addPIRow('sizes'), onAddAddOn: () => this.addPIRow('addOns'),
       shipAirStyle: seg(pi.foShipType === 'air', true), shipSeaStyle: seg(pi.foShipType === 'sea', false),
       onShipAir: () => this.setPI({ foShipType: pi.foShipType === 'air' ? '' : 'air' }), onShipSea: () => this.setPI({ foShipType: pi.foShipType === 'sea' ? '' : 'sea' }),
+      ...(() => { const i = this.docConfirmInfo(); return { docConfirmOpen: !!i, docConfirmTitle: i ? 'Mark ' + i.label + ' done?' : '', docConfirmNote: i ? DRIVE_SLOTS[i.c.slot].label + ' \u00b7 ' + (st.productName || 'New Product') : '', docConfirmCanTell: !!(i && i.canTell), docConfirmTell: !!(i && i.c.tell), docConfirmTellLabel: i && i.canTell ? 'Tell ' + this.docFirst(i.nextOwner) + ' in Slack that it is ready for ' + i.next[1] + (((((st.productInfo || {}).files || {})[i.c.slot]) || []).length ? ', with the linked file' : '') : '', onDocConfirmClose: this.onDocConfirmClose, onDocConfirmTell: this.onDocConfirmTell, onDocConfirmSave: this.onDocConfirmSave }; })(),
+      confirmDelOpen: !!st.confirmDel, confirmDelTitle: st.confirmDel ? st.confirmDel.title : '', confirmDelText: st.confirmDel ? st.confirmDel.text : '', confirmDelHasText: !!(st.confirmDel && st.confirmDel.text), confirmDelButton: st.confirmDel ? st.confirmDel.button : 'Remove', onCancelDel: this.onCancelDel, onConfirmDel: this.onConfirmDel,
       driveDialogOpen: !!dd, driveDialogTitle: dd ? 'Connect file — ' + DRIVE_SLOTS[dd.slot].label : '',
       driveDialogUrl: dd ? dd.url : '', driveDialogNotify: dd ? dd.notify || '' : '', driveDialogCanNotify: !!(window.lpSlackOn && window.lpSlackOn()), ...(() => { const f = this.ownerFeedbackAs('driveNotify', dd ? dd.notify : ''); return { driveNotifyBorder: f.driveNotifyBorder, driveNotifyHintColor: f.driveNotifyHintColor, driveNotifyHintText: f.driveNotifyHint || 'They get a direct message with the link. Leave blank to tell no one.' }; })(), driveDialogName: dd ? dd.name : '', driveDialogError: dd ? dd.error : '', driveDialogNote: dd ? dd.note : '',
       onDriveDialogUrl: (e) => { const v = e.target.value; this.setState(s => ({ driveDialog: { ...s.driveDialog, url: v, error: '' } })); },
@@ -3372,8 +3617,6 @@ class Component extends DCLogic {
     L.push('PRODUCT OVERVIEW', 'Product name: ' + name, 'SKU: ' + v(st.sku), 'Finishes: ' + names('finishes', 'Single finish'), 'Sizes: ' + names('sizes', 'Single size'), '');
     L.push('INCLUDED DOCUMENTATION');
     PACKAGING_DOC_SLOTS.forEach(k => L.push(DRIVE_SLOTS[k].label + ':', ...fileLines(k)));
-    const extra = ['packagingFiles', 'packagingGuides'].filter(k => (files[k] || []).length);
-    if (extra.length) { L.push('', 'OTHER PACKAGING FILES'); extra.forEach(k => L.push(DRIVE_SLOTS[k].label + ':', ...fileLines(k))); }
     return { subject: name + ' — Packaging Information', body: L.join('\r\n') };
   }
   onEmailPackaging = () => {
@@ -3406,6 +3649,8 @@ class Component extends DCLogic {
     (pi.addOns || []).forEach(r => out.push(['Add-on / related', [r.name, r.sku, r.note].filter(Boolean).join(' — ')]));
     const labels = { manufacturer: 'Manufacturer', foItems: 'First order — Items', foQuantity: 'First order — Quantity', foPrice: 'First order — Price', foTray: 'First order — Tray', foCaseQty: 'First order — Case quantity', foPalletQty: 'First order — Pallet quantity', foContainerQty: 'First order — Container quantity', foPackaging: 'First order — Packaging', foShipFrom: 'First order — Shipping from', foShipTo: 'First order — Shipping to', foShipType: 'First order — Shipping type', foTariffNotes: 'First order — Tariff notes' };
     Object.keys(labels).forEach(k => out.push([labels[k], pi[k] || '']));
+    if (pi.manufacturerWork) out.push(['Manufacturer \u2014 description', pi.manufacturerWork]);
+    (pi.otherManufacturers || []).forEach(r => { if (r.name || r.work) out.push(['Manufacturer', [r.name, r.work].filter(Boolean).join(' \u2014 ')]); });
     const pkLab = (opts, v) => (opts.find(o => o[0] === v) || [])[1] || '';
     (pi.packedItems || []).forEach(r => out.push(['Packaging — Packed item', [r.name, r.dims, r.weight ? r.weight + ' lbs' : ''].filter(Boolean).join(' — ')]));
     // These fields moved to the Notion template; answers saved before that still export.
@@ -4663,7 +4908,7 @@ class Component extends DCLogic {
         onSeverityToggle: () => this.onPostLaunchIssueFieldChange(postLaunchActiveCp, i.id, 'severity', i.severity === 'Minor' ? 'Major' : 'Minor'),
         onStatusToggle: () => this.onPostLaunchIssueFieldChange(postLaunchActiveCp, i.id, 'status', i.status === 'Open' ? 'Resolved' : 'Open'),
         onResolutionChange: (e) => this.onPostLaunchIssueFieldChange(postLaunchActiveCp, i.id, 'resolution', e.target.value),
-        onRemove: () => this.onRemovePostLaunchIssue(postLaunchActiveCp, i.id),
+        onRemove: () => this.askRemove('issue', [i.title, i.resolution].filter(Boolean).join(' \u2014 '), () => this.onRemovePostLaunchIssue(postLaunchActiveCp, i.id)),
         severityBg: i.severity === 'Major' ? 'var(--status-danger)' : '#F5A623',
         severityColor: i.severity === 'Major' ? 'var(--text-on-dark)' : '#402d00',
         statusBg: i.status === 'Resolved' ? 'var(--status-success)' : 'var(--neutral-300)',
@@ -4855,12 +5100,14 @@ class Component extends DCLogic {
         const known = stagesComputed.map(s => s.key);
         const row = (t, s) => { const done = !!st.doneTasks[t.id]; return { key: t.id, text: t.text, done, textColor: done ? 'var(--text-secondary)' : 'var(--text-primary)', deco: done ? 'line-through' : 'none',
           due: (st.taskDue || {})[t.id] || (s ? fmtISO(s.end) : ''), ...this.todoOwner(t),
-          onToggle: () => this.toggleTask(t.id), onText: (e) => this.todoPatch(t.id, { text: e.target.value }), onDue: (e) => this.todoSetDue(t.id, e.target.value), onDelete: () => this.todoDelete(t.id) }; };
+          onToggle: () => this.toggleTask(t.id), onText: (e) => this.todoPatch(t.id, { text: e.target.value }), onDue: (e) => this.todoSetDue(t.id, e.target.value), onDelete: () => this.askRemove('task', t.text, () => this.todoDelete(t.id)) }; };
         const section = (key, label, sub, s, tasks) => ({ key, label, sub, tasks: tasks.map(t => row(t, s)), count: tasks.filter(t => st.doneTasks[t.id]).length + ' of ' + tasks.length + ' done', empty: !tasks.length,
           draft: (st.todoDrafts || {})[key] || '', onDraft: (e) => { const v = e.target.value; this.setState(x => ({ todoDrafts: { ...(x.todoDrafts || {}), [key]: v } })); },
           onDraftKey: (e) => { if (e.key === 'Enter') this.todoAdd(key); }, onAdd: () => this.todoAdd(key) });
         const sections = stagesComputed.map(s => { const oi = this.ownerInfo(s.key, s.start, s.end); return section(s.key, (s.label || '').trim() || 'Stage', fmtDate(s.start) + ' – ' + fmtDate(s.end) + ' · stage owner: ' + (oi.key ? oi.ownerLabel.split(' · ')[0] : 'none yet'), s, st.customTasks.filter(t => t.stage === s.key)); });
-        const stray = st.customTasks.filter(t => !known.includes(t.stage));
+        const docTasks = st.customTasks.filter(t => t.stage === DOC_STAGE);
+        if (docTasks.length) sections.push({ ...section('__docs', 'Documentation', 'Draft, review and final steps set next to the files on the Product Summary tab.', null, docTasks), noAdd: true });
+        const stray = st.customTasks.filter(t => !known.includes(t.stage) && t.stage !== DOC_STAGE);
         if (stray.length) sections.push({ ...section('__other', 'Other', 'Tasks whose stage is no longer in the timeline.', null, stray), noAdd: true });
         return { todoSections: sections.map(x => ({ noAdd: false, ...x })), todoStat: st.customTasks.filter(t => st.doneTasks[t.id]).length + ' of ' + st.customTasks.length + ' tasks done' };
       })(),

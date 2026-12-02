@@ -303,13 +303,15 @@ class Component extends DCLogic {
       (Array.isArray(s.customTasks) ? s.customTasks : []).forEach(t => {
         if (!t || !t.id || (s.doneTasks || {})[t.id]) return;
         const x = stages.find(q => q.key === t.stage);
-        if (!x || x.done) return;
+        // Document steps (Draft / Review / Final on a file box) belong to no timeline stage.
+        const isDoc = t.stage === '__docs';
+        if (!isDoc && (!x || x.done)) return;
         // Named on the task, or else the owner of the task's stage. Names inherited from the old checklist don't count.
         const named = (s.todoAssignReset || /^a/.test(String(t.id))) ? (t.assignees || []).find(a => by[a]) : '';
-        const who = named || (stages.indexOf(x) === ci ? x.owner : '');
+        const who = named || (x && stages.indexOf(x) === ci ? x.owner : '');
         if (!by[who]) return;
-        const due = fromISO((s.taskDue || {})[t.id]) || x.end, isLate = due < today;
-        by[who].tasks.push({ key: p.id + t.id, project: p.name, href: href(p, true), what: t.text + ' · ' + x.label, sort: due.getTime(), late: isLate, when: isLate ? late(due) : 'Due ' + shortLabel(due), whenColor: isLate ? RED : GREY });
+        const due = fromISO((s.taskDue || {})[t.id]) || (x ? x.end : null), isLate = !!due && due < today;
+        by[who].tasks.push({ key: p.id + t.id, project: p.name, href: href(p, true), what: t.text + (x ? ' · ' + x.label : ''), sort: due ? due.getTime() : 8640000000000000, late: isLate, when: !due ? 'No due date' : isLate ? late(due) : 'Due ' + shortLabel(due), whenColor: isLate ? RED : GREY });
       });
     });
 
