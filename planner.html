@@ -659,6 +659,31 @@
     </div>
   </x-import>
 
+  <sc-if value="{{ tlActionOpen }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-modal="true" aria-label="{{ tlActionTitle }}" style="position:fixed;inset:0;z-index:110;background:rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;padding:16px;">
+      <div style="width:100%;max-width:440px;background:var(--surface-page);border-radius:var(--radius-lg);box-shadow:0 12px 40px rgba(0,0,0,0.25);padding:24px;display:flex;flex-direction:column;gap:12px;font-family:var(--font-body);">
+        <div style="font-family:var(--font-display);font-weight:700;font-size:20px;color:var(--text-primary);">{{ tlActionTitle }}</div>
+        <div style="font-size:13px;color:var(--text-secondary);margin-top:-6px;">{{ tlActionSub }}</div>
+        <label style="display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--text-primary);">{{ tlActionDateLabel }}
+          <input type="date" value="{{ tlActionDate }}" onChange="{{ onTlActionDate }}" style="box-sizing:border-box;height:38px;padding:0 10px;border:1px solid var(--neutral-300);border-radius:var(--radius-sm);background:var(--surface-page);font-family:var(--font-body);font-size:14px;color:var(--text-primary);outline:none;width:180px;">
+        </label>
+        <label style="display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--text-primary);">Note (optional)
+          <input type="text" value="{{ tlActionNote }}" onChange="{{ onTlActionNote }}" placeholder="e.g. Approved after second sample" style="box-sizing:border-box;height:38px;padding:0 10px;border:1px solid var(--neutral-300);border-radius:var(--radius-sm);background:var(--surface-page);font-family:var(--font-body);font-size:14px;color:var(--text-primary);outline:none;width:100%;">
+        </label>
+        <sc-if value="{{ tlActionError }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:var(--status-danger);">{{ tlActionError }}</div></sc-if>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap;">
+          <div>
+            <sc-if value="{{ tlActionCanReopen }}" hint-placeholder-val="{{ false }}"><button onClick="{{ onTlActionReopen }}" style="background:none;border:none;padding:0;font-family:var(--font-body);font-size:13px;font-weight:600;color:var(--status-danger);cursor:pointer;">Reopen stage</button></sc-if>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button onClick="{{ onTlActionCancel }}" style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:92px;height:34px;padding:0 12px;margin:0;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;font-weight:600;line-height:1;cursor:pointer;white-space:nowrap;border:1px solid var(--border-default);background:var(--surface-page);color:var(--text-primary);">Cancel</button>
+            <button onClick="{{ onTlActionConfirm }}" style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:92px;height:34px;padding:0 12px;margin:0;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;font-weight:600;line-height:1;cursor:pointer;white-space:nowrap;border:1px solid var(--water-blue);background:var(--water-blue);color:#fff;">Confirm</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
   <sc-if value="{{ isChecklistTab }}" hint-placeholder-val="{{ false }}">
     <div style="max-width:1280px;margin:0 auto;padding:16px 32px 0;display:flex;flex-direction:column;gap:16px;">
       <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" hint-size="100%,auto">
@@ -1181,12 +1206,14 @@
         </sc-if>
         <sc-if value="{{ tlTableMode }}" hint-placeholder-val="{{ true }}">
         <div class="lp-scrollx">
-        <div style="display:grid;grid-template-columns:1.4fr 1fr 1fr 0.8fr 1.2fr;margin-top:14px;min-width:680px;">
+        <div style="display:grid;grid-template-columns:1.5fr 0.95fr 0.95fr 0.75fr 1fr 1.1fr 112px;margin-top:14px;min-width:900px;">
           <div style="font-size:13px;color:var(--text-secondary);font-weight:600;padding:8px 8px;border-bottom:1px solid var(--border-default);">Stage</div>
           <div style="font-size:13px;color:var(--text-secondary);font-weight:600;padding:8px 8px;border-bottom:1px solid var(--border-default);">Start</div>
           <div style="font-size:13px;color:var(--text-secondary);font-weight:600;padding:8px 8px;border-bottom:1px solid var(--border-default);">End</div>
           <div style="font-size:13px;color:var(--text-secondary);font-weight:600;padding:8px 8px;border-bottom:1px solid var(--border-default);">Duration</div>
           <div style="font-size:13px;color:var(--text-secondary);font-weight:600;padding:8px 8px;border-bottom:1px solid var(--border-default);">Owner</div>
+          <div style="font-size:13px;color:var(--text-secondary);font-weight:600;padding:8px 8px;border-bottom:1px solid var(--border-default);">Status</div>
+          <div data-png-skip="1" style="font-size:13px;color:var(--text-secondary);font-weight:600;padding:8px 8px;border-bottom:1px solid var(--border-default);text-align:center;">Action</div>
           <sc-for list="{{ timelineRows }}" as="row" hint-placeholder-count="7">
             <div style="display:contents;">
               <div style="padding:10px 8px;border-bottom:1px solid var(--border-default);background:{{ row.rowBg }};font-size:15px;color:{{ row.textColor }};font-weight:600;display:flex;flex-direction:column;gap:4px;">
@@ -1211,11 +1238,35 @@
                 <sc-if value="{{ row.hasHoliday }}" hint-placeholder-val="{{ false }}">
                   <span style="font-size:12px;font-weight:600;color:#8A5300;background:#FFF3D6;border:1px solid #F2D08A;padding:3px 8px;border-radius:var(--radius-sm);align-self:flex-start;">{{ row.holidayNote }}</span>
                 </sc-if>
+                <sc-if value="{{ row.hasNotesToggle }}" hint-placeholder-val="{{ true }}">
+                  <button data-png-skip="1" onClick="{{ row.onToggleNotes }}" aria-expanded="{{ row.notesOpen }}" style="align-self:flex-start;margin-top:4px;background:none;border:none;padding:0;font-family:var(--font-body);font-size:12px;line-height:1.2;color:var(--text-secondary);cursor:pointer;" style-hover="color:var(--text-primary);">{{ row.notesToggleLabel }}</button>
+                </sc-if>
               </div>
               <div style="padding:10px 8px;border-bottom:1px solid var(--border-default);background:{{ row.rowBg }};font-size:14px;color:{{ row.textColor }};">{{ row.startLabel }}</div>
               <div style="padding:10px 8px;border-bottom:1px solid var(--border-default);background:{{ row.rowBg }};font-size:14px;color:{{ row.textColor }};">{{ row.endLabel }}</div>
               <div style="padding:10px 8px;border-bottom:1px solid var(--border-default);background:{{ row.rowBg }};font-size:14px;color:{{ row.textColor }};">{{ row.durationLabel }}</div>
               <div style="padding:10px 8px;border-bottom:1px solid var(--border-default);background:{{ row.rowBg }};font-size:14px;color:{{ row.ownerColor }};"><span onClick="{{ row.onAssignOwner }}" title="Assign a reminder or task" style="cursor:{{ row.ownerCur }};text-decoration:underline dotted;text-underline-offset:3px;">{{ row.ownerLabel }}</span></div>
+              <div style="padding:10px 8px;border-bottom:1px solid var(--border-default);background:{{ row.rowBg }};display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0;">
+                <span style="font-size:13px;font-weight:600;white-space:nowrap;color:{{ row.statusColor }};">{{ row.statusLabel }}</span>
+                <sc-if value="{{ row.statusSub }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:var(--text-secondary);white-space:nowrap;">{{ row.statusSub }}</span></sc-if>
+              </div>
+              <div data-png-skip="1" style="padding:10px 8px;border-bottom:1px solid var(--border-default);background:{{ row.rowBg }};display:flex;align-items:center;justify-content:center;">
+                <sc-if value="{{ row.hasAction }}" hint-placeholder-val="{{ false }}">
+                  <button onClick="{{ row.onAction }}" style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:92px;height:28px;padding:0 12px;margin:0;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:12px;font-weight:600;line-height:1;cursor:pointer;white-space:nowrap;border:1px solid {{ row.actionBorder }};background:var(--surface-page);color:{{ row.actionColor }};" style-hover="border-color:var(--water-blue);color:var(--water-blue);">{{ row.actionLabel }}</button>
+                </sc-if>
+              </div>
+              <sc-if value="{{ row.notesOpen }}" hint-placeholder-val="{{ false }}">
+                <div data-png-skip="1" style="grid-column:1 / -1;padding:12px 14px 14px 38px;border-bottom:1px solid var(--border-default);background:var(--surface-sunken);display:flex;flex-direction:column;gap:6px;">
+                  <sc-for list="{{ row.notesList }}" as="nt" hint-placeholder-count="1">
+                    <div style="font-size:13px;color:var(--text-primary);overflow-wrap:anywhere;"><span style="color:var(--text-secondary);margin-right:8px;white-space:nowrap;">{{ nt.dateLabel }}</span>{{ nt.text }}</div>
+                  </sc-for>
+                  <div style="display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap;">
+                    <input type="text" value="{{ row.noteDraftTl }}" onChange="{{ row.onNoteDraftTl }}" onKeyDown="{{ row.onNoteKeyTl }}" placeholder="Add a progress or delay note" aria-label="New note" style="flex:1 1 240px;min-width:0;box-sizing:border-box;height:28px;padding:0 9px;border:1px solid var(--neutral-300);border-radius:var(--radius-sm);background:var(--surface-page);font-family:var(--font-body);font-size:13px;color:var(--text-primary);outline:none;">
+                    <button onClick="{{ row.onAddNoteTl }}" style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:92px;height:28px;padding:0 12px;margin:0;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:12px;font-weight:600;line-height:1;cursor:pointer;white-space:nowrap;border:1px solid var(--neutral-300);background:var(--surface-page);color:var(--text-primary);" style-hover="border-color:var(--water-blue);color:var(--water-blue);">Add</button>
+                    <sc-if value="{{ row.hasMoreNotes }}" hint-placeholder-val="{{ false }}"><button onClick="{{ row.onBadgeClick }}" style="background:none;border:none;padding:0;font-family:var(--font-body);font-size:12px;color:var(--text-link);cursor:pointer;">{{ row.moreNotesLabel }}</button></sc-if>
+                  </div>
+                </div>
+              </sc-if>
               <sc-if value="{{ row.expanded }}" hint-placeholder-val="{{ false }}">
                 <sc-for list="{{ row.subRows }}" as="sub" hint-placeholder-count="0">
                   <div style="display:contents;">
@@ -1224,6 +1275,8 @@
                     <div style="padding:8px;border-bottom:1px solid var(--border-default);background:var(--surface-sunken);font-size:13px;color:var(--text-secondary);">{{ sub.endLabel }}</div>
                     <div style="padding:8px;border-bottom:1px solid var(--border-default);background:var(--surface-sunken);font-size:13px;color:var(--text-secondary);">{{ sub.durationLabel }}</div>
                     <div style="padding:8px;border-bottom:1px solid var(--border-default);background:var(--surface-sunken);font-size:13px;color:var(--text-secondary);">{{ sub.ownerLabel }}</div>
+                    <div style="border-bottom:1px solid var(--border-default);background:var(--surface-sunken);"></div>
+                    <div data-png-skip="1" style="border-bottom:1px solid var(--border-default);background:var(--surface-sunken);"></div>
                   </div>
                 </sc-for>
               </sc-if>
@@ -2337,6 +2390,7 @@ class Component extends DCLogic {
     calcDragKey: null, calcDragOverKey: null, calcDragArmed: null,
     substages: {},
     expandedStages: {},
+    tlAction: null, tlNotesOpen: {}, tlNoteDrafts: {},
     projectId: null,
     lastSavedSnapshot: '',
     lastSavedAt: null,
@@ -2954,6 +3008,33 @@ class Component extends DCLogic {
     const csv = rows.map(r => r.map(csvField).join(',')).join('\n');
     const productName = this.state.productName || 'New Product';
     this.downloadCsv(productName.replace(/\s+/g, '-').toLowerCase() + '-stage-progress.csv', csv);
+  };
+  // Timeline tab: starting or completing a stage goes through a short confirmation (date + optional note)
+  // and is saved straight away, the same data the Stage Notes tab edits.
+  onTlAction = (key, kind, label) => { const pr = this.state.stageProgress[key] || {}; this.setState({ tlAction: { key, kind, label, date: (kind === 'edit' && pr.endedDate) || fmtISO(new Date()), note: '', error: '' } }); };
+  onTlActionCancel = () => this.setState({ tlAction: null });
+  onTlActionConfirm = () => {
+    const a = this.state.tlAction;
+    if (!a) return;
+    if (!a.date) return this.setState({ tlAction: { ...a, error: 'Pick a date first.' } });
+    this.setState(st => {
+      const cur = st.stageProgress[a.key] || {};
+      const next = a.kind === 'start'
+        ? { ...cur, started: true, startedUnsure: false, startedDate: a.date }
+        : { ...cur, ended: true, endedUnsure: false, endedDate: a.date, started: true, startedDate: cur.started && cur.startedDate ? cur.startedDate : (cur.startedUnsure ? cur.startedDate : a.date) };
+      if (a.note.trim()) next.notes = [...(cur.notes || []), { text: a.note.trim(), date: a.date }];
+      return { tlAction: null, stageProgress: { ...st.stageProgress, [a.key]: next } };
+    }, () => this.persistProject());
+  };
+  onTlActionReopen = () => {
+    const a = this.state.tlAction;
+    if (!a) return;
+    this.setState(st => { const cur = st.stageProgress[a.key] || {}; const sc = { ...st.stageComplete }; delete sc[a.key]; return { tlAction: null, stageComplete: sc, stageProgress: { ...st.stageProgress, [a.key]: { ...cur, ended: false } } }; }, () => this.persistProject());
+  };
+  onTlAddNote = (key) => {
+    const text = ((this.state.tlNoteDrafts || {})[key] || '').trim();
+    if (!text) return;
+    this.setState(st => { const cur = st.stageProgress[key] || {}; return { tlNoteDrafts: { ...(st.tlNoteDrafts || {}), [key]: '' }, stageProgress: { ...st.stageProgress, [key]: { ...cur, notes: [...(cur.notes || []), { text, date: fmtISO(new Date()) }] } } }; }, () => this.persistProject());
   };
   onToggleStageStarted = (key) => this.setState(st => {
     const cur = st.stageProgress[key] || {};
@@ -4181,10 +4262,33 @@ class Component extends DCLogic {
           subRows: subList.map(x => { const k = x.owner && TEAM[x.owner] ? x.owner : ''; const pr = k && window.lpProfile ? window.lpProfile(k) : null; return { key: x.key, label: x.label, startLabel: fmtDate(x.start), endLabel: fmtDate(x.end), durationLabel: durLabel(x.amount, x.unit), ownerLabel: k ? ((pr && pr.name) || TEAM[k].name.split(' ')[0]) : '' }; }),
           durationLabel: durLabel(s.amount, s.unit),
           ...(() => { const oi = this.ownerInfo(s.key, s.start, s.end); return { ownerLabel: oi.ownerLabel, ownerColor: oi.ownerColor, ownerCur: oi.key ? 'pointer' : 'default', onAssignOwner: () => this.assignTo(oi.key, s.key) }; })(),
+          ...(() => {
+            // Status and the one action this stage offers right now.
+            const pr = st.stageProgress[s.key] || {}, done = this.isStageDone(s.key);
+            const d = (iso) => iso ? new Date(iso + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+            const firstOpen = stagesComputed.find(x => !this.isStageDone(x.key));
+            const kind = done ? 'edit' : pr.started ? 'complete' : (firstOpen && firstOpen.key === s.key) ? 'start' : '';
+            const notes = (pr.notes || []).slice().reverse(), open = !!(st.tlNotesOpen || {})[s.key];
+            return {
+              statusLabel: done ? '✓ Done' + (pr.endedDate ? ' ' + d(pr.endedDate) : '') : pr.started ? 'In progress' : kind === 'start' ? 'Up next' : 'Not started',
+              statusSub: !done && pr.started && pr.startedDate ? 'since ' + d(pr.startedDate) : '',
+              statusColor: done ? 'var(--status-success)' : pr.started ? 'var(--text-primary)' : 'var(--text-secondary)',
+              hasAction: !!kind, actionLabel: kind === 'edit' ? 'Edit date' : kind === 'complete' ? 'Complete' : 'Start',
+              actionBorder: kind === 'edit' ? 'var(--border-default)' : 'var(--neutral-300)', actionColor: kind === 'edit' ? 'var(--text-secondary)' : 'var(--text-primary)',
+              onAction: () => this.onTlAction(s.key, kind, s.label),
+              hasNotesToggle: true, notesOpen: open, notesToggleLabel: (open ? '▾ ' : '▸ ') + (notes.length ? notes.length + ' note' + (notes.length === 1 ? '' : 's') : 'Add note'),
+              onToggleNotes: () => this.setState(x => ({ tlNotesOpen: { ...(x.tlNotesOpen || {}), [s.key]: !open } })),
+              notesList: notes.slice(0, 3).map((n, i) => ({ key: 'n' + i, text: n.text, dateLabel: d(n.date) })),
+              hasMoreNotes: notes.length > 3, moreNotesLabel: 'See all ' + notes.length + ' in Stage Notes',
+              noteDraftTl: (st.tlNoteDrafts || {})[s.key] || '', onNoteDraftTl: (e) => { const v = e.target.value; this.setState(x => ({ tlNoteDrafts: { ...(x.tlNoteDrafts || {}), [s.key]: v } })); },
+              onNoteKeyTl: (e) => { if (e.key === 'Enter') this.onTlAddNote(s.key); }, onAddNoteTl: () => this.onTlAddNote(s.key),
+            };
+          })(),
           hasPlainBadge: !!badge && !badgeIsLink, badgeIsLink, onBadgeClick: () => this.goToActualDates(s.key), hasBadge: !!badge, badgeLabel: badge ? badge.label : '', badgeBg: badge ? badge.bg : '', badgeColor: badge ? badge.color : '',
           textColor: st.stageComplete[s.key] ? 'var(--text-secondary)' : 'var(--text-primary)' };
       }),
       (() => { const badge = deadlineBadge(launchDate, !!st.stageComplete.launch); return {
+        statusLabel: '', statusSub: '', statusColor: 'var(--text-secondary)', hasAction: false, hasNotesToggle: false, notesOpen: false,
         key: 'launch', label: 'Launch', startLabel: fmtDate(launchDate), endLabel: fmtDate(launchDate), rowBg: fmtISO(launchDate) === fmtISO(today) ? '#E6F4FA' : 'transparent', isNow: fmtISO(launchDate) === fmtISO(today),
         durationLabel: '—', hasPlainBadge: false, badgeIsLink: !!badge, onBadgeClick: () => this.goToActualDates('launch'), hasBadge: !!badge, badgeLabel: badge ? badge.label : '', badgeBg: badge ? badge.bg : '', badgeColor: badge ? badge.color : '',
         textColor: st.stageComplete.launch ? 'var(--text-secondary)' : 'var(--text-primary)' }; })(),
@@ -4645,6 +4749,13 @@ class Component extends DCLogic {
       stages,
       overviewRows,
       settingsOpen: !!st.settingsOpen, onToggleSettings: this.onToggleSettings,
+      ...(() => { const a = st.tlAction; if (!a) return { tlActionOpen: false }; const name = (a.label || 'stage').trim(); return {
+        tlActionOpen: true, tlActionTitle: a.kind === 'start' ? 'Start ' + name + '?' : a.kind === 'edit' ? 'Change when ' + name + ' was completed?' : 'Mark ' + name + ' complete?',
+        tlActionSub: a.kind === 'start' ? 'Records the day work actually began. Later stages shift if it differs from the plan.' : 'Later stages shift if this differs from the plan. This is saved straight away.',
+        tlActionDateLabel: a.kind === 'start' ? 'Started on' : 'Completed on', tlActionDate: a.date, tlActionNote: a.note, tlActionError: a.error, tlActionCanReopen: a.kind === 'edit',
+        onTlActionDate: (e) => { const v = e.target.value; this.setState(x => ({ tlAction: { ...x.tlAction, date: v, error: '' } })); },
+        onTlActionNote: (e) => { const v = e.target.value; this.setState(x => ({ tlAction: { ...x.tlAction, note: v } })); },
+        onTlActionCancel: this.onTlActionCancel, onTlActionConfirm: this.onTlActionConfirm, onTlActionReopen: this.onTlActionReopen }; })(),
       teamHolidayNote: (() => { const n = window.lpTeamHolidays ? window.lpTeamHolidays().length : 0; const add = st.calculatorOpen && !st.altEditId ? (st.calcHolidays || []).filter(h => !(st.holidays || []).map(holKey).includes(holKey(h)) && teamHolidayKeys().includes(holKey(h))).length : 0; return add ? add + ' company holiday' + (add === 1 ? ' has' : 's have') + ' been added below. The dates shown include ' + (add === 1 ? 'it' : 'them') + '; remove any that should not apply to this project, then update the timeline.' : ''; })(),
       ...(() => {
         // Completed reminders and moved due dates, written by the dashboard page; newest first.
