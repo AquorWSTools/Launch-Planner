@@ -1029,7 +1029,7 @@
                       </sc-for>
                     </div>
                     <sc-for list="{{ cmpHolidays }}" as="hb" hint-placeholder-count="0">
-                      <div title="{{ hb.title }}" style="position:absolute;top:12px;height:18px;left:{{ hb.left }};width:{{ hb.width }};min-width:3px;background:var(--status-danger);opacity:0.85;border-radius:2px;"></div>
+                      <div title="{{ hb.title }}" style="position:absolute;top:12px;height:18px;left:{{ hb.left }};width:{{ hb.width }};min-width:3px;background:repeating-linear-gradient(135deg, rgba(70,80,92,0.75) 0 3px, rgba(70,80,92,0.35) 3px 6px);border-radius:2px;"></div>
                     </sc-for>
                     <sc-if value="{{ cmpShowToday }}" hint-placeholder-val="{{ false }}">
                       <div style="position:absolute;top:8px;height:24px;left:{{ cmpTodayLeft }};width:2px;background:var(--text-primary);border-radius:1px;pointer-events:none;"></div>
@@ -1067,7 +1067,7 @@
               </sc-for>
             </div>
             <sc-for list="{{ tlBarHolidays }}" as="hb" hint-placeholder-count="0">
-              <div title="{{ hb.title }}" style="position:absolute;top:12px;height:18px;left:{{ hb.left }};width:{{ hb.width }};min-width:3px;background:var(--status-danger);opacity:0.85;border-radius:2px;"></div>
+              <div title="{{ hb.title }}" style="position:absolute;top:12px;height:18px;left:{{ hb.left }};width:{{ hb.width }};min-width:3px;background:repeating-linear-gradient(135deg, rgba(70,80,92,0.75) 0 3px, rgba(70,80,92,0.35) 3px 6px);border-radius:2px;"></div>
             </sc-for>
             <sc-if value="{{ tlBarShowToday }}" hint-placeholder-val="{{ false }}">
               <div style="position:absolute;top:0;height:32px;left:{{ tlBarTodayLeft }};width:0;display:flex;flex-direction:column;align-items:center;pointer-events:none;">
@@ -1159,7 +1159,7 @@
                   </sc-for>
                   <div title="{{ g.title }}" style="position:absolute;top:50%;transform:translateY(-50%);height:14px;left:{{ g.left }};width:{{ g.width }};background:{{ g.color }};border-radius:3px;"></div>
                   <sc-for list="{{ tlGanttHolidays }}" as="hb" hint-placeholder-count="0">
-                    <div title="{{ hb.title }}" style="position:absolute;top:0;bottom:0;left:{{ hb.left }};width:{{ hb.width }};min-width:2px;background:color-mix(in oklch, var(--status-danger) 40%, transparent);"></div>
+                    <div title="{{ hb.title }}" style="position:absolute;top:0;bottom:0;left:{{ hb.left }};width:{{ hb.width }};min-width:2px;background:repeating-linear-gradient(135deg, rgba(90,100,112,0.16) 0 4px, rgba(90,100,112,0.05) 4px 8px);"></div>
                   </sc-for>
                   <sc-if value="{{ tlGanttShowToday }}" hint-placeholder-val="{{ false }}">
                     <div style="position:absolute;top:0;bottom:0;left:{{ tlGanttTodayLeft }};width:2px;background:var(--water-blue);"></div>
@@ -1175,7 +1175,7 @@
             <span style="display:flex;align-items:center;gap:6px;"><span style="width:14px;height:8px;border-radius:2px;background:var(--status-danger);"></span>Late</span>
             <span style="display:flex;align-items:center;gap:6px;"><span style="width:2px;height:12px;background:var(--water-blue);"></span>Today</span>
             <sc-if value="{{ tlHasHolidays }}" hint-placeholder-val="{{ false }}">
-              <span style="display:flex;align-items:center;gap:6px;"><span style="width:8px;height:12px;background:color-mix(in oklch, var(--status-danger) 40%, transparent);"></span>Holiday</span>
+              <span style="display:flex;align-items:center;gap:6px;"><span style="width:10px;height:12px;background:repeating-linear-gradient(135deg, rgba(90,100,112,0.4) 0 4px, rgba(90,100,112,0.15) 4px 8px);border:1px solid rgba(90,100,112,0.35);box-sizing:border-box;"></span>Holiday</span>
             </sc-if>
           </div>
         </sc-if>
@@ -1543,7 +1543,7 @@
                       <span style="display:flex;align-items:center;gap:6px;"><span style="width:2px;height:12px;background:var(--text-primary);"></span>Today</span>
                     </sc-if>
                     <sc-if value="{{ alt.cmpHasHolidays }}" hint-placeholder-val="{{ false }}">
-                      <span style="display:flex;align-items:center;gap:6px;"><span style="width:10px;height:12px;background:color-mix(in oklch, var(--status-danger) 22%, transparent);border-left:2px solid var(--status-danger);"></span>Holiday</span>
+                      <span style="display:flex;align-items:center;gap:6px;"><span style="width:10px;height:12px;background:repeating-linear-gradient(135deg, rgba(90,100,112,0.4) 0 4px, rgba(90,100,112,0.15) 4px 8px);border:1px solid rgba(90,100,112,0.35);box-sizing:border-box;"></span>Holiday</span>
                     </sc-if>
                   </div>
                 </div>
@@ -1569,7 +1569,7 @@
                             <div style="position:absolute;left:{{ tk.left }};top:0;bottom:0;width:1px;background:var(--neutral-100);"></div>
                           </sc-for>
                           <sc-for list="{{ alt.cmpHolidays }}" as="hb" hint-placeholder-count="0">
-                            <div title="{{ hb.title }}" style="position:absolute;top:0;bottom:0;left:{{ hb.left }};width:{{ hb.width }};min-width:2px;background:color-mix(in oklch, var(--status-danger) 22%, transparent);border-left:2px solid var(--status-danger);box-sizing:border-box;"></div>
+                            <div title="{{ hb.title }}" style="position:absolute;top:0;bottom:0;left:{{ hb.left }};width:{{ hb.width }};min-width:2px;background:repeating-linear-gradient(135deg, rgba(90,100,112,0.16) 0 4px, rgba(90,100,112,0.05) 4px 8px);border-left:1px solid rgba(90,100,112,0.45);box-sizing:border-box;"></div>
                           </sc-for>
                           <sc-if value="{{ alt.cmpShowToday }}" hint-placeholder-val="{{ false }}">
                             <div title="Today" style="position:absolute;top:0;bottom:0;left:{{ alt.cmpTodayLeft }};width:2px;background:var(--text-primary);transform:translateX(-1px);"></div>
@@ -2040,9 +2040,19 @@ function addDays(d, n) { const r = new Date(d); r.setDate(r.getDate() + n); retu
 function diffDays(a, b) { return Math.round((a - b) / 86400000); }
 function durLabel(amount, unit) { return amount + ' ' + (Number(amount) === 1 ? String(unit || '').replace(/s$/, '') : unit); }
 function localISO(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+// Company holidays (set by the admin on the Team page) are offered to a project when its timeline is edited:
+// they are added to the Edit Timeline draft, where their effect is previewed and applied on purpose, instead of
+// quietly moving every project's dates. A project remembers which ones it has already been offered.
+const holKey = (h) => h.date + '_' + (h.end && h.end > h.date ? h.end : '');
+function withTeamHolidays(st) {
+  const own = st.holidays || [], seen = st.teamHolidaysSeen || [];
+  const have = own.map(holKey);
+  const fresh = (window.lpTeamHolidays ? window.lpTeamHolidays() : []).filter(h => !have.includes(holKey(h)) && !seen.includes(holKey(h)))
+    .map(h => ({ date: h.date, ...(h.end && h.end > h.date ? { end: h.end } : {}), name: h.name || 'Holiday' }));
+  return fresh.length ? [...own, ...fresh].sort((a, b) => a.date < b.date ? -1 : 1) : null;
+}
+const teamHolidayKeys = () => (window.lpTeamHolidays ? window.lpTeamHolidays() : []).map(holKey);
 function makeCal(holidays, skipWeekends) {
-  // Company-wide holidays (set by the admin on the Team page) apply to every project, on top of its own.
-  holidays = [...(window.lpTeamHolidays ? window.lpTeamHolidays() : []), ...(holidays || [])];
   const list = (holidays || []).filter(x => x && x.date).slice().sort((a, b) => a.date < b.date ? -1 : 1);
   if (!list.length && !skipWeekends) return null;
   const set = new Set();
@@ -2104,7 +2114,6 @@ let LP_CALM = (() => { try { return localStorage.getItem('lp-view') === 'calm'; 
 let LP_TL_DEFAULT = (() => { try { return localStorage.getItem('lp-tl-default') === 'chart' ? 'chart' : 'table'; } catch (e) { return 'table'; } })();
 function numDate(d) { const x = new Date(d); return String(x.getMonth() + 1).padStart(2, '0') + '.' + String(x.getDate()).padStart(2, '0') + '.' + x.getFullYear(); }
 function holidayBands(holidays, t0, span, fmt = fmtDate) {
-  holidays = [...(window.lpTeamHolidays ? window.lpTeamHolidays() : []), ...(holidays || [])];
   return (holidays || []).map(h => {
     const s = new Date(h.date + 'T00:00:00').getTime(), e = new Date((h.end || h.date) + 'T00:00:00').getTime() + 86400000;
     const a = Math.max(s, t0), b = Math.min(e, t0 + span);
@@ -2123,7 +2132,7 @@ function deadlineBadge(endDate, complete) {
   return null;
 }
 function lpSpan(n) { const a = Math.abs(n); const u = (k, w) => k + ' ' + w + (k === 1 ? '' : 's'); return a < 7 ? u(a, 'day') : a < 30 ? u(Math.floor(a / 7), 'week') : u(Math.floor(a / 30.44), 'month'); }
-const PERSISTED_KEYS = ['ownerOverride', 'productName', 'targetLaunch', 'projectStart', 'planMode', 'goalLaunch', 'amounts', 'units', 'stageComplete', 'startOverrides', 'stageAdjustMode', 'stageProgress', 'isLaunched', 'postLaunch', 'customStages', 'tab', 'doneTasks', 'secondaryAssignees', 'removedAssignees', 'checklistView', 'customTasks', 'dateChangeLog', 'challengeLog', 'stageDateOverrides', 'substages', 'sku', 'msrp', 'description', 'productImage', 'pricingTooling', 'pricingCogs', 'pricingSell', 'pricingMsrp', 'pricingUnitsPerMo', 'pricingMoq', 'pricingCalcMargin', 'pricingCalcCogs', 'pricingCalcRetail', 'pricingCalcVolume', 'category', 'productInfo', 'altTimelines', 'holidays', 'skipWeekends', 'launchManual', 'stageOwners', 'projectOwner', 'taskDue', 'dueDateLog', 'reminderLog', 'todoAssignReset'];
+const PERSISTED_KEYS = ['ownerOverride', 'productName', 'targetLaunch', 'projectStart', 'planMode', 'goalLaunch', 'amounts', 'units', 'stageComplete', 'startOverrides', 'stageAdjustMode', 'stageProgress', 'isLaunched', 'postLaunch', 'customStages', 'tab', 'doneTasks', 'secondaryAssignees', 'removedAssignees', 'checklistView', 'customTasks', 'dateChangeLog', 'challengeLog', 'stageDateOverrides', 'substages', 'sku', 'msrp', 'description', 'productImage', 'pricingTooling', 'pricingCogs', 'pricingSell', 'pricingMsrp', 'pricingUnitsPerMo', 'pricingMoq', 'pricingCalcMargin', 'pricingCalcCogs', 'pricingCalcRetail', 'pricingCalcVolume', 'category', 'productInfo', 'altTimelines', 'holidays', 'skipWeekends', 'launchManual', 'stageOwners', 'projectOwner', 'taskDue', 'dueDateLog', 'reminderLog', 'todoAssignReset', 'teamHolidaysSeen'];
 // Optional: fill in to enable in-app Drive browsing + one-click file creation (Google Cloud OAuth client + API key with Drive & Picker APIs enabled).
 const DRIVE_CONFIG = { clientId: '', apiKey: '', appId: '' };
 const DRIVE_SLOTS = {
@@ -2269,6 +2278,7 @@ class Component extends DCLogic {
     taskDue: {},
     todoDrafts: {}, todoOwnerDrafts: {},
     todoAssignReset: true,
+    teamHolidaysSeen: [],
     dueDateLog: [],
     reminderLog: [],
     secondaryAssignees: {},
@@ -2919,7 +2929,7 @@ class Component extends DCLogic {
       ...(p.stageDateOverrides ? { stageDateOverrides: p.stageDateOverrides } : {}),
       ...(p.customStages ? { customStages: p.customStages } : {}),
       ...(p.substages ? { substages: p.substages } : {}),
-      ...(p.holidays ? { holidays: p.holidays, skipWeekends: !!p.skipWeekends } : {}),
+      ...(p.holidays ? { holidays: p.holidays, skipWeekends: !!p.skipWeekends, teamHolidaysSeen: teamHolidayKeys() } : {}),
       ...(p.stageOwners ? { stageOwners: p.stageOwners } : {}), calcOwners: null,
       calcHolidays: null, calcSkipWeekends: null,
       ...(rk.length ? {
@@ -3733,7 +3743,7 @@ class Component extends DCLogic {
   onTogglePricingCalcMenu = () => this.setState(st => ({ pricingCalcMenuOpen: !st.pricingCalcMenuOpen }));
   onPricingCalcDownloadCsvClick = () => { this.onExportPricingCalcCsv(); this.setState({ pricingCalcMenuOpen: false }); };
   onPricingCalcDownloadPdfClick = () => { this.onExportPricingCalcPdf(); this.setState({ pricingCalcMenuOpen: false }); };
-  onOpenCalculator = () => this.setState(st => ({ altEditId: null, calculatorOpen: true, calcHolidays: null, calcSkipWeekends: null, holidayEditId: null, holidayDraftDate: '', holidayDraftEnd: '', holidayDraftName: '', ...(this._calcSeed = this.calcSeed()), calcOwners: { ...(st.stageOwners || {}) }, ownerDrafts: {}, calcRemoved: {}, calcStages: st.customStages.map(s => ({ ...s })), calcSubstages: JSON.parse(JSON.stringify(st.substages || {})) }));
+  onOpenCalculator = () => this.setState(st => ({ altEditId: null, calculatorOpen: true, calcHolidays: withTeamHolidays(st), calcSkipWeekends: null, holidayEditId: null, holidayDraftDate: '', holidayDraftEnd: '', holidayDraftName: '', ...(this._calcSeed = this.calcSeed()), calcOwners: { ...(st.stageOwners || {}) }, ownerDrafts: {}, calcRemoved: {}, calcStages: st.customStages.map(s => ({ ...s })), calcSubstages: JSON.parse(JSON.stringify(st.substages || {})) }));
   onCalcAddSub = (stageKey) => this.setState(st => {
     const subs = { ...(st.calcSubstages || {}) };
     subs[stageKey] = [...(subs[stageKey] || []), { key: 'sub_' + Math.random().toString(36).slice(2, 8), label: 'New sub-stage or task', amount: 1, unit: 'weeks' }];
@@ -3874,7 +3884,7 @@ class Component extends DCLogic {
   };
   onCalcExitKeepEditing = () => this.setState({ calcExitConfirmOpen: false });
   onCalcExitDiscard = () => this.setState({ calcOwners: null, ownerDrafts: {}, altEditId: null, calcHolidays: null, calcSkipWeekends: null, calcExitConfirmOpen: false, calculatorOpen: false, calcStages: null, calcSubstages: null, calcRemoved: {}, calcStartOverrides: {} });
-  onResetCalculator = () => { const ea = this.state.altEditId && (this.state.altTimelines || []).find(a => a.id === this.state.altEditId); if (ea) return this.setState({ ...this.altCalcState(ea, false), altEditName: ea.name, altEditNotes: ea.notes || '' }); this.setState(st => ({ calcHolidays: null, calcSkipWeekends: null, ...(this._calcSeed = this.calcSeed()), calcOwners: { ...(st.stageOwners || {}) }, ownerDrafts: {}, calcRemoved: {}, calcStages: st.customStages.map(s => ({ ...s })), calcSubstages: JSON.parse(JSON.stringify(st.substages || {})) })); };
+  onResetCalculator = () => { const ea = this.state.altEditId && (this.state.altTimelines || []).find(a => a.id === this.state.altEditId); if (ea) return this.setState({ ...this.altCalcState(ea, false), altEditName: ea.name, altEditNotes: ea.notes || '' }); this.setState(st => ({ calcHolidays: withTeamHolidays(st), calcSkipWeekends: null, ...(this._calcSeed = this.calcSeed()), calcOwners: { ...(st.stageOwners || {}) }, ownerDrafts: {}, calcRemoved: {}, calcStages: st.customStages.map(s => ({ ...s })), calcSubstages: JSON.parse(JSON.stringify(st.substages || {})) })); };
   onCalcAmountChange = (key, val) => { const n = Math.max(1, parseInt(val, 10) || 1); this.setState(st => ({ calcAmounts: { ...st.calcAmounts, [key]: n } })); };
   onCalcUnitChange = (key, val) => this.setState(st => ({ calcUnits: { ...st.calcUnits, [key]: val } }));
   onCalcStartChange = (key, val) => this.setState(st => ({ calcStartOverrides: { ...st.calcStartOverrides, [key]: val } }));
@@ -3946,7 +3956,7 @@ class Component extends DCLogic {
     Object.keys(st.calcOwners || st.stageOwners || {}).sort().forEach(k => { const v = (st.calcOwners || st.stageOwners)[k]; if (v && !removeKeys.includes(k)) newOwners[k] = v; });
     const ownersChanged = JSON.stringify(newOwners) !== JSON.stringify(Object.keys(st.stageOwners || {}).sort().reduce((o, k) => { if (st.stageOwners[k]) o[k] = st.stageOwners[k]; return o; }, {}));
     if (!diffs.length) {
-      if (subsChanged || orderChanged || calChanged || ownersChanged) this.setState({ stageOwners: newOwners, calcOwners: null, holidays: newHolidays, skipWeekends: newSkip, calcHolidays: null, calcSkipWeekends: null, calculatorOpen: false, substages: newSubs, customStages: newCustomStages, amounts: newAmounts, units: newUnits, stageDateOverrides: newDateOverrides, calcSubstages: null, calcStages: null }, () => { this.persistProject(); runAlt(); });
+      if (subsChanged || orderChanged || calChanged || ownersChanged) this.setState({ teamHolidaysSeen: teamHolidayKeys(), stageOwners: newOwners, calcOwners: null, holidays: newHolidays, skipWeekends: newSkip, calcHolidays: null, calcSkipWeekends: null, calculatorOpen: false, substages: newSubs, customStages: newCustomStages, amounts: newAmounts, units: newUnits, stageDateOverrides: newDateOverrides, calcSubstages: null, calcStages: null }, () => { this.persistProject(); runAlt(); });
       else this.setState({ calculatorOpen: false, calcHolidays: null, calcSkipWeekends: null, calcOwners: null }, runAlt);
       return;
     }
@@ -4635,7 +4645,7 @@ class Component extends DCLogic {
       stages,
       overviewRows,
       settingsOpen: !!st.settingsOpen, onToggleSettings: this.onToggleSettings,
-      teamHolidayNote: (() => { const n = window.lpTeamHolidays ? window.lpTeamHolidays().length : 0; return n ? n + ' company holiday' + (n === 1 ? ' is' : 's are') + ' already counted on every project. Add only the ones specific to this project here.' : ''; })(),
+      teamHolidayNote: (() => { const n = window.lpTeamHolidays ? window.lpTeamHolidays().length : 0; const add = st.calculatorOpen && !st.altEditId ? (st.calcHolidays || []).filter(h => !(st.holidays || []).map(holKey).includes(holKey(h)) && teamHolidayKeys().includes(holKey(h))).length : 0; return add ? add + ' company holiday' + (add === 1 ? ' has' : 's have') + ' been added below. The dates shown include ' + (add === 1 ? 'it' : 'them') + '; remove any that should not apply to this project, then update the timeline.' : ''; })(),
       ...(() => {
         // Completed reminders and moved due dates, written by the dashboard page; newest first.
         const day = (v) => { const d = new Date(String(v || '').length <= 10 ? v + 'T00:00:00' : v); return isNaN(d) ? '?' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); };

@@ -159,7 +159,7 @@
 
     <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" hint-size="100%,auto">
       <div class="mw-title">Company holidays</div>
-      <div class="mw-sub" style="font-size:13px;margin:4px 0 14px;">Days nobody works. They apply to every project automatically, on top of any holidays a project sets for itself.</div>
+      <div class="mw-sub" style="font-size:13px;margin:4px 0 14px;">Days nobody works. New projects start with these. On an existing project they are added the next time its timeline is edited, so its dates only move when someone updates it.</div>
       <sc-if value="{{ holEmpty }}" hint-placeholder-val="{{ false }}"><div class="mw-empty" style="margin-bottom:12px;">No company holidays yet.</div></sc-if>
       <div style="display:flex;flex-direction:column;gap:8px;">
         <sc-for list="{{ holRows }}" as="hr" hint-placeholder-count="2">

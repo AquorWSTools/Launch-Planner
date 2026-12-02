@@ -163,7 +163,7 @@
     </div>
     <div style="position:relative;display:flex;align-items:center;">
       <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="position:absolute;left:14px;color:var(--text-secondary);pointer-events:none;"><circle cx="7" cy="7" r="5"></circle><path d="M11 11l3.5 3.5"></path></svg>
-      <input type="search" value="{{ searchQuery }}" onChange="{{ onSearchChange }}" placeholder="Search name, category or launch date" aria-label="Search projects" style="width:100%;box-sizing:border-box;height:40px;padding:0 12px 0 36px;border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--surface-page);font-size:14px;font-family:var(--font-body);color:var(--text-primary);outline:none;" style-focus="border-color:var(--water-blue);box-shadow:var(--focus-ring);">
+      <input type="search" value="{{ searchQuery }}" onChange="{{ onSearchChange }}" placeholder="Search name, category, owner or launch date" aria-label="Search projects" style="width:100%;box-sizing:border-box;height:40px;padding:0 12px 0 36px;border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--surface-page);font-size:14px;font-family:var(--font-body);color:var(--text-primary);outline:none;" style-focus="border-color:var(--water-blue);box-shadow:var(--focus-ring);">
     </div>
 
 
@@ -305,6 +305,9 @@
                     <sc-if value="{{ proj.hasCategory }}" hint-placeholder-val="{{ false }}">
                       <span>Category: {{ proj.category }}</span>
                     </sc-if>
+                    <sc-if value="{{ proj.hasOwner }}" hint-placeholder-val="{{ false }}">
+                      <span>Owner: {{ proj.owner }}</span>
+                    </sc-if>
                   </div>
                 </div>
               </div>
@@ -381,7 +384,7 @@
             </div>
             <div style="padding:10px 12px;display:flex;flex-direction:column;gap:2px;flex-shrink:0;">
               <div style="font-family:var(--font-display);font-weight:700;font-size:15px;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ proj.name }}</div>
-              <div style="font-size:12px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ proj.launchDateLabel }}<sc-if value="{{ proj.hasCategory }}" hint-placeholder-val="{{ false }}"> · {{ proj.category }}</sc-if></div>
+              <div style="font-size:12px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ proj.launchDateLabel }}<sc-if value="{{ proj.hasCategory }}" hint-placeholder-val="{{ false }}"> · {{ proj.category }}</sc-if><sc-if value="{{ proj.hasOwner }}" hint-placeholder-val="{{ false }}"> · {{ proj.owner }}</sc-if></div>
             </div>
           </div>
           </sc-if>
@@ -572,7 +575,7 @@
                       <div style="position:absolute;top:0;bottom:0;left:{{ tk.left }};width:1px;background:var(--neutral-100);"></div>
                     </sc-for>
                     <sc-for list="{{ vc.holidays }}" as="hb" hint-placeholder-count="0">
-                      <div title="{{ hb.title }}" style="position:absolute;top:0;bottom:0;left:{{ hb.left }};width:{{ hb.width }};min-width:2px;background:#fdecea;"></div>
+                      <div title="{{ hb.title }}" style="position:absolute;top:0;bottom:0;left:{{ hb.left }};width:{{ hb.width }};min-width:2px;background:repeating-linear-gradient(135deg, rgba(90,100,112,0.16) 0 4px, rgba(90,100,112,0.05) 4px 8px);"></div>
                     </sc-for>
                     <div title="{{ r.title }}" style="position:absolute;top:50%;transform:translateY(-50%);height:14px;left:{{ r.left }};width:{{ r.width }};min-width:3px;background:{{ r.color }};border-radius:3px;"></div>
                     <sc-if value="{{ vc.showToday }}" hint-placeholder-val="{{ false }}">
@@ -740,6 +743,8 @@ function addDays(d, n) { const r = new Date(d); r.setDate(r.getDate() + n); retu
 // Sign-in email -> team key (keep in sync with home.html), and whether a project involves that person.
 const LP_LOGIN_DOMAIN = 'aquorwatersystems.com';
 const LP_LOGIN_KEYS = ['leif', 'cameron', 'ronan', 'bailey', 'kamil', 'megan', 'aiyoko'];
+// The project owner's display name: the name they saved in their profile, else their sign-in name capitalised.
+function lpOwnerName(p) { const k = (p && p.state && p.state.projectOwner) || ''; if (!k) return ''; const pr = window.lpProfile ? window.lpProfile(k) : null; return (pr && pr.name) || k.charAt(0).toUpperCase() + k.slice(1); }
 function lpMemberFor(email) { const [local, domain] = String(email || '').trim().toLowerCase().split('@'); return domain === LP_LOGIN_DOMAIN && LP_LOGIN_KEYS.includes(local) ? local : ''; }
 function lpIsMine(p, me) { if (!me) return false; const s = p.state || {}; const keys = (s.customStages || []).map(x => x.key); return s.projectOwner === me || Object.keys(s.stageOwners || {}).some(k => s.stageOwners[k] === me && (!keys.length || keys.includes(k))); }
 function lpHomeIsMyWork() { try { return localStorage.getItem('lp-home') === 'mywork'; } catch (e) { return false; } }
@@ -752,8 +757,6 @@ function stageDone(s, key) {
 }
 function localISO(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function makeCal(holidays, skipWeekends) {
-  // Company-wide holidays (set by the admin on the Team page) apply to every project, on top of its own.
-  holidays = [...(window.lpTeamHolidays ? window.lpTeamHolidays() : []), ...(holidays || [])];
   const list = (holidays || []).filter(x => x && x.date).slice().sort((a, b) => a.date < b.date ? -1 : 1);
   if (!list.length && !skipWeekends) return null;
   const set = new Set();
@@ -993,6 +996,8 @@ class Component extends DCLogic {
   }
 
   async componentDidMount() {
+    // Owner names come from people's profiles, which load a moment after the page.
+    window.addEventListener('lp-profiles', () => this.setState({ profilesTick: Date.now() }));
     this._onPageShow = (e) => { if (e.persisted) window.location.reload(); };
     window.addEventListener('pageshow', this._onPageShow);
     this._onVisResize = () => { if (this.state.viewMode === 'visuals') this.measureVis(); };
@@ -1081,7 +1086,7 @@ class Component extends DCLogic {
 
   onSortByChange = (e) => this.setState({ sortBy: e.target.value });
 
-  onToggleAddForm = () => this.setState(st => ({ showAddForm: !st.showAddForm, newName: '', newTargetLaunch: '', newPlanFrom: 'launch', newAnchorDate: '', newSkipWeekends: false, newHolidays: [], newHolDate: '', newHolEnd: '', newHolName: '', newHolEditId: null, newStages: NEW_STAGE_DEFAULTS.map(x => ({ ...x })) }));
+  onToggleAddForm = () => this.setState(st => ({ showAddForm: !st.showAddForm, newName: '', newTargetLaunch: '', newPlanFrom: 'launch', newAnchorDate: '', newSkipWeekends: false, newHolidays: (window.lpTeamHolidays ? window.lpTeamHolidays() : []).map(h => ({ date: h.date, ...(h.end && h.end > h.date ? { end: h.end } : {}), name: h.name || 'Holiday' })), newHolDate: '', newHolEnd: '', newHolName: '', newHolEditId: null, newStages: NEW_STAGE_DEFAULTS.map(x => ({ ...x })) }));
   holId = (x) => x.date + (x.end ? '_' + x.end : '');
   onNewAddHoliday = () => this.setState(st => {
     const date = st.newHolDate;
@@ -1128,7 +1133,7 @@ class Component extends DCLogic {
     const entry = {
       id, name, targetLaunch: launchISO, updatedAt: new Date().toISOString(),
       state: {
-        productName: name, targetLaunch: launchISO, holidays: st.newHolidays || [], skipWeekends: !!st.newSkipWeekends,
+        productName: name, targetLaunch: launchISO, holidays: st.newHolidays || [], skipWeekends: !!st.newSkipWeekends, teamHolidaysSeen: (window.lpTeamHolidays ? window.lpTeamHolidays() : []).map(h => h.date + '_' + (h.end && h.end > h.date ? h.end : '')),
         planMode: fromStart ? 'forward' : 'backward', projectStart: startISO, goalLaunch: fromStart ? '' : launchISO,
         customStages: stages.map(x => ({ key: x.key, label: (x.label || '').trim() || 'New Stage' })), amounts, units,
       },
@@ -1329,7 +1334,7 @@ class Component extends DCLogic {
     });
     const q = (st.searchQuery || '').trim().toLowerCase();
     const dateForms = (iso) => { if (!iso) return ''; const [y, m, d] = iso.split('-'); const dt = new Date(iso + 'T00:00:00'); return [iso, m + '.' + d + '.' + y, m + '/' + d + '/' + y, +m + '/' + +d + '/' + y, fmtDate(iso), dt.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }), dt.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })].join(' | ').toLowerCase(); };
-    const matchOne = (p) => [p.name || '', (p.state && p.state.category) || '', dateForms(p._launchDate)].join(' | ').toLowerCase().includes(q);
+    const matchOne = (p) => [p.name || '', (p.state && p.state.category) || '', lpOwnerName(p), dateForms(p._launchDate)].join(' | ').toLowerCase().includes(q);
     const matches = (p) => !q || matchOne(p) || (p._kids || []).some(matchOne);
     const tabFiltered = withLaunch.filter(matches).filter(p => {
       const launched = isProjectLaunched(p);
@@ -1617,6 +1622,7 @@ class Component extends DCLogic {
         id: p.id, name: p.name,
         category: (p.state && p.state.category) || '',
         hasCategory: !!(p.state && p.state.category),
+        owner: lpOwnerName(p), hasOwner: !!lpOwnerName(p),
         image: (p.state && p.state.productImage) || '',
         hasImage: !!(p.state && p.state.productImage),
         noImage: !(p.state && p.state.productImage),
