@@ -167,7 +167,7 @@
       <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" hint-size="100%,auto">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
           <div>
-            <div style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">Product Summary</div>
+            <div style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">Product Details</div>
             <div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">Last updated: {{ summaryLastUpdatedLabel }}</div>
           </div>
           <div style="display:flex;gap:8px;align-items:center;">
@@ -2796,7 +2796,7 @@ class Component extends DCLogic {
       ...this.productInfoCsvRows(),
     ];
     const csv = rows.map(r => r.map(csvField).join(',')).join('\n');
-    this.downloadCsv((st.productName || 'New Product').replace(/\s+/g, '-').toLowerCase() + '-product-summary.csv', csv);
+    this.downloadCsv((st.productName || 'New Product').replace(/\s+/g, '-').toLowerCase() + '-product-details.csv', csv);
   };
 
   onSaveProject = async () => {
@@ -3857,7 +3857,7 @@ class Component extends DCLogic {
     });
     out += cRows.map(r => r.map(csvField).join(',')).join('\n') + '\n\n';
 
-    out += 'PRODUCT SUMMARY\n';
+    out += 'PRODUCT DETAILS\n';
     const sRows = [['Field', 'Value']];
     sRows.push(['Product name', productName]);
     sRows.push(['Category', st.category || '']);
@@ -3899,7 +3899,7 @@ class Component extends DCLogic {
     html += table(['Task', 'Stage', 'Assignees', 'Status'], st.customTasks.map(t => [
       t.text, t.stage, taskPeopleKeys(t, ownerKey, st.secondaryAssignees, st.removedAssignees).map(k => TEAM[k].name).join(' / '), st.doneTasks[t.id] ? 'Done' : 'Not started',
     ]));
-    html += '<h2 style="font-family:sans-serif;">Product Summary</h2>';
+    html += '<h2 style="font-family:sans-serif;">Product Details</h2>';
     html += table(['Field', 'Value'], [
       ['Product name', productName],
       ['Category', st.category || ''],
@@ -4899,7 +4899,7 @@ class Component extends DCLogic {
       toolingStartLabel: findStageStart('tooling'),
       productionStartLabel: findStageStart('production'),
       shippingStartLabel: findStageStart('shipping'),
-      tabItems: [...(st.isLaunched ? [{ label: 'Post-Launch', value: 'postlaunch' }] : []), { label: 'Timeline', value: 'timeline' }, { label: 'Product Summary', value: 'summary' }, { label: 'To-Do List', value: 'checklist' }],
+      tabItems: [...(st.isLaunched ? [{ label: 'Post-Launch', value: 'postlaunch' }] : []), { label: 'Timeline', value: 'timeline' }, { label: 'Product Details', value: 'summary' }, { label: 'To-Do List', value: 'checklist' }],
       tab: st.tab,
       onTabChange: this.onTabChange,
       isSummaryTab: st.tab === 'summary',
@@ -5148,7 +5148,7 @@ class Component extends DCLogic {
           onDraftKey: (e) => { if (e.key === 'Enter') this.todoAdd(key); }, onAdd: () => this.todoAdd(key) });
         const sections = stagesComputed.map(s => { const oi = this.ownerInfo(s.key, s.start, s.end); return section(s.key, (s.label || '').trim() || 'Stage', fmtDate(s.start) + ' – ' + fmtDate(s.end) + ' · stage owner: ' + (oi.key ? oi.ownerLabel.split(' · ')[0] : 'none yet'), s, st.customTasks.filter(t => t.stage === s.key)); });
         const docTasks = st.customTasks.filter(t => t.stage === DOC_STAGE);
-        if (docTasks.length) sections.push({ ...section('__docs', 'Documentation', 'Draft, review and final steps set next to the files on the Product Summary tab.', null, docTasks), noAdd: true });
+        if (docTasks.length) sections.push({ ...section('__docs', 'Documentation', 'Draft, review and final steps set next to the files on the Product Details tab.', null, docTasks), noAdd: true });
         const stray = st.customTasks.filter(t => !known.includes(t.stage) && t.stage !== DOC_STAGE);
         if (stray.length) sections.push({ ...section('__other', 'Other', 'Tasks whose stage is no longer in the timeline.', null, stray), noAdd: true });
         return { todoSections: sections.map(x => ({ noAdd: false, ...x })), todoStat: st.customTasks.filter(t => st.doneTasks[t.id]).length + ' of ' + st.customTasks.length + ' tasks done' };

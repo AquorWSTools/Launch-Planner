@@ -147,7 +147,7 @@
     <sc-if value="{{ hasGaps }}" hint-placeholder-val="{{ false }}">
       <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" hint-size="100%,auto">
         <div class="mw-title" style="margin-bottom:6px;">Needs an owner</div>
-        <div class="mw-sub" style="font-size:13px;margin-bottom:12px;">Stages in progress that nobody owns. Set owners in the project's Edit Timeline or Product Summary.</div>
+        <div class="mw-sub" style="font-size:13px;margin-bottom:12px;">Stages in progress that nobody owns. Set owners in the project's Edit Timeline or Product Details.</div>
         <sc-for list="{{ gaps }}" as="r" hint-placeholder-count="2">
           <div style="display:flex;justify-content:space-between;align-items:baseline;gap:4px 16px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--border-default);">
             <span style="font-size:14px;"><a href="{{ r.href }}" style="font-weight:600;text-decoration:none;">{{ r.project }}</a> <span style="color:#5A6472;">· {{ r.what }}</span></span>
