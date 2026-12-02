@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+<script src="./profile.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="aquor-ds/tokens/colors.css">
+  <link rel="stylesheet" href="aquor-ds/tokens/typography.css">
+  <link rel="stylesheet" href="aquor-ds/tokens/spacing.css">
+  <link rel="stylesheet" href="aquor-ds/tokens/base.css">
+  <link rel="stylesheet" href="aquor-ds/styles.css">
+  <script src="aquor-ds/_ds_bundle.js"></script>
+  <style>
+    body{margin:0;background:var(--surface-sunken);font-family:var(--font-body);}
+    a{color:var(--text-link);}
+    a:hover{color:var(--text-link-hover);}
+    .mw-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.3fr);gap:8px 20px;align-items:center;padding:14px 0;border-top:1px solid var(--border-default);}
+    .mw-head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.3fr);gap:8px 20px;padding:0 0 8px;font-size:11px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:var(--text-secondary);}
+    .mw-main{font-size:14px;font-weight:600;color:var(--text-primary);}
+    .mw-sub{font-size:12px;color:var(--text-secondary);}
+    .mw-cell{display:flex;flex-direction:column;gap:3px;min-width:0;}
+    .mw-title{font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);}
+    .mw-empty{font-size:14px;color:var(--text-secondary);padding:14px;border:1px dashed var(--neutral-300);border-radius:var(--radius-md);}
+    .mw-field{box-sizing:border-box;height:36px;padding:0 10px;border:1px solid var(--neutral-300);border-radius:var(--radius-sm);background:var(--surface-page);font-family:var(--font-body);font-size:14px;color:var(--text-primary);min-width:0;}
+    .mw-btn{height:32px;padding:0 14px;border-radius:var(--radius-md);border:1px solid var(--border-default);background:var(--surface-page);font-family:var(--font-body);font-size:13px;font-weight:600;color:var(--text-primary);cursor:pointer;white-space:nowrap;}
+    .mw-btn:hover{border-color:var(--water-blue);color:var(--water-blue);}
+    .mw-btn[disabled]{opacity:0.55;cursor:default;border-color:var(--border-default);color:var(--text-secondary);}
+    .mw-btn-primary{background:var(--water-blue);border-color:var(--water-blue);color:#fff;}
+    .mw-btn-primary:hover{color:#fff;opacity:0.9;}
+    .mw-task{display:flex;align-items:flex-start;gap:10px;padding:12px 10px;border-top:1px solid var(--border-default);}
+    .mw-task:first-child{border-top:none;}
+    .mw-task:hover{background:var(--surface-sunken);}
+    .mw-item{display:flex;flex-direction:column;gap:8px;padding:16px 0;border-top:1px solid var(--border-default);}
+    .mw-item:first-child{border-top:none;padding-top:4px;}
+    .mw-l1{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap;font-size:15px;line-height:22px;color:var(--text-primary);}
+    .mw-l1 > *{font-size:15px;line-height:22px;}
+    .mw-l1 > * + *::before{content:'•';margin-right:10px;color:var(--neutral-300);font-weight:400;}
+    .mw-l1 .p{flex:0 1 auto;min-width:0;font-weight:700;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .mw-l1 .s{flex:0 1 auto;min-width:0;font-weight:500;color:#5A6472;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .mw-l1 .d{white-space:nowrap;color:var(--text-primary);}
+    .mw-l2{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;font-size:13px;line-height:18px;color:var(--text-secondary);}
+    .mw-seg{position:relative;}
+    .mw-check{margin:0;accent-color:var(--water-blue);width:16px;height:16px;flex-shrink:0;cursor:pointer;}
+    .mw-x{background:none;border:none;padding:0 4px;font-size:18px;line-height:1;color:var(--text-secondary);cursor:pointer;}
+    .mw-x:hover{color:var(--status-danger);}
+    @media (max-width:760px){
+      div[style*="max-width:1000px"]{padding-left:16px!important;padding-right:16px!important;}
+      div[style*="font-size:var(--text-h2-size)"]{font-size:26px!important;}
+      .mw-row{grid-template-columns:1fr;gap:6px;}
+      .mw-head{display:none;}
+      .mw-l1{gap:2px 8px;}
+      .mw-l1 > * + *::before{margin-right:8px;}
+    }
+  </style>
+</helmet>
+<div style="min-height:100vh;background:var(--surface-sunken);">
+  <div style="background:var(--surface-page);border-bottom:1px solid var(--border-default);">
+    <div style="max-width:1000px;margin:0 auto;padding:24px 32px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+      <a href="index.html" title="Back to all projects" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--text-primary);cursor:pointer;" style-hover="color:var(--water-blue);">
+        <img src="aquor-ds/aquor-logo-primary.png" alt="Aquor" style="height:28px;width:auto;display:block;">
+        <div style="width:1px;height:24px;background:var(--border-default);"></div>
+        <div style="font-family:var(--font-display);font-weight:600;font-size:23px;color:inherit;">Launch Planner</div>
+      </a>
+      <sc-if value="{{ authUser }}" hint-placeholder-val="{{ false }}">
+        <div style="margin-left:auto;display:flex;align-items:center;gap:16px;">
+          <a href="index.html" title="Planner home" aria-label="Planner home" style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;box-sizing:border-box;border:1px solid var(--border-default);border-radius:var(--radius-sm);background:var(--surface-page);color:var(--text-secondary);text-decoration:none;" style-hover="background:var(--surface-sunken);color:var(--text-primary);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"></path><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"></path></svg></a>
+          <lp-settings></lp-settings>
+          <lp-profile></lp-profile>
+          <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="secondary" size="sm" onClick="{{ onSignOut }}" hint-size="auto,32px">Sign out</x-import>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+
+  <div style="max-width:1000px;margin:0 auto;padding:32px;display:flex;flex-direction:column;gap:20px;box-sizing:border-box;">
+
+    <sc-if value="{{ needsAuth }}" hint-placeholder-val="{{ false }}">
+      <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" hint-size="100%,auto">
+        <div style="text-align:center;padding:24px;color:var(--text-secondary);font-size:15px;">You're signed out. <a href="index.html">Sign in on the projects page</a> to see your work.</div>
+      </x-import>
+    </sc-if>
+
+    <sc-if value="{{ authUser }}" hint-placeholder-val="{{ true }}">
+    <div>
+      <div style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h2-size);color:var(--text-primary);">Team</div>
+      <div style="font-size:14px;color:var(--text-secondary);margin-top:4px;">{{ subtitle }}</div>
+    </div>
+
+    <sc-if value="{{ loadError }}" hint-placeholder-val="{{ false }}">
+      <div style="padding:12px 16px;border-radius:var(--radius-md);background:#fdecea;color:var(--status-danger);font-size:14px;">{{ loadError }}</div>
+    </sc-if>
+
+    <sc-if value="{{ notAdmin }}" hint-placeholder-val="{{ false }}">
+      <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" hint-size="100%,auto">
+        <div style="padding:8px 0;color:var(--text-secondary);font-size:15px;">This page is for the product manager. Your own work is on your <a href="home.html">Dashboard</a>.</div>
+      </x-import>
+    </sc-if>
+
+    <sc-if value="{{ isAdmin }}" hint-placeholder-val="{{ true }}">
+
+    <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" hint-size="100%,auto">
+      <div class="mw-title">Everyone's work</div>
+      <div style="display:flex;align-items:center;gap:8px;margin:18px 0 10px;flex-wrap:wrap;">
+        <sc-for list="{{ pills }}" as="x" hint-placeholder-count="3"><span style="white-space:nowrap;padding:5px 12px;border-radius:var(--radius-pill);background:{{ x.bg }};color:{{ x.color }};font-size:13px;"><strong style="font-weight:700;">{{ x.n }}</strong> {{ x.label }}</span></sc-for>
+      </div>
+      <div>
+        <sc-for list="{{ people }}" as="m" hint-placeholder-count="3">
+          <div class="mw-item">
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+              <span style="width:34px;height:34px;flex-shrink:0;border-radius:50%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;background:{{ m.bg }};color:#fff;font-size:11px;font-weight:700;line-height:1;"><sc-if value="{{ m.hasPhoto }}" hint-placeholder-val="{{ false }}"><img src="{{ m.photo }}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;"></sc-if><sc-if value="{{ !m.hasPhoto }}" hint-placeholder-val="{{ true }}">{{ m.initials }}</sc-if></span>
+              <div style="display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 180px;">
+                <span style="font-size:16px;font-weight:700;color:var(--text-primary);">{{ m.name }}</span>
+                <span class="mw-sub">{{ m.role }}</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <sc-for list="{{ m.chips }}" as="c" hint-placeholder-count="3"><span style="white-space:nowrap;padding:3px 10px;border-radius:var(--radius-pill);background:{{ c.bg }};color:{{ c.color }};font-size:12px;font-weight:600;">{{ c.text }}</span></sc-for>
+              </div>
+              <button class="mw-btn" onClick="{{ m.onAssign }}">Assign</button>
+              <button class="mw-btn" onClick="{{ m.onToggle }}" aria-expanded="{{ m.open }}" style="width:32px;padding:0;">{{ m.chevron }}</button>
+            </div>
+            <sc-if value="{{ m.open }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;flex-direction:column;gap:14px;padding:4px 0 4px 46px;">
+                <sc-if value="{{ m.empty }}" hint-placeholder-val="{{ false }}"><div class="mw-sub" style="font-size:14px;">Nothing assigned right now.</div></sc-if>
+                <sc-for list="{{ m.groups }}" as="g" hint-placeholder-count="2">
+                  <div style="display:flex;flex-direction:column;gap:6px;">
+                    <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">{{ g.title }}</div>
+                    <sc-for list="{{ g.rows }}" as="r" hint-placeholder-count="2">
+                      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:4px 16px;flex-wrap:wrap;">
+                        <span style="font-size:14px;color:var(--text-primary);min-width:0;overflow-wrap:anywhere;"><a href="{{ r.href }}" style="font-weight:600;text-decoration:none;">{{ r.project }}</a> <span style="color:#5A6472;">· {{ r.what }}</span></span>
+                        <span style="font-size:13px;font-weight:600;white-space:nowrap;color:{{ r.whenColor }};">{{ r.when }}</span>
+                      </div>
+                    </sc-for>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </x-import>
+
+    <sc-if value="{{ hasGaps }}" hint-placeholder-val="{{ false }}">
+      <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" hint-size="100%,auto">
+        <div class="mw-title" style="margin-bottom:6px;">Needs an owner</div>
+        <div class="mw-sub" style="font-size:13px;margin-bottom:12px;">Stages in progress that nobody owns. Set owners in the project's Edit Timeline or Product Summary.</div>
+        <sc-for list="{{ gaps }}" as="r" hint-placeholder-count="2">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:4px 16px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--border-default);">
+            <span style="font-size:14px;"><a href="{{ r.href }}" style="font-weight:600;text-decoration:none;">{{ r.project }}</a> <span style="color:#5A6472;">· {{ r.what }}</span></span>
+            <span style="font-size:13px;font-weight:600;white-space:nowrap;color:{{ r.whenColor }};">{{ r.when }}</span>
+          </div>
+        </sc-for>
+      </x-import>
+    </sc-if>
+
+    <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" hint-size="100%,auto">
+      <div class="mw-title">Company holidays</div>
+      <div class="mw-sub" style="font-size:13px;margin:4px 0 14px;">Days nobody works. They apply to every project automatically, on top of any holidays a project sets for itself.</div>
+      <sc-if value="{{ holEmpty }}" hint-placeholder-val="{{ false }}"><div class="mw-empty" style="margin-bottom:12px;">No company holidays yet.</div></sc-if>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <sc-for list="{{ holRows }}" as="hr" hint-placeholder-count="2">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;">
+            <label style="flex:2 1 200px;display:flex;flex-direction:column;gap:3px;min-width:0;"><span class="mw-sub">Name</span><input class="mw-field" type="text" value="{{ hr.name }}" onChange="{{ hr.onName }}" placeholder="e.g. Thanksgiving"></label>
+            <label style="flex:1 1 150px;display:flex;flex-direction:column;gap:3px;min-width:0;"><span class="mw-sub">First day</span><input class="mw-field" type="date" value="{{ hr.date }}" onChange="{{ hr.onDate }}"></label>
+            <label style="flex:1 1 150px;display:flex;flex-direction:column;gap:3px;min-width:0;"><span class="mw-sub">Last day (optional)</span><input class="mw-field" type="date" value="{{ hr.end }}" onChange="{{ hr.onEnd }}" style="border-color:{{ hr.endBorder }};"></label>
+            <button class="mw-x" onClick="{{ hr.onRemove }}" title="Remove" aria-label="Remove holiday" style="height:36px;">×</button>
+          </div>
+        </sc-for>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;">
+        <button class="mw-btn" onClick="{{ onAddHoliday }}">+ Add holiday</button>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span style="font-size:13px;color:{{ holStatusColor }};">{{ holStatus }}</span>
+          <button class="mw-btn mw-btn-primary" disabled="{{ holSaveDisabled }}" onClick="{{ onSaveHolidays }}">Save holidays</button>
+        </div>
+      </div>
+    </x-import>
+
+    </sc-if>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{}">
+(function () {
+  try { window.__LP_NUMERIC = localStorage.getItem('lp-numeric-dates') === '1'; } catch (e) { window.__LP_NUMERIC = false; }
+  if (Date.prototype.__lpOrigTLDS) return;
+  const orig = Date.prototype.toLocaleDateString;
+  Date.prototype.__lpOrigTLDS = orig;
+  Date.prototype.toLocaleDateString = function (loc, opts) {
+    if (window.__LP_NUMERIC && opts && opts.month && opts.day && !isNaN(this.getTime())) {
+      const m = String(this.getMonth() + 1).padStart(2, '0'), d = String(this.getDate()).padStart(2, '0');
+      return opts.year ? m + '.' + d + '.' + this.getFullYear() : m + '.' + d;
+    }
+    return orig.call(this, loc, opts);
+  };
+})();
+// Keep in sync with TEAM in planner.html.
+const TEAM = {
+  leif: { name: 'Leif Portmann-Bown', role: 'Product Designer' },
+  cameron: { name: 'Cameron Albright', role: 'Engineer — hose storage' },
+  ronan: { name: 'Ronan Kau', role: 'Engineer — hydrants & valves' },
+  bailey: { name: 'Bailey Dickey', role: 'PM' },
+  kamil: { name: 'Kamil', role: 'Manager' },
+  megan: { name: 'Megan', role: 'Marketing' },
+  elizabeth: { name: 'Elizabeth', role: 'Marketing — copy & proofing' },
+  madison: { name: 'Madison', role: 'Product ops' },
+  vanity: { name: 'Vanity', role: 'Marketing' },
+  phoebe: { name: 'Phoebe', role: 'Leadership — sales channels' },
+  aiyoko: { name: 'Aiyoko', role: 'Photography' },
+};
+function lpHomeIsMyWork() { try { return localStorage.getItem('lp-home') === 'mywork'; } catch (e) { return false; } }
+function diffDays(a, b) { return Math.round((a - b) / 86400000); }
+function dateLabel(d) { return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); }
+function shortLabel(d) { return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
+function isoOf(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function fromISO(v) { const d = new Date(String(v || '').slice(0, 10) + 'T00:00:00'); return isNaN(d) ? null : d; }
+function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+// The preferred name a person saved in their profile, else their first name.
+function personName(key) { const p = window.lpProfile ? window.lpProfile(key) : null; return (p && p.name) || (TEAM[key] ? TEAM[key].name.split(' ')[0] : ''); }
+function firstName(key) { return personName(key).split(' ')[0]; }
+// Sign-in email -> team member. Each person sees only their own page.
+const LOGIN_DOMAIN = 'aquorwatersystems.com';
+const LOGIN_KEYS = ['leif', 'cameron', 'ronan', 'bailey', 'kamil', 'megan', 'aiyoko'];
+function memberFor(email) {
+  const [local, domain] = String(email || '').trim().toLowerCase().split('@');
+  return domain === LOGIN_DOMAIN && LOGIN_KEYS.includes(local) && TEAM[local] ? local : '';
+}
+function stageDone(s, key, x) { const pr = ((s && s.stageProgress) || {})[key] || {}; return !!((x && x.done) || ((s && s.stageComplete) || {})[key] || pr.ended); }
+// Stages with dates as last saved from the planner, plus who owns each one.
+function projectStages(p) {
+  const s = p.state || {};
+  const defs = s.customStages || [];
+  const owners = s.stageOwners || {};
+  const po = s.projectOwner && TEAM[s.projectOwner] ? s.projectOwner : '';
+  if (!Array.isArray(p.schedule)) return [];
+  return p.schedule.filter(x => x && x.start && x.end).map(x => ({
+    key: x.key, label: (((defs.find(d => d.key === x.key) || {}).label) || x.key || 'Stage').trim(),
+    start: new Date(x.start + 'T00:00:00'), end: new Date(x.end + 'T00:00:00'),
+    done: stageDone(s, x.key, x), owner: owners[x.key] && TEAM[owners[x.key]] ? owners[x.key] : po,
+  }));
+}
+
+class Component extends DCLogic {
+  state = { projects: [], loaded: false, loadError: '', authChecked: false, authUser: null, open: {}, holDraft: null, holSaving: false, holSaved: false, holError: '' };
+  async componentDidMount() {
+    this._redraw = () => this.setState({ tick: Date.now() });
+    window.addEventListener('lp-profiles', this._redraw);
+    window.addEventListener('lp-settings', this._redraw);
+    this.db = await import('./firebase-db.js');
+    this.db.watchAuth((user) => {
+      this.setState({ authUser: user, authChecked: true });
+      if (user && !this._unsub) this._unsub = this.db.watchProjects((list) => this.setState({ projects: list, loaded: true, loadError: '' }), (e) => this.setState({ loaded: true, loadError: 'Could not load projects' + (e && e.message ? ': ' + e.message : '.') }));
+    });
+  }
+  componentWillUnmount() { if (this._unsub) this._unsub(); window.removeEventListener('lp-profiles', this._redraw); window.removeEventListener('lp-settings', this._redraw); }
+  onSignOut = async () => { await this.db.signOut(); window.location.assign('index.html'); };
+
+  // Company holidays: edited as a draft, saved onto the admin's own profile.
+  savedHolidays() { const p = this.state.authUser && window.lpProfile ? window.lpProfile(this.state.authUser.email) : null; return ((p && p.teamHolidays) || []).map(h => ({ name: h.name || '', date: h.date || '', end: h.end || '' })); }
+  holidays() { return this.state.holDraft || this.savedHolidays(); }
+  editHolidays = (fn) => this.setState({ holDraft: fn(this.holidays().map(h => ({ ...h }))), holSaved: false, holError: '' });
+  cleanHolidays(list) { return list.filter(h => h.date).map(h => ({ name: String(h.name || '').trim() || 'Holiday', date: h.date, ...(h.end && h.end > h.date ? { end: h.end } : {}) })).sort((a, b) => a.date < b.date ? -1 : 1); }
+  onSaveHolidays = async () => {
+    const list = this.holidays();
+    if (list.some(h => h.end && h.date && h.end < h.date)) return this.setState({ holError: 'A last day is before its first day.' });
+    this.setState({ holSaving: true, holError: '' });
+    try {
+      await this.db.saveProfile(String(this.state.authUser.email || '').toLowerCase(), { teamHolidays: this.cleanHolidays(list) });
+      this.setState({ holSaving: false, holSaved: true, holDraft: null });
+    } catch (e) { this.setState({ holSaving: false, holError: 'Could not save' + (e && e.message ? ': ' + e.message : '.') }); }
+  };
+
+  renderVals() {
+    const st = this.state;
+    const isAdmin = !!(st.authUser && window.lpIsAdmin && window.lpIsAdmin());
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const active = st.projects.filter(p => !p.archived && !(p.state || {}).isLaunched);
+    const href = (p, tab) => 'planner.html?project=' + encodeURIComponent(p.id) + (tab ? '&tab=checklist' : '');
+    const late = (d) => 'Late by ' + plural(diffDays(today, d), 'day');
+    const RED = 'var(--status-danger)', GREY = 'var(--text-secondary)';
+    const by = {}; LOGIN_KEYS.forEach(k => { by[k] = { now: [], tasks: [], soon: [] }; });
+    const gaps = [];
+    const picker = active.slice().sort((a, b) => String(a.name).localeCompare(String(b.name))).map(p => ({ id: p.id, name: p.name, stages: projectStages(p).map(x => ({ key: x.key, label: x.label, end: isoOf(x.end) })) }));
+
+    active.forEach(p => {
+      const s = p.state || {}, stages = projectStages(p);
+      const ci = stages.findIndex(x => !x.done);
+      stages.forEach((x, i) => {
+        if (x.done || ci < 0) return;
+        if (i === ci) {
+          const isLate = x.end < today;
+          const row = { key: p.id + x.key, project: p.name, href: href(p), what: x.label, sort: x.end.getTime(), late: isLate, when: isLate ? late(x.end) : 'Due ' + shortLabel(x.end), whenColor: isLate ? RED : GREY };
+          if (by[x.owner]) by[x.owner].now.push(row); else gaps.push({ ...row, what: x.label + ' (in progress, no owner)' });
+        } else if (by[x.owner] && diffDays(x.start, today) <= 30) {
+          by[x.owner].soon.push({ key: p.id + x.key, project: p.name, href: href(p), what: x.label, sort: x.start.getTime(), late: false, when: x.start < today ? 'Expected ' + shortLabel(x.start) : 'Starts ' + shortLabel(x.start), whenColor: GREY });
+        }
+      });
+      (Array.isArray(s.customTasks) ? s.customTasks : []).forEach(t => {
+        if (!t || !t.id || (s.doneTasks || {})[t.id]) return;
+        const x = stages.find(q => q.key === t.stage);
+        if (!x || x.done) return;
+        // Named on the task, or else the owner of the task's stage. Names inherited from the old checklist don't count.
+        const named = (s.todoAssignReset || /^a/.test(String(t.id))) ? (t.assignees || []).find(a => by[a]) : '';
+        const who = named || (stages.indexOf(x) === ci ? x.owner : '');
+        if (!by[who]) return;
+        const due = fromISO((s.taskDue || {})[t.id]) || x.end, isLate = due < today;
+        by[who].tasks.push({ key: p.id + t.id, project: p.name, href: href(p, true), what: t.text + ' · ' + x.label, sort: due.getTime(), late: isLate, when: isLate ? late(due) : 'Due ' + shortLabel(due), whenColor: isLate ? RED : GREY });
+      });
+    });
+
+    const iso = isoOf(today);
+    const people = LOGIN_KEYS.map(k => {
+      const d = by[k], pr = window.lpProfile ? window.lpProfile(k) : null;
+      const sortRows = (a) => a.sort((x, y) => x.sort - y.sort);
+      const lateN = d.now.filter(r => r.late).length + d.tasks.filter(r => r.late).length;
+      const off = ((pr && pr.ooo) || []).filter(o => o && (o.end || o.start) >= iso).sort((a, b) => a.start < b.start ? -1 : 1)[0];
+      const offText = off ? (off.start <= iso ? 'Out now' : 'Out ' + shortLabel(fromISO(off.start))) + (off.end && off.end !== off.start ? ' – ' + shortLabel(fromISO(off.end)) : '') : '';
+      const open = st.open[k] === undefined ? lateN > 0 : st.open[k];
+      const chip = (text, hot) => ({ key: text, text, bg: hot ? '#FBEEEC' : 'var(--surface-sunken)', color: hot ? '#A8483F' : 'var(--text-secondary)' });
+      return {
+        key: k, name: (pr && pr.name) || TEAM[k].name, role: (pr && pr.role) || TEAM[k].role,
+        photo: (pr && pr.photo) || '', hasPhoto: !!(pr && pr.photo), initials: window.lpInitials((pr && pr.name) || TEAM[k].name, ''), bg: 'var(--water-blue)',
+        lateN, stagesN: d.now.length, tasksN: d.tasks.length,
+        chips: [...(lateN ? [chip(lateN + ' late', true)] : []), chip(plural(d.now.length, 'stage') + ' now'), chip(plural(d.tasks.length, 'open task')), ...(d.soon.length ? [chip(d.soon.length + ' coming')] : []), ...(offText ? [chip(offText)] : [])],
+        open, chevron: open ? '▾' : '▸', onToggle: () => this.setState(o => ({ open: { ...o.open, [k]: !open } })),
+        empty: !d.now.length && !d.tasks.length && !d.soon.length,
+        groups: [['Stages with them now', sortRows(d.now)], ['Open tasks', sortRows(d.tasks)], ['Coming in the next 30 days', sortRows(d.soon)]].filter(g => g[1].length).map(g => ({ key: g[0], title: g[0] + ' (' + g[1].length + ')', rows: g[1] })),
+        onAssign: () => window.lpAssign({ ownerKey: k, ownerName: personName(k), projects: picker }),
+      };
+    }).sort((a, b) => b.lateN - a.lateN || (b.stagesN + b.tasksN) - (a.stagesN + a.tasksN));
+
+    const hol = this.holidays(), saved = JSON.stringify(this.cleanHolidays(this.savedHolidays())), dirty = JSON.stringify(this.cleanHolidays(hol)) !== saved;
+    const totalLate = people.reduce((a, m) => a + m.lateN, 0);
+    return {
+      authUser: st.authUser, needsAuth: st.authChecked && !st.authUser, onSignOut: this.onSignOut, loadError: st.loadError,
+      isAdmin, notAdmin: st.authChecked && !!st.authUser && !isAdmin,
+      subtitle: !st.loaded ? 'Loading…' : plural(active.length, 'active project') + ' across ' + plural(LOGIN_KEYS.length, 'person').replace('persons', 'people'),
+      pills: [
+        { key: 'late', n: totalLate, label: 'late', bg: totalLate ? '#FBEEEC' : 'var(--surface-sunken)', color: totalLate ? '#A8483F' : 'var(--text-secondary)' },
+        { key: 'now', n: people.reduce((a, m) => a + m.stagesN, 0), label: 'stages in progress', bg: 'var(--surface-sunken)', color: 'var(--text-secondary)' },
+        { key: 'tasks', n: people.reduce((a, m) => a + m.tasksN, 0), label: 'open tasks', bg: 'var(--surface-sunken)', color: 'var(--text-secondary)' },
+        ...(gaps.length ? [{ key: 'gaps', n: gaps.length, label: 'without an owner', bg: '#FBEEEC', color: '#A8483F' }] : []),
+      ],
+      people, gaps: gaps.sort((a, b) => a.sort - b.sort), hasGaps: gaps.length > 0,
+      holRows: hol.map((h, i) => ({ key: 'h' + i, name: h.name, date: h.date, end: h.end, endBorder: h.end && h.date && h.end < h.date ? 'var(--status-danger)' : 'var(--neutral-300)',
+        onName: (e) => { const v = e.target.value; this.editHolidays(l => { l[i].name = v; return l; }); },
+        onDate: (e) => { const v = e.target.value; this.editHolidays(l => { l[i].date = v; return l; }); },
+        onEnd: (e) => { const v = e.target.value; this.editHolidays(l => { l[i].end = v; return l; }); },
+        onRemove: () => this.editHolidays(l => l.filter((_, j) => j !== i)) })),
+      holEmpty: !hol.length, onAddHoliday: () => this.editHolidays(l => [...l, { name: '', date: '', end: '' }]),
+      onSaveHolidays: this.onSaveHolidays, holSaveDisabled: !dirty || st.holSaving,
+      holStatus: st.holError || (st.holSaving ? 'Saving…' : dirty ? 'Unsaved changes' : st.holSaved ? 'Saved' : ''), holStatusColor: st.holError ? 'var(--status-danger)' : 'var(--text-secondary)',
+    };
+  }
+}
+</script>
+</body>
+</html>

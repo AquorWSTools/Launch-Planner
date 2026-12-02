@@ -1264,7 +1264,7 @@
               <button onClick="{{ onSkipWeekendsYes }}" style="height:32px;padding:0 16px;border:none;background:{{ onSkipWeekendsYesBg }};color:{{ onSkipWeekendsYesColor }};font-size:13px;font-weight:600;font-family:var(--font-body);cursor:pointer;">Yes</button>
             </div>
           </div>
-          <span style="font-size:15px;font-weight:700;color:var(--text-primary);">Holidays</span>
+          <span style="font-size:15px;font-weight:700;color:var(--text-primary);">Holidays</span><sc-if value="{{ teamHolidayNote }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:var(--text-secondary);">{{ teamHolidayNote }}</span></sc-if>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;">
             <label style="display:flex;flex-direction:column;gap:4px;"><span style="font-size:12px;color:var(--text-secondary);">Holiday start</span><input type="date" value="{{ holidayDraftDate }}" onChange="{{ onHolidayDraftDateChange }}" style="box-sizing:border-box;font-family:var(--font-body);font-size:13px;padding:8px 10px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);background:#fff;outline:none;"></label>
             <label style="display:flex;flex-direction:column;gap:4px;"><span style="font-size:12px;color:var(--text-secondary);">End (optional)</span><input type="date" value="{{ holidayDraftEnd }}" min="{{ holidayDraftDate }}" onChange="{{ onHolidayDraftEndChange }}" style="box-sizing:border-box;font-family:var(--font-body);font-size:13px;padding:8px 10px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);background:#fff;outline:none;"></label>
@@ -2041,6 +2041,8 @@ function diffDays(a, b) { return Math.round((a - b) / 86400000); }
 function durLabel(amount, unit) { return amount + ' ' + (Number(amount) === 1 ? String(unit || '').replace(/s$/, '') : unit); }
 function localISO(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function makeCal(holidays, skipWeekends) {
+  // Company-wide holidays (set by the admin on the Team page) apply to every project, on top of its own.
+  holidays = [...(window.lpTeamHolidays ? window.lpTeamHolidays() : []), ...(holidays || [])];
   const list = (holidays || []).filter(x => x && x.date).slice().sort((a, b) => a.date < b.date ? -1 : 1);
   if (!list.length && !skipWeekends) return null;
   const set = new Set();
@@ -2102,6 +2104,7 @@ let LP_CALM = (() => { try { return localStorage.getItem('lp-view') === 'calm'; 
 let LP_TL_DEFAULT = (() => { try { return localStorage.getItem('lp-tl-default') === 'chart' ? 'chart' : 'table'; } catch (e) { return 'table'; } })();
 function numDate(d) { const x = new Date(d); return String(x.getMonth() + 1).padStart(2, '0') + '.' + String(x.getDate()).padStart(2, '0') + '.' + x.getFullYear(); }
 function holidayBands(holidays, t0, span, fmt = fmtDate) {
+  holidays = [...(window.lpTeamHolidays ? window.lpTeamHolidays() : []), ...(holidays || [])];
   return (holidays || []).map(h => {
     const s = new Date(h.date + 'T00:00:00').getTime(), e = new Date((h.end || h.date) + 'T00:00:00').getTime() + 86400000;
     const a = Math.max(s, t0), b = Math.min(e, t0 + span);
@@ -4632,6 +4635,7 @@ class Component extends DCLogic {
       stages,
       overviewRows,
       settingsOpen: !!st.settingsOpen, onToggleSettings: this.onToggleSettings,
+      teamHolidayNote: (() => { const n = window.lpTeamHolidays ? window.lpTeamHolidays().length : 0; return n ? n + ' company holiday' + (n === 1 ? ' is' : 's are') + ' already counted on every project. Add only the ones specific to this project here.' : ''; })(),
       ...(() => {
         // Completed reminders and moved due dates, written by the dashboard page; newest first.
         const day = (v) => { const d = new Date(String(v || '').length <= 10 ? v + 'T00:00:00' : v); return isNaN(d) ? '?' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); };

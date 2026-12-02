@@ -752,6 +752,8 @@ function stageDone(s, key) {
 }
 function localISO(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function makeCal(holidays, skipWeekends) {
+  // Company-wide holidays (set by the admin on the Team page) apply to every project, on top of its own.
+  holidays = [...(window.lpTeamHolidays ? window.lpTeamHolidays() : []), ...(holidays || [])];
   const list = (holidays || []).filter(x => x && x.date).slice().sort((a, b) => a.date < b.date ? -1 : 1);
   if (!list.length && !skipWeekends) return null;
   const set = new Set();

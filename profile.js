@@ -8,6 +8,17 @@
   var LOGIN_DOMAIN = 'aquorwatersystems.com';
   // Team sign-in names (the part before the @). Keep in sync with OWNER_KEYS in planner.html.
   var TEAM_KEYS = ['leif', 'cameron', 'ronan', 'bailey', 'kamil', 'megan', 'aiyoko'];
+  // Product manager / admin: sees the Team page and sets the company-wide holidays.
+  var ADMIN_KEYS = ['bailey'];
+  var adminOf = function (email) { var e = String(email || '').toLowerCase().split('@'); return e[1] === LOGIN_DOMAIN && ADMIN_KEYS.indexOf(e[0]) >= 0; };
+  window.lpIsAdmin = function () { return adminOf(window.LP_USER && window.LP_USER.email); };
+  // Holidays that apply to every project. They are kept on the admin's own profile, which everyone can read
+  // and only that admin can change. Each is { date, end?, name }.
+  window.lpTeamHolidays = function () {
+    var out = [];
+    Object.keys(window.LP_PROFILES || {}).forEach(function (k) { if (adminOf(k)) (window.LP_PROFILES[k].teamHolidays || []).forEach(function (h) { if (h && h.date) out.push(h); }); });
+    return out;
+  };
   // "@meg" -> 'megan' when exactly one teammate matches by sign-in name or preferred name; '' when none or several.
   window.lpMatchTeammate = function (text) {
     var t = String(text || '').trim().replace(/^@+/, '').toLowerCase().split('@')[0];
@@ -103,7 +114,7 @@
       head.appendChild(el('span', 'font-size:14px;font-weight:700;color:var(--text-primary);', m.name || String(u.email || '').split('@')[0]));
       head.appendChild(el('span', 'font-size:12px;color:var(--text-secondary);overflow-wrap:anywhere;', m.role || u.email || ''));
       menu.appendChild(head);
-      [['Profile', 'profile.html'], ['Dashboard', 'home.html']].forEach(function (it) {
+      [['Profile', 'profile.html'], ['Dashboard', 'home.html']].concat(window.lpIsAdmin() ? [['Team', 'team.html']] : []).forEach(function (it) {
         var link = el('a', 'display:block;padding:10px 14px;font-size:14px;font-weight:600;color:var(--text-primary);text-decoration:none;white-space:nowrap;', it[0]);
         link.href = it[1]; link.setAttribute('role', 'menuitem');
         link.onmouseenter = function () { link.style.background = 'var(--surface-sunken)'; };
@@ -439,13 +450,22 @@
   window.lpAssign = function (o) {
     var prev = document.getElementById('lp-assign'); if (prev) prev.remove();
     var kind = 'reminder', stages = o.stages || [];
+    var projects = o.projects || null;
+    if (projects && projects.length && !o.projectId) { o.projectId = projects[0].id; o.projectName = projects[0].name; stages = projects[0].stages || []; }
     var field = 'box-sizing:border-box;width:100%;height:38px;padding:0 10px;border:1px solid var(--neutral-300);border-radius:var(--radius-sm);background:var(--surface-page);font-family:var(--font-body);font-size:14px;color:var(--text-primary);';
     var btnCss = 'height:34px;padding:0 16px;border-radius:var(--radius-md);border:1px solid var(--border-default);background:var(--surface-page);font-family:var(--font-body);font-size:13px;font-weight:600;color:var(--text-primary);cursor:pointer;white-space:nowrap;';
     var overlay = el('div', 'position:fixed;inset:0;z-index:120;background:rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;padding:16px;font-family:var(--font-body);');
     overlay.id = 'lp-assign'; overlay.setAttribute('role', 'dialog'); overlay.setAttribute('aria-modal', 'true'); overlay.setAttribute('aria-label', 'Assign to ' + o.ownerName);
     var box = el('div', 'width:100%;max-width:440px;background:var(--surface-page);border-radius:var(--radius-lg);box-shadow:0 12px 40px rgba(0,0,0,0.25);padding:24px;display:flex;flex-direction:column;gap:12px;text-align:left;');
     box.appendChild(el('div', 'font-family:var(--font-display);font-weight:700;font-size:20px;color:var(--text-primary);', 'Assign to ' + o.ownerName));
-    box.appendChild(el('div', 'font-size:13px;color:var(--text-secondary);margin-top:-6px;', o.projectName || ''));
+    if (projects && projects.length) {
+      var projSel = el('select', field + 'cursor:pointer;');
+      projects.forEach(function (p) { var op = el('option', '', p.name); op.value = p.id; projSel.appendChild(op); });
+      projSel.value = o.projectId;
+      var projLab = el('label', 'display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--text-primary);', 'Project'); projLab.appendChild(projSel);
+      box.appendChild(projLab);
+      projSel.onchange = function () { var p = projects.filter(function (x) { return x.id === projSel.value; })[0]; o.projectId = p.id; o.projectName = p.name; stages = p.stages || []; o.stageKey = ''; stage.value = ''; fillStages(); defaultDue(); };
+    } else box.appendChild(el('div', 'font-size:13px;color:var(--text-secondary);margin-top:-6px;', o.projectName || ''));
     var seg = el('div', 'display:flex;gap:6px;');
     var note = el('div', 'font-size:12px;color:var(--text-secondary);');
     var lab = function (t, node) { var l = el('label', 'display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--text-primary);', t); l.appendChild(node); return l; };

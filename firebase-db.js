@@ -81,8 +81,9 @@ export function watchProfiles(callback, onError) {
   );
 }
 
+// Merges, so saving the profile page does not wipe fields kept elsewhere (the company holidays), and vice versa.
 export async function saveProfile(id, data) {
-  await setDoc(doc(db, "profiles", id), sanitize(data));
+  await setDoc(doc(db, "profiles", id), sanitize(data), { merge: true });
 }
 
 // Reminders: one document per reminder, addressed to a person's sign-in email (lowercase) in "to".
