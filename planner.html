@@ -1499,6 +1499,12 @@
                   <input type="date" value="{{ row.endValue }}" onChange="{{ row.onEndChange }}" style="box-sizing:border-box;font-family:var(--font-body);font-size:13px;padding:8px 10px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);outline:none;">
                 </label>
               </div>
+              <div style="display:flex;gap:20px;flex-wrap:wrap;">
+                <sc-if value="{{ row.showConc }}" hint-placeholder-val="{{ true }}">
+                  <label title="Runs alongside the plan. The stage after this one does not wait for it to end." style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-primary);cursor:pointer;"><input type="radio" checked="{{ row.isConc }}" onClick="{{ row.onToggleConc }}" onChange="{{ row.noop }}" style="margin:0;accent-color:var(--water-blue);cursor:pointer;"><span>Concurrent</span></label>
+                </sc-if>
+                <label title="Keep this stage on the start and end dates you pick, even if earlier stages change." style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-primary);cursor:pointer;"><input type="radio" checked="{{ row.isManual }}" onClick="{{ row.onToggleManual }}" onChange="{{ row.noop }}" style="margin:0;accent-color:var(--water-blue);cursor:pointer;"><span>Manual Date Input</span></label>
+              </div>
               <sc-if value="{{ row.showOwner }}" hint-placeholder-val="{{ true }}">
                 <label style="display:flex;flex-direction:column;gap:4px;">
                   <span style="font-size:12px;color:var(--text-secondary);">Owner</span>
@@ -2342,7 +2348,9 @@ function deadlineBadge(endDate, complete) {
   return null;
 }
 function lpSpan(n) { const a = Math.abs(n); const u = (k, w) => k + ' ' + w + (k === 1 ? '' : 's'); return a < 7 ? u(a, 'day') : a < 30 ? u(Math.floor(a / 7), 'week') : u(Math.floor(a / 30.44), 'month'); }
-const PERSISTED_KEYS = ['ownerOverride', 'productName', 'targetLaunch', 'projectStart', 'planMode', 'goalLaunch', 'amounts', 'units', 'stageComplete', 'startOverrides', 'stageAdjustMode', 'stageProgress', 'isLaunched', 'postLaunch', 'customStages', 'tab', 'doneTasks', 'secondaryAssignees', 'removedAssignees', 'checklistView', 'customTasks', 'dateChangeLog', 'challengeLog', 'stageDateOverrides', 'substages', 'sku', 'msrp', 'description', 'productImage', 'pricingTooling', 'pricingCogs', 'pricingSell', 'pricingMsrp', 'pricingUnitsPerMo', 'pricingMoq', 'pricingCalcMargin', 'pricingCalcCogs', 'pricingCalcRetail', 'pricingCalcVolume', 'category', 'productInfo', 'altTimelines', 'holidays', 'skipWeekends', 'launchManual', 'stageOwners', 'projectOwner', 'taskDue', 'dueDateLog', 'reminderLog', 'todoAssignReset', 'teamHolidaysSeen'];
+// The nearest earlier stage that later stages wait for (skips concurrent ones); null when there is none.
+const prevSeqStage = (list, i) => { for (let j = i - 1; j >= 0; j--) if (!list[j].concurrent) return list[j]; return null; };
+const PERSISTED_KEYS = ['ownerOverride', 'productName', 'targetLaunch', 'projectStart', 'planMode', 'goalLaunch', 'amounts', 'units', 'stageComplete', 'startOverrides', 'stageConcurrent', 'stageAdjustMode', 'stageProgress', 'isLaunched', 'postLaunch', 'customStages', 'tab', 'doneTasks', 'secondaryAssignees', 'removedAssignees', 'checklistView', 'customTasks', 'dateChangeLog', 'challengeLog', 'stageDateOverrides', 'substages', 'sku', 'msrp', 'description', 'productImage', 'pricingTooling', 'pricingCogs', 'pricingSell', 'pricingMsrp', 'pricingUnitsPerMo', 'pricingMoq', 'pricingCalcMargin', 'pricingCalcCogs', 'pricingCalcRetail', 'pricingCalcVolume', 'category', 'productInfo', 'altTimelines', 'holidays', 'skipWeekends', 'launchManual', 'stageOwners', 'projectOwner', 'taskDue', 'dueDateLog', 'reminderLog', 'todoAssignReset', 'teamHolidaysSeen'];
 // Optional: fill in to enable in-app Drive browsing + one-click file creation (Google Cloud OAuth client + API key with Drive & Picker APIs enabled).
 const DRIVE_CONFIG = { clientId: '', apiKey: '', appId: '' };
 const DRIVE_SLOTS = {
@@ -2560,6 +2568,8 @@ class Component extends DCLogic {
     calcAmounts: {},
     calcUnits: {},
     calcStartOverrides: {},
+    stageConcurrent: {},
+    calcConcurrent: null,
     calcRemoved: {},
     calcStages: null,
     calcSubstages: null,
@@ -2944,7 +2954,8 @@ class Component extends DCLogic {
   }
   mainCal(st = this.state) { return makeCal(st.holidays, st.skipWeekends); }
   calcCal(st = this.state) { return makeCal(st.calcHolidays || st.holidays, st.calcSkipWeekends == null ? st.skipWeekends : st.calcSkipWeekends); }
-  buildChain(amounts, units, overrides, mode, projectStartStr, stageDefs, subs = this.state.substages, cal = this.mainCal()) {
+  buildChain(amounts, units, overrides, mode, projectStartStr, stageDefs, subs = this.state.substages, cal = this.mainCal(), conc = this.state.stageConcurrent || {}) {
+    // A concurrent stage runs alongside the plan: the stage after it does not wait for it to finish.
     let cursor = new Date(projectStartStr + 'T00:00:00');
     return stageDefs.map(def => {
       const amount = amounts[def.key];
@@ -2964,8 +2975,8 @@ class Component extends DCLogic {
         start = nextWorkDay(new Date(cursor), cal);
         end = workAdd(start, days, cal);
       }
-      cursor = end;
-      return { ...def, amount, unit, start, end, extendedBySubs: subDays > ownDays, ownDays, subDays };
+      if (!conc[def.key]) cursor = end;
+      return { ...def, amount, unit, start, end, extendedBySubs: subDays > ownDays, ownDays, subDays, concurrent: !!conc[def.key] };
     });
   }
 
@@ -3009,14 +3020,16 @@ class Component extends DCLogic {
   computeStages(useActuals = true) {
     const st = this.state;
     const chain = this.computeChain(st.amounts, st.units, st.startOverrides, st.stageAdjustMode, st.projectStart, this.getGoalLaunchStr(), st.planMode, st.customStages);
-    const planned = chain.map(s => {
+    const concMap = st.stageConcurrent || {};
+    const planned = chain.map(s0 => {
+      const s = { ...s0, concurrent: !!concMap[s0.key] }; // set here too: plans built back from a launch date do not go through buildChain
       const ov = st.stageDateOverrides[s.key];
       if (!ov) return s;
       return { ...s, start: new Date(ov.start + 'T00:00:00'), end: new Date(ov.end + 'T00:00:00'), amount: ov.durationDays, unit: 'days', manualOverride: true, fromCalc: !!ov.fromCalc, pinnedStart: !!ov.pinned };
     });
     // Dates set in the calculator before starts were flagged: a start that leaves a gap after the previous stage was set explicitly.
     const cal = this.mainCal();
-    planned.forEach((s, i) => { if (i > 0 && s.fromCalc && !s.pinnedStart && planned[i - 1].manualOverride && fmtISO(s.start) !== fmtISO(nextWorkDay(planned[i - 1].end, cal))) s.pinnedStart = true; });
+    planned.forEach((s, i) => { const pv = prevSeqStage(planned, i); if (pv && s.fromCalc && !s.pinnedStart && pv.manualOverride && fmtISO(s.start) !== fmtISO(nextWorkDay(pv.end, cal))) s.pinnedStart = true; });
     return useActuals ? this.applyActuals(planned) : planned;
   }
   // Layers logged actual start/end dates over a planned chain, pushing later stages by the slip.
@@ -3027,6 +3040,8 @@ class Component extends DCLogic {
     return planned.map(s => {
       const pr = (st.stageProgress || {})[s.key] || {};
       if ((s.manualOverride && !s.fromCalc) || s.pinnedStart) shift = 0;
+      const shiftIn = shift;
+      const keep = (out) => { if (s.concurrent) shift = shiftIn; return out; }; // a concurrent stage running late does not push the stages after it
       let start = addDays(s.start, shift), end = addDays(s.end, shift);
       let actualStart = false, actualEnd = false;
       if (pr.started && pr.startedDate) {
@@ -3038,13 +3053,13 @@ class Component extends DCLogic {
         const a = new Date(pr.endedDate + 'T00:00:00');
         shift += diffDays(a, end); end = a; actualEnd = true;
       }
-      if (!shift && !actualStart && !actualEnd) return s;
+      if (!shift && !actualStart && !actualEnd) return keep(s);
       const out = { ...s, start, end, actualStart, actualEnd };
       if (actualStart || actualEnd) {
         out.amount = Math.max(0, diffDays(end, start)) + (actualStart && actualEnd ? 1 : 0);
         out.unit = out.amount === 1 ? 'day' : 'days';
       }
-      return out;
+      return keep(out);
     });
   }
 
@@ -3167,6 +3182,7 @@ class Component extends DCLogic {
       ...(p.substages ? { substages: p.substages } : {}),
       ...(p.holidays ? { holidays: p.holidays, skipWeekends: !!p.skipWeekends, teamHolidaysSeen: teamHolidayKeys() } : {}),
       ...(p.stageOwners ? { stageOwners: p.stageOwners } : {}), calcOwners: null,
+      ...(p.stageConcurrent ? { stageConcurrent: p.stageConcurrent } : {}), calcConcurrent: null,
       calcHolidays: null, calcSkipWeekends: null,
       ...(rk.length ? {
         draftAmounts: drop(prevSt.draftAmounts), draftUnits: drop(prevSt.draftUnits), draftStartOverrides: drop(prevSt.draftStartOverrides),
@@ -4116,7 +4132,7 @@ class Component extends DCLogic {
   onTogglePricingCalcMenu = () => this.setState(st => ({ pricingCalcMenuOpen: !st.pricingCalcMenuOpen }));
   onPricingCalcDownloadCsvClick = () => { this.onExportPricingCalcCsv(); this.setState({ pricingCalcMenuOpen: false }); };
   onPricingCalcDownloadPdfClick = () => { this.onExportPricingCalcPdf(); this.setState({ pricingCalcMenuOpen: false }); };
-  onOpenCalculator = () => this.setState(st => ({ altEditId: null, calculatorOpen: true, calcHolidays: withTeamHolidays(st), calcSkipWeekends: null, holidayEditId: null, holidayDraftDate: '', holidayDraftEnd: '', holidayDraftName: '', ...(this._calcSeed = this.calcSeed()), calcOwners: { ...(st.stageOwners || {}) }, ownerDrafts: {}, calcRemoved: {}, calcStages: st.customStages.map(s => ({ ...s })), calcSubstages: JSON.parse(JSON.stringify(st.substages || {})) }));
+  onOpenCalculator = () => this.setState(st => ({ altEditId: null, calculatorOpen: true, calcHolidays: withTeamHolidays(st), calcSkipWeekends: null, holidayEditId: null, holidayDraftDate: '', holidayDraftEnd: '', holidayDraftName: '', ...(this._calcSeed = this.calcSeed()), calcConcurrent: null, calcOwners: { ...(st.stageOwners || {}) }, ownerDrafts: {}, calcRemoved: {}, calcStages: st.customStages.map(s => ({ ...s })), calcSubstages: JSON.parse(JSON.stringify(st.substages || {})) }));
   onCalcAddSub = (stageKey) => this.setState(st => {
     const subs = { ...(st.calcSubstages || {}) };
     subs[stageKey] = [...(subs[stageKey] || []), { key: 'sub_' + Math.random().toString(36).slice(2, 8), label: 'New sub-stage or task', amount: 1, unit: 'weeks' }];
@@ -4160,6 +4176,7 @@ class Component extends DCLogic {
     if (j(pick({ ...st.amounts, ...st.calcAmounts }, keys)) !== j(pick(seed.calcAmounts, keys))) return true;
     if (j(pick({ ...st.units, ...st.calcUnits }, keys)) !== j(pick(seed.calcUnits, keys))) return true;
     if (j(filled(st.calcStartOverrides)) !== j(filled(seed.calcStartOverrides))) return true;
+    if (st.calcConcurrent && !st.altEditId && j(filled(st.calcConcurrent)) !== j(filled(st.stageConcurrent))) return true;
     if (Object.keys(st.calcRemoved || {}).some(k => st.calcRemoved[k])) return true;
     if (st.calcStages && j(st.calcStages.map(s => [s.key, s.label])) !== j(st.customStages.map(s => [s.key, s.label]))) return true;
     if (st.calcSubstages && j(st.calcSubstages) !== j(st.substages)) return true;
@@ -4183,7 +4200,7 @@ class Component extends DCLogic {
   onCancelEditHoliday = () => this.setState({ holidayEditId: null, holidayDraftDate: '', holidayDraftEnd: '', holidayDraftName: '' });
   onRemoveHoliday = (id) => this.setState(st => ({ ...(st.holidayEditId === id ? { holidayEditId: null, holidayDraftDate: '', holidayDraftEnd: '', holidayDraftName: '' } : {}), calcHolidays: (st.calcHolidays || st.holidays || []).filter(x => (x.date + (x.end ? '_' + x.end : '')) !== id) }));
   onCloseCalculator = () => { if (this.isCalcDirty()) this.setState({ calcExitConfirmOpen: true }); else this.setState({ calculatorOpen: false, altEditId: null, calcOwners: null, ownerDrafts: {} }); };
-  altEditSnap() { const st = this.state; return JSON.stringify([st.calcAmounts, st.calcUnits, st.calcStartOverrides, st.calcRemoved, st.calcStages, st.calcSubstages, st.calcHolidays, st.calcSkipWeekends, st.altEditName, st.altEditNotes]); }
+  altEditSnap() { const st = this.state; return JSON.stringify([st.calcAmounts, st.calcUnits, st.calcStartOverrides, st.calcConcurrent, st.calcRemoved, st.calcStages, st.calcSubstages, st.calcHolidays, st.calcSkipWeekends, st.altEditName, st.altEditNotes]); }
   altCalcState(alt, pinAll = true) {
     const st = this.state;
     let cursor = pinAll ? null : new Date(fmtISO(this.computeStages()[0].start) + 'T00:00:00');
@@ -4196,10 +4213,11 @@ class Component extends DCLogic {
       calcAmounts[s.key] = Math.max(1, workDiff(new Date(s.end + 'T00:00:00'), new Date(s.start + 'T00:00:00'), altCal));
       calcUnits[s.key] = 'days';
       if (pinAll || s.start !== fmtISO(nextWorkDay(new Date(cursor), altCal))) calcStartOverrides[s.key] = s.start;
-      if (!pinAll) cursor = new Date(s.end + 'T00:00:00');
+      if (!pinAll && !s.concurrent) cursor = new Date(s.end + 'T00:00:00');
     });
     st.customStages.forEach(c => { if (!keys.includes(c.key)) calcRemoved[c.key] = true; });
-    return { calcStages, calcAmounts, calcUnits, calcStartOverrides, calcRemoved, calcHolidays: altHol, calcSkipWeekends: altSkip,
+    const calcConcurrent = {}; alt.stages.forEach(s => { if (s.concurrent) calcConcurrent[s.key] = true; });
+    return { calcStages, calcAmounts, calcUnits, calcStartOverrides, calcRemoved, calcConcurrent, calcHolidays: altHol, calcSkipWeekends: altSkip,
       calcSubstages: alt.calcSubstages ? JSON.parse(JSON.stringify(alt.calcSubstages)) : JSON.parse(JSON.stringify(st.substages || {})) };
   }
   onEditAlt = (id) => {
@@ -4220,7 +4238,7 @@ class Component extends DCLogic {
     const chain = this.getCalcChain(this.computeStages());
     const subs = st.calcSubstages || st.substages || {};
     return { subs, stages: chain.map(s => ({
-      key: s.key, label: (s.label || '').trim() || 'New Stage', start: fmtISO(s.start), end: fmtISO(s.end), durationLabel: durLabel(s.amount, s.unit),
+      key: s.key, label: (s.label || '').trim() || 'New Stage', start: fmtISO(s.start), end: fmtISO(s.end), durationLabel: durLabel(s.amount, s.unit), ...(s.concurrent ? { concurrent: true } : {}),
       subs: subRowsFor(subs, s.key, s.start, this.calcCal()).map(x => ({ label: x.label || 'Sub-stage', start: fmtISO(x.start), end: fmtISO(x.end), durationLabel: durLabel(x.amount, x.unit) })),
     })) };
   }
@@ -4230,7 +4248,7 @@ class Component extends DCLogic {
     if (!name || !st.altEditId) return;
     const { subs, stages } = this.altStagesFromCalc();
     const patch = { name, notes: (st.altEditNotes || '').trim(), calcSubstages: JSON.parse(JSON.stringify(subs)), holidays: st.calcHolidays || st.holidays || [], skipWeekends: st.calcSkipWeekends == null ? !!st.skipWeekends : !!st.calcSkipWeekends, updatedAt: new Date().toISOString(), stages };
-    this.setState(x => ({ altTimelines: (x.altTimelines || []).map(a => a.id === st.altEditId ? { ...a, ...patch } : a), altEditId: null, calcExitConfirmOpen: false, calculatorOpen: false, calcHolidays: null, calcSkipWeekends: null, calcStages: null, calcSubstages: null, calcRemoved: {}, calcStartOverrides: {} }), () => this.persistProject());
+    this.setState(x => ({ altTimelines: (x.altTimelines || []).map(a => a.id === st.altEditId ? { ...a, ...patch } : a), altEditId: null, calcExitConfirmOpen: false, calculatorOpen: false, calcHolidays: null, calcSkipWeekends: null, calcStages: null, calcSubstages: null, calcRemoved: {}, calcStartOverrides: {}, calcConcurrent: null }), () => this.persistProject());
   };
   onCalcDragArm = (key) => this.setState({ calcDragArmed: key });
   onCalcDragStart = (key, e) => { if (e && e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', key); } catch (err) {} } this.setState({ calcDragKey: key }); };
@@ -4256,8 +4274,8 @@ class Component extends DCLogic {
     this.onCloseCalculator();
   };
   onCalcExitKeepEditing = () => this.setState({ calcExitConfirmOpen: false });
-  onCalcExitDiscard = () => this.setState({ calcOwners: null, ownerDrafts: {}, altEditId: null, calcHolidays: null, calcSkipWeekends: null, calcExitConfirmOpen: false, calculatorOpen: false, calcStages: null, calcSubstages: null, calcRemoved: {}, calcStartOverrides: {} });
-  onResetCalculator = () => { const ea = this.state.altEditId && (this.state.altTimelines || []).find(a => a.id === this.state.altEditId); if (ea) return this.setState({ ...this.altCalcState(ea, false), altEditName: ea.name, altEditNotes: ea.notes || '' }); this.setState(st => ({ calcHolidays: withTeamHolidays(st), calcSkipWeekends: null, ...(this._calcSeed = this.calcSeed()), calcOwners: { ...(st.stageOwners || {}) }, ownerDrafts: {}, calcRemoved: {}, calcStages: st.customStages.map(s => ({ ...s })), calcSubstages: JSON.parse(JSON.stringify(st.substages || {})) })); };
+  onCalcExitDiscard = () => this.setState({ calcOwners: null, ownerDrafts: {}, altEditId: null, calcHolidays: null, calcSkipWeekends: null, calcExitConfirmOpen: false, calculatorOpen: false, calcStages: null, calcSubstages: null, calcRemoved: {}, calcStartOverrides: {}, calcConcurrent: null });
+  onResetCalculator = () => { const ea = this.state.altEditId && (this.state.altTimelines || []).find(a => a.id === this.state.altEditId); if (ea) return this.setState({ ...this.altCalcState(ea, false), altEditName: ea.name, altEditNotes: ea.notes || '' }); this.setState(st => ({ calcHolidays: withTeamHolidays(st), calcSkipWeekends: null, ...(this._calcSeed = this.calcSeed()), calcConcurrent: null, calcOwners: { ...(st.stageOwners || {}) }, ownerDrafts: {}, calcRemoved: {}, calcStages: st.customStages.map(s => ({ ...s })), calcSubstages: JSON.parse(JSON.stringify(st.substages || {})) })); };
   onCalcAmountChange = (key, val) => { const n = Math.max(1, parseInt(val, 10) || 1); this.setState(st => ({ calcAmounts: { ...st.calcAmounts, [key]: n } })); };
   onCalcUnitChange = (key, val) => this.setState(st => ({ calcUnits: { ...st.calcUnits, [key]: val } }));
   onCalcStartChange = (key, val) => this.setState(st => ({ calcStartOverrides: { ...st.calcStartOverrides, [key]: val } }));
@@ -4277,7 +4295,7 @@ class Component extends DCLogic {
       const days = Math.max(1, workDiff(s.end, s.start, cal));
       const need = Math.max(unitDays(st.amounts[s.key], st.units[s.key], cal), subDaysFor(st.substages, s.key, cal));
       if (days !== need) { calcAmounts[s.key] = days; calcUnits[s.key] = 'days'; }
-      if (i > 0 && (ov.pinned || fmtISO(s.start) !== fmtISO(nextWorkDay(planned[i - 1].end, cal)))) calcStartOverrides[s.key] = fmtISO(s.start);
+      const pv = prevSeqStage(planned, i); if (i > 0 && (ov.pinned || fmtISO(s.start) !== fmtISO(pv ? nextWorkDay(pv.end, cal) : planned[0].start))) calcStartOverrides[s.key] = fmtISO(s.start);
     });
     return { calcAmounts, calcUnits, calcStartOverrides };
   }
@@ -4287,7 +4305,7 @@ class Component extends DCLogic {
     const calcUnits = Object.keys(st.calcUnits).length ? st.calcUnits : st.units;
     const anchorStart = fmtISO(this.computeStages(false)[0].start);
     const defs = (st.calcStages || st.customStages).filter(s => !(st.calcRemoved || {})[s.key]);
-    const planned = this.buildChain(calcAmounts, calcUnits, st.calcStartOverrides, 'start', anchorStart, defs, st.calcSubstages || st.substages, this.calcCal())
+    const planned = this.buildChain(calcAmounts, calcUnits, st.calcStartOverrides, 'start', anchorStart, defs, st.calcSubstages || st.substages, this.calcCal(), st.calcConcurrent || st.stageConcurrent || {})
       .map(s => (st.calcStartOverrides || {})[s.key] ? { ...s, pinnedStart: true } : s);
     if (!withActuals) return planned;
     return this.applyActuals(planned).map((s, i) => ({ ...s, amount: planned[i].amount, unit: planned[i].unit }));
@@ -4327,14 +4345,17 @@ class Component extends DCLogic {
     const calChanged = JSON.stringify(newHolidays) !== JSON.stringify(st.holidays || []) || newSkip !== !!st.skipWeekends;
     const newOwners = {};
     Object.keys(st.calcOwners || st.stageOwners || {}).sort().forEach(k => { const v = (st.calcOwners || st.stageOwners)[k]; if (v && !removeKeys.includes(k)) newOwners[k] = v; });
+    const concOf = (o) => { const r = {}; Object.keys(o || {}).sort().forEach(k => { if (o[k] && !removeKeys.includes(k)) r[k] = true; }); return r; };
+    const newConc = concOf(st.calcConcurrent || st.stageConcurrent);
+    const concChanged = JSON.stringify(newConc) !== JSON.stringify(concOf(st.stageConcurrent));
     const ownersChanged = JSON.stringify(newOwners) !== JSON.stringify(Object.keys(st.stageOwners || {}).sort().reduce((o, k) => { if (st.stageOwners[k]) o[k] = st.stageOwners[k]; return o; }, {}));
     if (!diffs.length) {
-      if (subsChanged || orderChanged || calChanged || ownersChanged) this.setState({ teamHolidaysSeen: teamHolidayKeys(), stageOwners: newOwners, calcOwners: null, holidays: newHolidays, skipWeekends: newSkip, calcHolidays: null, calcSkipWeekends: null, calculatorOpen: false, substages: newSubs, customStages: newCustomStages, amounts: newAmounts, units: newUnits, stageDateOverrides: newDateOverrides, calcSubstages: null, calcStages: null }, () => { this.persistProject(); runAlt(); });
-      else this.setState({ calculatorOpen: false, calcHolidays: null, calcSkipWeekends: null, calcOwners: null }, runAlt);
+      if (subsChanged || orderChanged || calChanged || ownersChanged || concChanged) this.setState({ teamHolidaysSeen: teamHolidayKeys(), stageConcurrent: newConc, calcConcurrent: null, stageOwners: newOwners, calcOwners: null, holidays: newHolidays, skipWeekends: newSkip, calcHolidays: null, calcSkipWeekends: null, calculatorOpen: false, substages: newSubs, customStages: newCustomStages, amounts: newAmounts, units: newUnits, stageDateOverrides: newDateOverrides, calcSubstages: null, calcStages: null }, () => { this.persistProject(); runAlt(); });
+      else this.setState({ calculatorOpen: false, calcHolidays: null, calcSkipWeekends: null, calcOwners: null, calcConcurrent: null }, runAlt);
       return;
     }
     this._persistAfterReason = true;
-    this.setState({ calculatorOpen: false, pendingDateChange: { amounts: newAmounts, units: newUnits, startOverrides: st.startOverrides, stageDateOverrides: newDateOverrides, removeKeys, customStages: newCustomStages, substages: newSubs, holidays: newHolidays, skipWeekends: newSkip, stageOwners: newOwners, diffs }, changeReasonText: prefill });
+    this.setState({ calculatorOpen: false, pendingDateChange: { amounts: newAmounts, units: newUnits, startOverrides: st.startOverrides, stageDateOverrides: newDateOverrides, removeKeys, customStages: newCustomStages, substages: newSubs, holidays: newHolidays, skipWeekends: newSkip, stageOwners: newOwners, stageConcurrent: newConc, diffs }, changeReasonText: prefill });
   };
   onOpenAltNew = () => this.setState(st => ({ altNameOpen: true, altNewOutside: true, altNotesDraft: '', altNameDraft: 'Alternative ' + (((st.altTimelines || []).length) + 1) }));
   onOpenAltName = () => this.setState(st => ({ altNameOpen: true, altNewOutside: false, altNotesDraft: '', altNameDraft: 'Alternative ' + (((st.altTimelines || []).length) + 1) }));
@@ -4345,7 +4366,7 @@ class Component extends DCLogic {
     if (!name) return;
     const { subs, stages } = this.altStagesFromCalc();
     const alt = { id: 'alt_' + Date.now().toString(36), name, notes: (st.altNotesDraft || '').trim(), calcSubstages: JSON.parse(JSON.stringify(subs)), holidays: st.calcHolidays || st.holidays || [], skipWeekends: st.calcSkipWeekends == null ? !!st.skipWeekends : !!st.calcSkipWeekends, createdAt: new Date().toISOString(), stages };
-    this.setState(x => ({ altTimelines: [...(x.altTimelines || []), alt], altEditId: null, altNameOpen: false, altNameDraft: '', altNotesDraft: '', calcExitConfirmOpen: false, calculatorOpen: false, calcStages: null, calcSubstages: null, calcRemoved: {}, calcStartOverrides: {} }), () => { this.persistProject(); if (st.altNewOutside && !st.calculatorOpen) this.onEditAlt(alt.id); });
+    this.setState(x => ({ altTimelines: [...(x.altTimelines || []), alt], altEditId: null, altNameOpen: false, altNameDraft: '', altNotesDraft: '', calcExitConfirmOpen: false, calculatorOpen: false, calcStages: null, calcSubstages: null, calcRemoved: {}, calcStartOverrides: {}, calcConcurrent: null }), () => { this.persistProject(); if (st.altNewOutside && !st.calculatorOpen) this.onEditAlt(alt.id); });
   };
   onAltOfficialCancel = () => this.setState({ altOfficialId: null });
   onAltOfficialConfirm = () => {
@@ -4554,7 +4575,7 @@ class Component extends DCLogic {
           subCountLabel: subList.length + ' sub-stage' + (subList.length === 1 ? '' : 's'),
           subExtended: !!s.extendedBySubs, subExtendedNote: s.extendedBySubs ? 'Extended by sub-stages (planned ' + s.ownDays + ' days)' : '',
           subRows: subList.map(x => { const k = x.owner && TEAM[x.owner] ? x.owner : ''; const pr = k && window.lpProfile ? window.lpProfile(k) : null; return { key: x.key, label: x.label, startLabel: fmtDate(x.start), endLabel: fmtDate(x.end), durationLabel: durLabel(x.amount, x.unit), ownerLabel: k ? ((pr && pr.name) || TEAM[k].name.split(' ')[0]) : '' }; }),
-          durationLabel: durLabel(s.amount, s.unit),
+          durationLabel: durLabel(s.amount, s.unit) + (s.concurrent ? ' \u00b7 concurrent' : ''),
           ...(() => { const oi = this.ownerInfo(s.key, s.start, s.end); return { ownerLabel: oi.ownerLabel, ownerColor: oi.ownerColor, ownerCur: oi.key ? 'pointer' : 'default', onAssignOwner: () => this.assignTo(oi.key, s.key) }; })(),
           ...(() => {
             // Status and the one action this stage offers right now.
@@ -5365,7 +5386,7 @@ class Component extends DCLogic {
       calcRows: (() => {
         const chain = this.getCalcChain(stagesComputed);
         const canRemove = chain.length > 1;
-        return chain.map(s => ({
+        return chain.map((s, idx) => ({
           canRemove, onRemove: () => this.onCalcRemoveStage(s.key),
           isNew: !!s.isNew, notNew: !s.isNew, onLabelChange: (e) => this.onCalcLabelChange(s.key, e.target.value),
           onAddAfter: () => this.onCalcAddStage(s.key),
@@ -5395,6 +5416,11 @@ class Component extends DCLogic {
           ...(() => { const hl = holidaysIn(s.start, s.end, calcCal); return { hasHoliday: hl.length > 0, holidayNote: holidayNote(hl) }; })(),
           subNote: s.extendedBySubs ? 'Sub-stages run ' + s.subDays + ' days, so ' + s.label + ' is extended from ' + s.ownDays + ' to ' + s.subDays + ' days.' : '',
           key: s.key, label: s.label, startValue: fmtISO(s.start), endValue: fmtISO(s.end),
+          // Two on/off options at the bottom of the card. Manual Date Input keeps the stage on its dates (a set start);
+          // Concurrent means the stage after this one does not wait for it.
+          showConc: idx < chain.length - 1, isConc: !!s.concurrent, isManual: !!(st.calcStartOverrides || {})[s.key], noop: () => {},
+          onToggleManual: () => this.setState(x => { const o = { ...(x.calcStartOverrides || {}) }; if (o[s.key]) delete o[s.key]; else o[s.key] = fmtISO(s.start); return { calcStartOverrides: o }; }),
+          onToggleConc: () => this.setState(x => { const o = { ...(x.calcConcurrent || x.stageConcurrent || {}) }; if (o[s.key]) delete o[s.key]; else o[s.key] = true; return { calcConcurrent: o }; }),
           ...(() => { const pk = this.ownerPicker(s.key); return { showOwner: !st.altEditId, ownerText: pk.text, ...this.ownerFeedbackAs('owner', pk.text), ownerOnChange: pk.onChange, ownerOnBlur: pk.onBlur, ownerOnKeyDown: pk.onKeyDown }; })(),
           amount: String(s.amount), unit: s.unit,
           onStartChange: (e) => this.onCalcStartChange(s.key, e.target.value),
