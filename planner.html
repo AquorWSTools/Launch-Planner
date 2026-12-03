@@ -1620,7 +1620,6 @@
             <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
               <span style="font-size:13px;font-weight:600;color:{{ alt.deltaColor }};background:var(--surface-sunken);padding:4px 10px;border-radius:var(--radius-pill);white-space:nowrap;">{{ alt.deltaLabel }}</span>
               <div data-png-skip="1" style="display:flex;align-items:center;gap:12px;">
-                <button onClick="{{ alt.onDelete }}" style="background:none;border:none;padding:0;font-size:13px;font-family:var(--font-body);color:var(--status-danger);cursor:pointer;">Delete</button>
                 <div style="position:relative;flex-shrink:0;">
                   <button onClick="{{ alt.onToggleMenu }}" title="Download" style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border-default);background:var(--surface-page);border-radius:var(--radius-sm);font-size:16px;line-height:1;letter-spacing:1px;color:var(--text-secondary);font-family:var(--font-body);cursor:pointer;">•••</button>
                   <sc-if value="{{ alt.menuOpen }}" hint-placeholder-val="{{ false }}">
@@ -1633,6 +1632,7 @@
                     </div>
                   </sc-if>
                 </div>
+                <button onClick="{{ alt.onDelete }}" title="Delete this alternative timeline" aria-label="Delete this alternative timeline" style="width:32px;height:32px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--status-danger);background:var(--surface-page);border-radius:var(--radius-sm);font-size:18px;line-height:1;color:var(--status-danger);cursor:pointer;padding:0;" style-hover="background:var(--status-danger);color:#fff;">×</button>
               </div>
             </div>
           </div>
@@ -5107,7 +5107,7 @@ class Component extends DCLogic {
       onProgSourceChange: (e) => this.setState({ progressSource: e.target.value === 'projected' ? null : e.target.value }),
       ...(progCompare ? { tlBarStart: cmp.start, tlBarEnd: cmp.end, tlBarSummary: 'Projected: ' + tlBar.summary + ' · ' + progAlt.name + ': ' + progBar.summary } : {}),
       progIsAlt: !!progAlt, progCompare, progSingle: !progCompare,
-      progCompareLabel: progCompare ? 'Comparing' : 'Compare with Projected',
+      progCompareLabel: progCompare ? 'Comparing' : 'Compare',
       progCompareBg: progCompare ? 'var(--text-primary)' : 'var(--surface-page)', progCompareColor: progCompare ? 'var(--surface-page)' : 'var(--text-primary)',
       onToggleProgCompare: () => this.setState(x => ({ progCompare: !x.progCompare })),
       cmpRows: cmp.rows, cmpHolidays: cmp.holidays, cmpShowToday: cmp.showToday, cmpTodayLeft: cmp.todayLeft,
@@ -5344,7 +5344,7 @@ class Component extends DCLogic {
           ...(() => { const on = !!(st.altNumericDates || {})[a.id]; return { cmpNumeric: on ? 'true' : 'false', cmpNumericTrack: on ? 'var(--water-blue)' : 'var(--neutral-300)', cmpNumericKnob: on ? '16px' : '2px' }; })(),
           open: !a.collapsed, openIcon: a.collapsed ? '\u25B8' : '\u25BE', openTitle: a.collapsed ? 'Expand' : 'Collapse',
           onToggleOpen: () => this.setState(x => ({ altTimelines: (x.altTimelines || []).map(y => y.id === a.id ? { ...y, collapsed: !y.collapsed } : y) }), () => this.persistProject()),
-          onToggleCmpNumeric: () => this.setState(x => ({ altNumericDates: { ...(x.altNumericDates || {}), [a.id]: !(x.altNumericDates || {})[a.id] } })), cmpToggleLabel: cmpOpen ? 'Hide comparison' : 'Compare with Projected',
+          onToggleCmpNumeric: () => this.setState(x => ({ altNumericDates: { ...(x.altNumericDates || {}), [a.id]: !(x.altNumericDates || {})[a.id] } })), cmpToggleLabel: cmpOpen ? 'Hide comparison' : 'Compare',
           onToggleCompare: () => this.setState(x => ({ altCompareOpen: { ...(x.altCompareOpen || {}), [a.id]: !(x.altCompareOpen || {})[a.id] } })),
           onCompareDownloadPng: () => this.capturePng(document.getElementById('lp-cmp-' + a.id), 'Projected Timeline vs ' + ((a.cmpTitle != null ? a.cmpTitle : a.name).trim() || a.name)),
           cmpTitle: a.cmpTitle != null ? a.cmpTitle : a.name,
