@@ -172,7 +172,7 @@
       <div onClick="{{ onToggleAddForm }}" style="position:absolute;inset:0;"></div>
       <div style="position:relative;width:100%;max-width:640px;max-height:calc(100vh - 48px);overflow-y:auto;border-radius:var(--radius-lg);">
       <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" hint-size="100%,auto">
-        <div style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);margin-bottom:16px;">New project</div>
+        <div style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);margin-bottom:16px;">New Project</div>
         <div style="display:flex;flex-direction:column;gap:16px;">
           <label style="display:flex;flex-direction:column;gap:6px;"><span style="font-size:13px;font-weight:600;color:var(--text-primary);">Project name</span><input value="{{ newName }}" onChange="{{ onNewNameChange }}" placeholder="New Product" style="box-sizing:border-box;font-family:var(--font-body);font-size:14px;padding:8px 10px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);background:#fff;outline:none;width:100%;font-size:15px;padding:10px 12px;"></label>
           <div style="display:flex;flex-direction:column;gap:6px;">
@@ -485,7 +485,7 @@
       <div style="display:flex;flex-direction:column;gap:16px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
           <div style="display:flex;flex-direction:column;gap:2px;">
-            <span style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">Visual timelines</span>
+            <span style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">Visual Timelines</span>
             <span style="font-size:13px;color:var(--text-secondary);">{{ visSummary }}</span>
             <sc-if value="{{ visHasError }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;font-weight:600;color:var(--status-danger);">{{ visError }}</span></sc-if>
           </div>
@@ -509,8 +509,7 @@
             <div onClick="{{ onSnapPickClose }}" style="position:absolute;inset:0;"></div>
             <div role="dialog" aria-label="Choose products for snapshot" style="position:relative;width:100%;max-width:480px;max-height:calc(100vh - 48px);display:flex;flex-direction:column;background:var(--surface-page);border-radius:var(--radius-lg);box-shadow:var(--shadow-card);overflow:hidden;">
               <div style="padding:20px 24px 12px;display:flex;flex-direction:column;gap:4px;">
-                <span style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">Snapshot products</span>
-                <span style="font-size:13px;color:var(--text-secondary);">Pick the active products to include in the snapshot.</span>
+                <span style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">Snapshot Products</span>
               </div>
               <div style="padding:0 24px 8px;display:flex;justify-content:space-between;align-items:center;gap:12px;">
                 <span style="font-size:13px;font-weight:600;color:var(--text-secondary);">{{ snapPickCountLabel }}</span>
@@ -672,7 +671,7 @@
       </div>
     </sc-if>
 
-    <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Dialog" open="{{ addSubOpen }}" onClose="{{ onCancelAddSub }}" title="Add sub-stage" hint-size="460px,320px">
+    <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Dialog" open="{{ addSubOpen }}" onClose="{{ onCancelAddSub }}" title="Add Sub-Stage" hint-size="460px,320px">
       <div style="color:var(--text-secondary);font-size:14px;margin-bottom:14px;">A full planner page nested under "{{ addSubParentName }}".</div>
       <div style="display:flex;flex-direction:column;gap:12px;">
         <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Input" label="Name" value="{{ subName }}" onChange="{{ onSubNameChange }}" hint-size="100%,64px"></x-import>
@@ -692,7 +691,7 @@
       </div>
     </x-import>
 
-    <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Dialog" open="{{ confirmDeleteOpen }}" onClose="{{ onCancelDelete }}" title="Delete project?" hint-size="440px,200px">
+    <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Dialog" open="{{ confirmDeleteOpen }}" onClose="{{ onCancelDelete }}" title="Delete Project?" hint-size="440px,200px">
       <div style="color:var(--text-secondary);font-size:14px;">Delete "{{ confirmDeleteName }}"? You can undo this right after, but it won't be recoverable once you leave the page.</div>
       <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
         <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="secondary" onClick="{{ onCancelDelete }}" hint-size="auto,40px">Cancel</x-import>
@@ -1550,11 +1549,11 @@ class Component extends DCLogic {
               const ci = cur ? stages.indexOf(cur) : -1;
               const nx = ci >= 0 ? stages.slice(ci + 1).find(x => !x.complete) : null;
               return { key: p.id, name: p.name,
-                next: nx ? lab(nx) : stages.length ? 'Launch' : '\u2014',
+                next: nx ? lab(nx) : stages.length ? 'Launch' : '-',
                 nextWhen: nx ? (nx.start < today ? 'Was due ' : 'Starts ') + nx.start.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : launchIso ? fmtDate(launchIso) : '',
                 stage: cur ? lab(cur) : stages.length ? 'Ready to launch' : 'Not planned',
                 launch: launchIso ? fmtDate(launchIso) : 'Not set',
-                days: (() => { if (dl === null) return '\u2014'; if (dl === 0) return 'Today'; const a = Math.abs(dl); const u = (n, w) => n + ' ' + w + (n === 1 ? '' : 's'); const t = a < 7 ? u(a, 'day') : a < 30 ? u(Math.floor(a / 7), 'week') : u(Math.floor(a / 30.44), 'month'); return dl > 0 ? t : t + ' over'; })(),
+                days: (() => { if (dl === null) return '-'; if (dl === 0) return 'Today'; const a = Math.abs(dl); const u = (n, w) => n + ' ' + w + (n === 1 ? '' : 's'); const t = a < 7 ? u(a, 'day') : a < 30 ? u(Math.floor(a / 7), 'week') : u(Math.floor(a / 30.44), 'month'); return dl > 0 ? t : t + ' over'; })(),
                 segs: stages.map((x, i) => {
                   const len = Math.max(1, diffDays(x.end, x.start) + 1);
                   const f = x.complete ? 100 : today < x.start ? 0 : Math.min(100, Math.round((diffDays(today, x.start) + 1) / len * 100));
@@ -1615,7 +1614,7 @@ class Component extends DCLogic {
         return { rows: g.rows, hasRows: g.rows.length > 0, noRows: g.rows.length === 0, ticks: g.ticks, chartWidth: g.chartWidth ? g.chartWidth + 'px' : '500px', nameColWidth: (g.nameColWidth || 220) + 'px', todayLeft: g.todayLeft, hasToday: !!g.todayLeft, legend: g.legend || [] };
       })(),
       searchQuery: st.searchQuery || '', onSearchChange: (e) => this.setState({ searchQuery: e.target.value }),
-      noProjectsLabel: q ? 'No projects match "' + st.searchQuery.trim() + '".' : st.viewTab === 'archived' ? 'No archived projects.' : st.viewTab === 'mine' ? (lpMemberFor(st.authUser && st.authUser.email) ? 'You are not the owner of any project or stage yet.' : 'Your account is not linked to a team member, so there is no work to show.') : st.viewTab === 'launched' ? 'No launched projects yet.' : 'No projects yet — click "+ Add project" to start one.',
+      noProjectsLabel: q ? 'No projects match "' + st.searchQuery.trim() + '".' : st.viewTab === 'archived' ? 'No archived projects.' : st.viewTab === 'mine' ? (lpMemberFor(st.authUser && st.authUser.email) ? 'You are not the owner of any project or stage yet.' : 'Your account is not linked to a team member, so there is no work to show.') : st.viewTab === 'launched' ? 'No launched projects yet.' : 'No projects yet. Click "+ Add project" to start one.',
       projectRows: sorted.map(p => {
         const badge = projectDeadlineBadge(p);
         return {

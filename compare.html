@@ -43,7 +43,7 @@
       <a href="index.html" style="font-size:14px;font-weight:600;text-decoration:none;">← All projects</a>
       <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;">
         <div>
-          <div style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h2-size);color:var(--text-primary);">Compare timelines</div>
+          <div style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h2-size);color:var(--text-primary);">Compare Timelines</div>
           <div style="font-size:14px;color:var(--text-secondary);margin-top:4px;">{{ subtitle }}</div>
         </div>
         <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
@@ -80,7 +80,7 @@
     <div style="background:var(--surface-page);border:1px solid var(--border-default);border-radius:var(--radius-lg);box-shadow:var(--shadow-card);overflow:hidden;">
         <div style="padding:16px 20px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--border-default);">
           <div style="display:flex;flex-direction:column;gap:2px;">
-            <span style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">Launch status</span>
+            <span style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">Launch Status</span>
             <span style="font-size:13px;color:var(--text-secondary);">{{ snapDateLabel }}</span>
           </div>
           <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--text-secondary);">
@@ -143,7 +143,6 @@
               </sc-for>
             </div>
           </div>
-          <div style="padding:10px 16px;font-size:12px;color:var(--text-secondary);">Stages are matched by name. Dates include actual start/end dates you've logged.</div>
         </div>
       </sc-if>
       <sc-if value="{{ isVisual }}" hint-placeholder-val="{{ true }}">
@@ -214,7 +213,7 @@
 
       <sc-if value="{{ showTable }}" hint-placeholder-val="{{ true }}">
         <div style="background:var(--surface-page);border:1px solid var(--border-default);border-radius:var(--radius-lg);box-shadow:var(--shadow-card);overflow:hidden;">
-          <div style="padding:14px 16px;border-bottom:1px solid var(--border-default);font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">Stage lengths</div>
+          <div style="padding:14px 16px;border-bottom:1px solid var(--border-default);font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">Stage Lengths</div>
           <div style="overflow-x:auto;">
             <div style="min-width:{{ tableMinWidth }};">
               <div style="display:grid;grid-template-columns:{{ tableCols }};background:var(--surface-sunken);border-bottom:1px solid var(--border-default);">
@@ -233,7 +232,6 @@
               </sc-for>
             </div>
           </div>
-          <div style="padding:10px 16px;font-size:12px;color:var(--text-secondary);">Longest length in each row is highlighted. Stages are matched by name.</div>
         </div>
       </sc-if>
     </div>
@@ -379,7 +377,7 @@ class Component extends DCLogic {
         widthPct: stages.length ? (total / totalDays * 100).toFixed(3) + '%' : '0%',
         endPct: stages.length ? pct(last.end, origin).toFixed(3) + '%' : '0%',
         spanTitle: stages.length ? dateLabel(first.start) + ' – ' + dateLabel(last.end) : '',
-        durLabel: stages.length ? fmtDur(total) : '—',
+        durLabel: stages.length ? fmtDur(total) : '-',
         onRemove: () => this.removeId(p.id),
       });
       if (!stages.length) rows.push({ isGroup: false, isStage: false, isEmpty: true, key: 'e' + p.id });
@@ -419,7 +417,7 @@ class Component extends DCLogic {
       x.stages.forEach(s => { const lbl = ((x.defs.find(d => d.key === s.key) || {}).label || s.key).trim(); if (!labelOrder.includes(lbl)) labelOrder.push(lbl); m[lbl] = (m[lbl] || 0) + diffDays(s.end, s.start); });
       return m;
     });
-    const mkCells = (vals, fmt) => { const mx = Math.max(...vals.filter(v => v != null)); return vals.map(v => ({ text: v == null ? '—' : fmt(v), color: v != null && vals.filter(q => q != null).length > 1 && v === mx ? 'var(--status-danger)' : 'var(--text-primary)' })); };
+    const mkCells = (vals, fmt) => { const mx = Math.max(...vals.filter(v => v != null)); return vals.map(v => ({ text: v == null ? '-' : fmt(v), color: v != null && vals.filter(q => q != null).length > 1 && v === mx ? 'var(--status-danger)' : 'var(--text-primary)' })); };
     const tableRows = labelOrder.map(lbl => ({ label: lbl, weight: 400, bg: 'var(--surface-page)', cells: mkCells(lenBy.map(m => m[lbl] ?? null), fmtDur) }));
     tableRows.push({ label: 'Total', weight: 700, bg: 'var(--surface-sunken)', cells: mkCells(withStages.map(x => diffDays(x.maxEnd, x.minStart)), fmtDur) });
     tableRows.push({ label: 'Launch', weight: 700, bg: 'var(--surface-sunken)', cells: withStages.map(x => ({ text: fmtDate(x.launch), color: 'var(--text-primary)' })) });
@@ -440,13 +438,13 @@ class Component extends DCLogic {
       label: lbl, weight: 400, bg: 'var(--surface-page)',
       cells: byLabel.map(m => {
         const v = m[lbl];
-        if (!v) return { main: '—', sub: '', subColor: 'var(--text-secondary)', subWeight: 400 };
+        if (!v) return { main: '-', sub: '', subColor: 'var(--text-secondary)', subWeight: 400 };
         const late = !v.complete && v.end < today;
         const range = (v.start.getFullYear() === v.end.getFullYear() ? short(v.start) : dateLabel(v.start)) + ' – ' + dateLabel(v.end);
         return { main: range, sub: fmtDur(diffDays(v.end, v.start)) + (v.complete ? ' · Complete' : late ? ' · Late' : ''), subColor: v.complete ? 'var(--status-success)' : late ? 'var(--status-danger)' : 'var(--text-secondary)', subWeight: v.complete || late ? 700 : 400 };
       }),
     }));
-    datesRows.unshift({ label: 'Project start', weight: 700, bg: 'var(--surface-sunken)', cells: items.map(x => ({ main: x.minStart ? dateLabel(x.minStart) : '—', sub: '', subColor: 'var(--text-secondary)', subWeight: 400 })) });
+    datesRows.unshift({ label: 'Project start', weight: 700, bg: 'var(--surface-sunken)', cells: items.map(x => ({ main: x.minStart ? dateLabel(x.minStart) : '-', sub: '', subColor: 'var(--text-secondary)', subWeight: 400 })) });
     datesRows.push({ label: 'Launch', weight: 700, bg: 'var(--surface-sunken)', cells: items.map(x => ({ main: fmtDate(x.launch) + (x.pusher ? ' ⚑' : ''), sub: x.minStart ? fmtDur(diffDays(x.maxEnd, x.minStart)) + ' total' : '', subColor: 'var(--text-secondary)', subWeight: 400 })) });
 
     const legendCount = Math.max(0, ...withStages.map(x => x.stages.length));
@@ -472,10 +470,10 @@ class Component extends DCLogic {
         pct: Math.round(segs.reduce((a, g) => a + g.len * g.f / 100, 0) / tot * 100) + '%',
         stage: cur ? lab(cur) : stages.length ? 'Ready to launch' : 'Not planned',
         stageOf: ci >= 0 ? 'Stage ' + (ci + 1) + ' of ' + stages.length : stages.length ? 'All ' + stages.length + ' stages done' : '',
-        next: nx ? lab(nx) : stages.length ? 'Launch' : '\u2014',
+        next: nx ? lab(nx) : stages.length ? 'Launch' : '-',
         nextWhen: nx ? (nx.start < today ? 'Was due ' : 'Starts ') + dateLabel(nx.start) : x.launch ? fmtDate(x.launch) : '',
         launch: x.launch ? fmtDate(x.launch) : 'Not set',
-        days: dl === null ? '\u2014' : dl === 0 ? 'Today' : dl > 0 ? lpSpan(dl) : lpSpan(dl) + ' over' };
+        days: dl === null ? '-' : dl === 0 ? 'Today' : dl > 0 ? lpSpan(dl) : lpSpan(dl) + ' over' };
     });
     const n = items.length;
     return {

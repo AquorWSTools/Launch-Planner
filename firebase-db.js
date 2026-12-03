@@ -38,7 +38,7 @@ export async function getIdToken() {
   return auth.currentUser ? auth.currentUser.getIdToken() : null;
 }
 
-// Firestore rejects `undefined` fields and can't store class instances —
+// Firestore rejects `undefined` fields and can't store class instances -
 // round-trip through JSON to get a plain, sanitized object.
 function sanitize(obj) {
   return JSON.parse(JSON.stringify(obj));

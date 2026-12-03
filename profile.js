@@ -226,8 +226,13 @@
     var email = (String(to || '').indexOf('@') >= 0 ? String(to) : to + '@' + LOGIN_DOMAIN).toLowerCase();
     var me = String((window.LP_USER && window.LP_USER.email) || '').toLowerCase();
     if (!to || !window.lpSlackOn() || email === me || !window.lpWants(email, kind)) return Promise.resolve({ ok: false, skipped: true });
-    return window.lpSlackReminder(email, text, o);
+    // Automatic notices say on screen whether they went out, so a failed one is never silent.
+    return window.lpSlackReminder(email, text, o).then(function (res) {
+      if (res && !res.skipped) { var n = lpFirstName(email); window.lpToast(res.ok ? n + ' was notified in Slack' : 'Slack notice to ' + n + ' was not sent: ' + (res.error || 'unknown error'), !res.ok); }
+      return res;
+    });
   };
+  function lpFirstName(email) { var pr = window.lpProfile ? window.lpProfile(email) : null; var n = (pr && pr.name) || String(email || '').split('@')[0]; n = String(n).trim().split(/\s+/)[0] || 'them'; return n.charAt(0).toUpperCase() + n.slice(1); }
   // The message itself. Use lpNotify, which checks the person's choices first.
   window.lpSlackReminder = function (to, text, o) {
     o = o || {};
@@ -239,9 +244,14 @@
   };
   // Small message that fades out, for "Sent to Slack" and its failures.
   window.lpToast = function (text, bad) {
-    var t = el('div', 'position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:200;max-width:calc(100vw - 32px);padding:10px 16px;border-radius:var(--radius-md);font-family:var(--font-body);font-size:14px;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,0.2);color:#fff;background:' + (bad ? '#A8483F' : '#1f2937') + ';', text);
-    t.setAttribute('role', 'status'); document.body.appendChild(t);
-    setTimeout(function () { t.remove(); }, bad ? 7000 : 3500);
+    // Messages stack in one corner so several sends in a row can all be read.
+    var box = document.getElementById('lp-toasts');
+    if (!box) { box = el('div', 'position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:300;display:flex;flex-direction:column;align-items:center;gap:8px;max-width:calc(100vw - 32px);pointer-events:none;'); box.id = 'lp-toasts'; document.body.appendChild(box); }
+    var t = el('div', 'display:flex;align-items:center;gap:10px;padding:10px 16px 10px 12px;border-radius:var(--radius-md);font-family:var(--font-body);font-size:14px;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,0.2);color:#fff;pointer-events:auto;background:' + (bad ? '#A8483F' : '#1E7B4B') + ';');
+    t.appendChild(el('span', 'flex-shrink:0;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,0.22);display:flex;align-items:center;justify-content:center;font-size:12px;line-height:1;', bad ? '!' : '\u2713'));
+    t.appendChild(el('span', '', text));
+    t.setAttribute('role', bad ? 'alert' : 'status'); box.appendChild(t);
+    setTimeout(function () { t.remove(); }, bad ? 8000 : 4000);
   };
 
   // Confirm-and-comment pop-up before anything is posted to the team channel.
@@ -258,7 +268,7 @@
     msg.placeholder = 'Add a message (optional)'; msg.setAttribute('aria-label', 'Message');
     if (o.defaultMessage) msg.value = o.defaultMessage;
     var toIn = el('input', 'box-sizing:border-box;width:100%;height:38px;padding:0 10px;border:1px solid var(--neutral-300);border-radius:var(--radius-sm);background:var(--surface-page);font-family:var(--font-body);font-size:14px;color:var(--text-primary);');
-    toIn.type = 'text'; toIn.placeholder = o.personOnly ? 'Type @name' : 'Team channel — or type @name to send to one person'; toIn.setAttribute('aria-label', 'Send to'); toIn.autocomplete = 'off'; toIn.spellcheck = false;
+    toIn.type = 'text'; toIn.placeholder = o.personOnly ? 'Type @name' : 'Team channel, or type @name to send to one person'; toIn.setAttribute('aria-label', 'Send to'); toIn.autocomplete = 'off'; toIn.spellcheck = false;
     var toLab = el('label', 'display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--text-primary);', 'Send to'); toLab.appendChild(toIn);
     var err = el('div', 'font-size:13px;color:var(--status-danger);');
     var actions = el('div', 'display:flex;justify-content:flex-end;gap:8px;');
@@ -304,8 +314,8 @@
       overlay.style.visibility = 'hidden';
       try { res = await o.send(msg.value.trim(), toEmail, pick ? pick.value : ''); } catch (e) { res = { ok: false, error: 'The picture could not be made.' }; }
       overlay.style.visibility = 'visible';
-      if (res && res.ok) { close(); window.lpToast(toEmail ? 'Sent in Slack' : 'Posted to Slack'); }
-      else { ok.disabled = false; cancel.disabled = false; setOk(); err.textContent = (res && res.error) || 'That could not be posted.'; }
+      if (res && res.ok) { close(); window.lpToast(toEmail ? 'Sent to ' + lpFirstName(toEmail) + ' in Slack' : 'Posted to the team channel in Slack'); }
+      else { ok.disabled = false; cancel.disabled = false; setOk(); err.textContent = (res && res.error) || 'That could not be posted.'; window.lpToast('Not sent in Slack: ' + err.textContent, true); }
     };
     setTimeout(function () { msg.focus(); }, 0);
   };
@@ -413,7 +423,7 @@
       return new Promise(function (resolve, reject) { var fr = new FileReader(); fr.onload = function () { resolve(String(fr.result)); }; fr.onerror = reject; fr.readAsDataURL(blob); });
     }));
   }
-  // The line that goes with a file by default, so the post says what it is: "Hose Reel Pro — Projected Timeline · Launch May 30, 2027".
+  // The line that goes with a file by default, so the post says what it is: "Hose Reel Pro - Projected Timeline · Launch May 30, 2027".
   // A project page publishes its product and launch date in window.LP_SLACK_CONTEXT; elsewhere the file name is used.
   window.lpSlackDefaultMessage = function (filename) {
     var c = window.LP_SLACK_CONTEXT || null;
@@ -425,10 +435,10 @@
       var rest = base.toLowerCase().indexOf(slug) === 0 ? base.slice(slug.length) : base.toLowerCase().indexOf(c.product.toLowerCase()) === 0 ? base.slice(c.product.length) : '';
       rest = words(rest.replace(/^[\s\-_]+/, ''));
       rest = rest ? rest.charAt(0).toUpperCase() + rest.slice(1) : '';
-      return c.product + (rest ? ' \u2014 ' + rest : '') + (c.launch ? ' \u00b7 Launch ' + c.launch : '');
+      return c.product + (rest ? ' - ' + rest : '') + (c.launch ? ' \u00b7 Launch ' + c.launch : '');
     }
     var parts = base.split(' - ');
-    return parts.length > 1 ? parts[0] + ' \u2014 ' + parts.slice(1).join(' - ') : words(base);
+    return parts.length > 1 ? parts[0] + ' - ' + parts.slice(1).join(' - ') : words(base);
   };
   // The "Send in Slack" pop-up for a file that is being prepared (reading is a promise of its data: URL).
   function openSend(filename, reading) {

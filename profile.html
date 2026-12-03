@@ -91,8 +91,7 @@
 
       <div style="display:flex;flex-direction:column;gap:12px;padding-top:20px;margin-top:20px;border-top:1px solid var(--border-default);">
         <div style="display:flex;flex-direction:column;gap:2px;">
-          <div style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">Slack notifications</div>
-          <div style="font-size:13px;color:var(--text-secondary);">Choose what the Launch Planner app may message you about in Slack. Everything is off until you switch it on.</div>
+          <div style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">Slack Notifications</div>
         </div>
         <sc-for list="{{ notifyRows }}" as="n" hint-placeholder-count="5">
           <button role="switch" aria-checked="{{ n.on }}" onClick="{{ n.onToggle }}" style="display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:10px 12px;border:1px solid var(--border-default);background:var(--surface-page);border-radius:var(--radius-sm);cursor:pointer;font-family:var(--font-body);text-align:left;">
@@ -108,8 +107,7 @@
       <div style="display:flex;flex-direction:column;gap:12px;padding-top:20px;margin-top:20px;border-top:1px solid var(--border-default);">
         <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;">
           <div style="display:flex;flex-direction:column;gap:2px;">
-            <div style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">Out of office</div>
-            <div style="font-size:13px;color:var(--text-secondary);">Dates you'll be away. Shown beside stages you own that overlap them.</div>
+            <div style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">Out of Office</div>
           </div>
           <button onClick="{{ onAddOoo }}" style="height:32px;padding:0 12px;border:1px solid var(--border-default);background:var(--surface-page);border-radius:var(--radius-sm);font-size:13px;font-weight:600;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;" style-hover="background:var(--surface-sunken);border-color:var(--neutral-600);">+ Add dates</button>
         </div>

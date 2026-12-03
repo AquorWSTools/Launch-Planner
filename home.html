@@ -190,7 +190,7 @@
     </x-import>
 
     <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" hint-size="100%,auto">
-      <div class="mw-title">Your stages</div>
+      <div class="mw-title">Your Stages</div>
       <sc-if value="{{ nowHas }}" hint-placeholder-val="{{ true }}">
         <div style="display:flex;align-items:center;gap:8px;margin:18px 0 10px;flex-wrap:wrap;">
           <sc-for list="{{ stagePills }}" as="x" hint-placeholder-count="3"><button onClick="{{ x.onClick }}" aria-pressed="{{ x.on }}" title="Show these" style="white-space:nowrap;padding:5px 12px;border-radius:var(--radius-pill);border:1.5px solid {{ x.border }};background:{{ x.bg }};color:{{ x.color }};font-family:var(--font-body);font-size:13px;cursor:pointer;"><strong style="font-weight:700;">{{ x.n }}</strong> {{ x.label }}</button></sc-for>
@@ -280,7 +280,7 @@
     </x-import>
 
     <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" hint-size="100%,auto">
-      <div class="mw-title" style="margin-bottom:12px;">Your projects</div>
+      <div class="mw-title" style="margin-bottom:12px;">Your Projects</div>
       <sc-if value="{{ projEmpty }}" hint-placeholder-val="{{ false }}">
         <div class="mw-empty">{{ projEmptyText }}</div>
       </sc-if>
@@ -308,7 +308,7 @@
     </x-import>
 
     <sc-if value="{{ hasUnowned }}" hint-placeholder-val="{{ false }}">
-      <div style="font-size:13px;color:var(--text-secondary);">{{ unownedNote }} Set stage owners on a project's Timeline tab and the project owner in its Team &amp; Status tab.</div>
+      <div style="font-size:13px;color:var(--text-secondary);">{{ unownedNote }}</div>
     </sc-if>
 
     </sc-if>
@@ -333,15 +333,15 @@
 // Keep in sync with TEAM in planner.html.
 const TEAM = {
   leif: { name: 'Leif Portmann-Bown', role: 'Product Designer' },
-  cameron: { name: 'Cameron Albright', role: 'Engineer — hose storage' },
-  ronan: { name: 'Ronan Kau', role: 'Engineer — hydrants & valves' },
+  cameron: { name: 'Cameron Albright', role: 'Engineer - hose storage' },
+  ronan: { name: 'Ronan Kau', role: 'Engineer - hydrants & valves' },
   bailey: { name: 'Bailey Dickey', role: 'PM' },
   kamil: { name: 'Kamil', role: 'Manager' },
   megan: { name: 'Megan', role: 'Marketing' },
-  elizabeth: { name: 'Elizabeth', role: 'Marketing — copy & proofing' },
+  elizabeth: { name: 'Elizabeth', role: 'Marketing - copy & proofing' },
   madison: { name: 'Madison', role: 'Product ops' },
   vanity: { name: 'Vanity', role: 'Marketing' },
-  phoebe: { name: 'Phoebe', role: 'Leadership — sales channels' },
+  phoebe: { name: 'Phoebe', role: 'Leadership - sales channels' },
   aiyoko: { name: 'Aiyoko', role: 'Marketing Manager' },
 };
 function lpHomeIsMyWork() { try { return localStorage.getItem('lp-home') === 'mywork'; } catch (e) { return false; } }
@@ -729,7 +729,7 @@ class Component extends DCLogic {
       })(),
       onToggleRemMore: () => this.setState(o => ({ remShowAll: !o.remShowAll })),
       ...(() => { const m = st.reminders.find(x => x.id === st.confirmRem), ct = st.confirmTask; return { confirmOpen: !!m || !!ct, confirmText: ct ? ct.text : m ? m.text : '',
-        confirmTitle: ct ? 'Mark this task completed?' : 'Mark this reminder completed?',
+        confirmTitle: ct ? 'Mark This Task Completed?' : 'Mark This Reminder Completed?',
         confirmNote: ct ? 'It will be ticked off on ' + ct.project + '\u2019s checklist.' : m && m.projectId ? 'It will leave this list and be recorded on ' + (m.projectName || 'its project') + '\u2019s Team & Status tab.' : 'It will leave this list.',
         onCancelComplete: this.onCancelComplete, onConfirmComplete: this.onConfirmComplete }; })(),
       // Your stages: count pills (click to filter), and only the first two shown until "Show more".

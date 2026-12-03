@@ -133,27 +133,13 @@
     </div>
   </div>
 
-  <div style="max-width:1280px;margin:0 auto;padding:20px 32px 0;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--neutral-300);">
+  <div style="max-width:1280px;margin:0 auto;padding:20px 32px 0;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;">
     <div style="flex:1;min-width:280px;">
       <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Tabs" tabs="{{ tabItems }}" active="{{ tab }}" onChange="{{ onTabChange }}" hint-size="100%,44px" style="border-bottom:none;"></x-import>
     </div>
-    <sc-if value="{{ isTimelineTab }}" hint-placeholder-val="{{ true }}">
-      <div style="position:relative;flex-shrink:0;margin-bottom:8px;">
-        <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="secondary" size="sm" onClick="{{ onToggleExportMenu }}" hint-size="auto,32px"><span style="white-space:nowrap;">Export project plan <span style="margin-left:6px;">▾</span></span></x-import>
-        <sc-if value="{{ exportMenuOpen }}" hint-placeholder-val="{{ false }}">
-          <div style="position:absolute;right:0;top:40px;background:var(--surface-page);border:1px solid var(--border-default);border-radius:var(--radius-md);box-shadow:0 4px 16px rgba(0,0,0,0.12);min-width:170px;z-index:20;overflow:hidden;">
-            <button onClick="{{ onExportAllClick }}" style="display:block;width:100%;text-align:left;padding:10px 14px;border:none;background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">Download CSV</button>
-            <button onClick="{{ onExportPdfClick }}" style="display:block;width:100%;text-align:left;padding:10px 14px;border:none;border-top:1px solid var(--border-default);background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">Download PDF</button>
-            <div data-slack-send="1" style="padding:10px 14px 4px;border-top:1px solid var(--border-default);font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">Send in Slack</div>
-            <button onClick="{{ onExportAllClick }}" data-slack-send="1" style="display:block;width:100%;text-align:left;padding:8px 14px 8px 22px;border:none;background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">CSV spreadsheet</button>
-            <button onClick="{{ onExportPdfClick }}" data-slack-send="1" style="display:block;width:100%;text-align:left;padding:8px 14px 8px 22px;border:none;background:none;font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;">PDF document</button>
-          </div>
-        </sc-if>
-      </div>
-    </sc-if>
   </div>
 
-  <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Dialog" open="{{ confirmNoteOpen }}" onClose="{{ onCancelDeleteNote }}" title="Delete note?" hint-size="440px,220px">
+  <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Dialog" open="{{ confirmNoteOpen }}" onClose="{{ onCancelDeleteNote }}" title="Delete Note?" hint-size="440px,220px">
     <div style="color:var(--text-secondary);font-size:14px;">Are you sure you want to delete this note from {{ confirmNoteStage }}? This can't be undone.</div>
     <div style="margin-top:12px;padding:10px 12px;background:var(--surface-sunken);border-radius:var(--radius-md);font-size:13px;color:var(--text-primary);">{{ confirmNoteText }}</div>
     <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
@@ -204,7 +190,7 @@
         <sc-if value="{{ isSubStage }}" hint-placeholder-val="{{ false }}">
           <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border-default);display:flex;flex-direction:column;gap:12px;">
             <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-              <div style="font-size:13px;font-weight:600;color:var(--text-primary);">Primary launch influence</div>
+              <div style="font-size:13px;font-weight:600;color:var(--text-primary);">Primary Launch Influence</div>
               <span style="font-size:13px;color:var(--text-secondary);">Sub-stage of <a href="{{ parentHref }}" style="font-weight:600;">{{ parentName }}</a></span>
             </div>
             <div style="display:flex;gap:10px;flex-wrap:wrap;">
@@ -239,7 +225,6 @@
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
           <div>
             <div style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">Launch Status</div>
-            <div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">Mark the project as launched once it is live. This adds the Post-Launch tab.</div>
           </div>
           <div style="display:flex;gap:8px;align-items:center;">
             <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="{{ launchToggleVariant }}" size="sm" onClick="{{ onToggleLaunched }}" hint-size="auto,32px"><span style="white-space:nowrap;">{{ launchToggleLabel }}</span></x-import>
@@ -248,7 +233,7 @@
         </div>
       </x-import>
       <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" hint-size="100%,auto">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;"><div><div style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">Owners</div><div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">Who runs this project and who each stage is handed to. Shown on each person's My Work page. Type @ and a name for the project owner, e.g. @leif.</div></div><span style="font-size:13px;color:var(--text-secondary);background:var(--surface-sunken);padding:4px 10px;border-radius:var(--radius-pill);white-space:nowrap;">{{ ownersStat }}</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;"><div><div style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">Owners</div></div><span style="font-size:13px;color:var(--text-secondary);background:var(--surface-sunken);padding:4px 10px;border-radius:var(--radius-pill);white-space:nowrap;">{{ ownersStat }}</span></div>
         <div style="margin-top:18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;">
           <label style="display:flex;flex-direction:column;gap:6px;min-width:0;"><span style="font-size:13px;font-weight:600;color:var(--text-primary);">Project owner</span>
             <input value="{{ projectOwnerText }}" onChange="{{ onProjectOwnerChange }}" onBlur="{{ onProjectOwnerBlur }}" onKeyDown="{{ onProjectOwnerKeyDown }}" placeholder="{{ projectOwnerPlaceholder }}" aria-label="Project owner" autocomplete="off" spellcheck="false" style="width:100%;box-sizing:border-box;font-family:var(--font-body);font-size:15px;padding:10px 12px;border-radius:var(--radius-md);border:1px solid {{ projectOwnerBorder }};background:#fff;color:var(--text-primary);outline:none;" style-focus="border-color:var(--water-blue);box-shadow:var(--focus-ring);"><sc-if value="{{ projectOwnerHint }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:600;line-height:1.3;color:{{ projectOwnerHintColor }};">{{ projectOwnerHint }}</span></sc-if>
@@ -257,7 +242,7 @@
             <button onClick="{{ onAssignProjectOwner }}" style="align-self:start;margin-top:26px;justify-self:start;box-sizing:border-box;height:38px;padding:0 14px;border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--surface-page);font-family:var(--font-body);font-size:13px;font-weight:600;color:var(--text-primary);cursor:pointer;white-space:nowrap;" style-hover="border-color:var(--water-blue);color:var(--water-blue);">{{ assignProjectOwnerLabel }}</button>
           </sc-if>
         </div>
-        <div style="display:flex;flex-direction:column;gap:14px;padding-top:20px;margin-top:20px;border-top:1px solid var(--border-default);"><div style="display:flex;flex-direction:column;gap:2px;"><div style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">Stage owners</div><div style="font-size:13px;color:var(--text-secondary);">Set in Edit Timeline on the Timeline tab. A stage left blank belongs to the project owner.</div></div>
+        <div style="display:flex;flex-direction:column;gap:14px;padding-top:20px;margin-top:20px;border-top:1px solid var(--border-default);"><div style="display:flex;flex-direction:column;gap:2px;"><div style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">Stage Owners</div></div>
           <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;">
             <sc-for list="{{ stageOwnerRows }}" as="row" hint-placeholder-count="6">
               <div style="display:flex;flex-direction:column;gap:3px;min-width:0;"><span style="font-size:13px;font-weight:600;color:var(--text-primary);">{{ row.label }}</span><span onClick="{{ row.onAssignOwner }}" title="Assign a reminder or task" style="font-size:15px;color:{{ row.ownerColor }};cursor:{{ row.ownerCur }};text-decoration:underline dotted;text-underline-offset:3px;align-self:flex-start;">{{ row.ownerLabel }}</span><span style="font-size:12px;color:var(--text-secondary);">{{ row.rangeLabel }}</span></div>
@@ -271,7 +256,6 @@
 
       <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" hint-size="100%,auto">
         <div style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">Reminders &amp; Due Dates</div>
-        <div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">A record of reminders completed for this project and of due dates that were moved, from people's dashboards.</div>
         <div style="display:flex;flex-direction:column;gap:10px;padding-top:18px;margin-top:18px;border-top:1px solid var(--border-default);">
           <div style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">{{ reminderLogTitle }}</div>
           <sc-if value="{{ reminderLogEmpty }}" hint-placeholder-val="{{ false }}"><div style="font-size:14px;color:var(--text-secondary);">No reminders have been completed for this project yet.</div></sc-if>
@@ -294,7 +278,7 @@
     <div style="max-width:1280px;margin:0 auto;padding:16px 32px 0;display:flex;flex-direction:column;gap:16px;">
 
       <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" hint-size="100%,auto">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;"><div><div style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">Listing Information</div><div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">What customers, sales, and support see.</div></div><span style="font-size:13px;color:var(--text-secondary);background:var(--surface-sunken);padding:4px 10px;border-radius:var(--radius-pill);white-space:nowrap;">{{ customerFilesStat }}</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;"><div><div style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">Listing Information</div></div><span style="font-size:13px;color:var(--text-secondary);background:var(--surface-sunken);padding:4px 10px;border-radius:var(--radius-pill);white-space:nowrap;">{{ customerFilesStat }}</span></div>
 <sc-for list="{{ listingStepSlots }}" as="slot" hint-placeholder-count="1">
   <sc-if value="{{ slot.hasSteps }}" hint-placeholder-val="{{ false }}">
     <div data-doc-steps="1" style="display:flex;flex-direction:column;gap:8px;margin-top:14px;padding:10px 14px;border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--surface-page);">
@@ -384,7 +368,7 @@
       </x-import>
 
       <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" hint-size="100%,auto">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;"><div><div style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">Packaging Information</div><div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">Packaging details are filled in on the Notion template and linked here with the supporting files.</div></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span style="font-size:13px;color:var(--text-secondary);background:var(--surface-sunken);padding:4px 10px;border-radius:var(--radius-pill);white-space:nowrap;">{{ packagingFilesStat }}</span><button onClick="{{ onEmailPackaging }}" title="Opens a draft in your email app" style="display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--border-default);background:var(--surface-page);border-radius:var(--radius-sm);font-size:13px;font-weight:600;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;" style-hover="background:var(--surface-sunken);border-color:var(--neutral-600);">Export as email</button><button data-slack-send="1" onClick="{{ onSlackPackaging }}" title="Sends the packaging brief to Slack as a text file" style="display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--border-default);background:var(--surface-page);border-radius:var(--radius-sm);font-size:13px;font-weight:600;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;" style-hover="background:var(--surface-sunken);border-color:var(--neutral-600);">Send in Slack</button><button onClick="{{ onCopyPackaging }}" title="Copies the packaging brief as text, e.g. to paste in Slack" style="display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--border-default);background:var(--surface-page);border-radius:var(--radius-sm);font-size:13px;font-weight:600;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;" style-hover="background:var(--surface-sunken);border-color:var(--neutral-600);">{{ pkCopyLabel }}</button></div></div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;"><div><div style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">Packaging Information</div></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span style="font-size:13px;color:var(--text-secondary);background:var(--surface-sunken);padding:4px 10px;border-radius:var(--radius-pill);white-space:nowrap;">{{ packagingFilesStat }}</span><button onClick="{{ onEmailPackaging }}" title="Opens a draft in your email app" style="display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--border-default);background:var(--surface-page);border-radius:var(--radius-sm);font-size:13px;font-weight:600;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;" style-hover="background:var(--surface-sunken);border-color:var(--neutral-600);">Export as email</button><button data-slack-send="1" onClick="{{ onSlackPackaging }}" title="Sends the packaging brief to Slack as a text file" style="display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--border-default);background:var(--surface-page);border-radius:var(--radius-sm);font-size:13px;font-weight:600;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;" style-hover="background:var(--surface-sunken);border-color:var(--neutral-600);">Send in Slack</button><button onClick="{{ onCopyPackaging }}" title="Copies the packaging brief as text, e.g. to paste in Slack" style="display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--border-default);background:var(--surface-page);border-radius:var(--radius-sm);font-size:13px;font-weight:600;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;" style-hover="background:var(--surface-sunken);border-color:var(--neutral-600);">{{ pkCopyLabel }}</button></div></div>
 <sc-for list="{{ packagingStepSlots }}" as="slot" hint-placeholder-count="1">
   <sc-if value="{{ slot.hasSteps }}" hint-placeholder-val="{{ false }}">
     <div data-doc-steps="1" style="display:flex;flex-direction:column;gap:8px;margin-top:14px;padding:10px 14px;border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--surface-page);">
@@ -407,7 +391,7 @@
     </div>
   </sc-if>
 </sc-for>
-        <div style="display:flex;flex-direction:column;gap:14px;margin-top:18px;"><div style="display:flex;flex-direction:column;gap:2px;"><div style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">Included documentation</div><div style="font-size:13px;color:var(--text-secondary);">Linked from AWS, Google Drive, OneDrive or Notion. Inserts can hold several named files.</div></div>
+        <div style="display:flex;flex-direction:column;gap:14px;margin-top:18px;"><div style="display:flex;flex-direction:column;gap:2px;"><div style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">Included Documentation</div></div>
           <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px;">
 <sc-for list="{{ packagingDocSlots }}" as="slot" hint-placeholder-count="3">
 <div style="border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--surface-page);padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-width:0;">
@@ -476,17 +460,17 @@
       </x-import>
 
       <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" hint-size="100%,auto">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;"><div><div style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">Design &amp; Manufacturer Information</div><div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">Internal — engineering, sourcing, and supply chain.</div></div><span style="font-size:13px;color:var(--text-secondary);background:var(--surface-sunken);padding:4px 10px;border-radius:var(--radius-pill);white-space:nowrap;">{{ designFilesStat }}</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;"><div><div style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">Design &amp; Manufacturer Information</div></div><span style="font-size:13px;color:var(--text-secondary);background:var(--surface-sunken);padding:4px 10px;border-radius:var(--radius-pill);white-space:nowrap;">{{ designFilesStat }}</span></div>
         <div style="margin-top:18px;display:flex;flex-direction:column;gap:14px;">
           <div style="display:flex;flex-direction:column;gap:10px;min-width:0;">
-            <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;"><div style="display:flex;flex-direction:column;gap:2px;"><div style="font-size:13px;font-weight:600;color:var(--text-primary);">Manufacturers</div><div style="font-size:13px;color:var(--text-secondary);">Each manufacturer and what they are working on.</div></div><button onClick="{{ onAddOtherMfr }}" style="display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--border-default);background:var(--surface-page);border-radius:var(--radius-sm);font-size:13px;font-weight:600;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;" style-hover="background:var(--surface-sunken);border-color:var(--neutral-600);">+ Add new</button></div>
+            <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;"><div style="display:flex;flex-direction:column;gap:2px;"><div style="font-size:13px;font-weight:600;color:var(--text-primary);">Manufacturers</div></div><button onClick="{{ onAddOtherMfr }}" style="display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--border-default);background:var(--surface-page);border-radius:var(--radius-sm);font-size:13px;font-weight:600;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;" style-hover="background:var(--surface-sunken);border-color:var(--neutral-600);">+ Add new</button></div>
             <sc-if value="{{ otherMfrRowsEmpty }}" hint-placeholder-val="{{ true }}"><div style="font-size:13px;color:var(--text-secondary);padding:12px 14px;border:1px dashed var(--neutral-300);border-radius:var(--radius-md);">No manufacturers yet.</div></sc-if>
             <sc-for list="{{ otherMfrRows }}" as="row" hint-placeholder-count="0">
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><input value="{{ row.name }}" onChange="{{ row.on_name }}" placeholder="Manufacturer name" aria-label="Manufacturer name" style="width:100%;box-sizing:border-box;font-family:var(--font-body);font-size:15px;padding:10px 12px;border-radius:var(--radius-md);border:1px solid var(--neutral-300);background:#fff;color:var(--text-primary);outline:none;flex:1 1 180px;min-width:0;" style-focus="border-color:var(--water-blue);box-shadow:var(--focus-ring);"><input value="{{ row.work }}" onChange="{{ row.on_work }}" placeholder="Description, e.g. main assembly, packaging inserts" aria-label="Description" style="width:100%;box-sizing:border-box;font-family:var(--font-body);font-size:15px;padding:10px 12px;border-radius:var(--radius-md);border:1px solid var(--neutral-300);background:#fff;color:var(--text-primary);outline:none;flex:2 1 260px;min-width:0;" style-focus="border-color:var(--water-blue);box-shadow:var(--focus-ring);"><button onClick="{{ row.onRemove }}" title="Remove" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);font-size:18px;line-height:1;color:var(--text-secondary);cursor:pointer;font-family:var(--font-body);" style-hover="background:#fdecea;color:var(--status-danger);">×</button></div>
             </sc-for>
           </div>
         </div>
-        <div style="display:flex;flex-direction:column;gap:14px;padding-top:20px;margin-top:20px;border-top:1px solid var(--border-default);"><div style="display:flex;flex-direction:column;gap:2px;"><div style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">Design &amp; testing files</div><div style="font-size:13px;color:var(--text-secondary);">Linked from AWS, Google Drive, OneDrive or Notion.</div></div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px;">
+        <div style="display:flex;flex-direction:column;gap:14px;padding-top:20px;margin-top:20px;border-top:1px solid var(--border-default);"><div style="display:flex;flex-direction:column;gap:2px;"><div style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">Design &amp; Testing Files</div></div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px;">
 <sc-for list="{{ designSlots }}" as="slot" hint-placeholder-count="2">
 <div style="border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--surface-page);padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-width:0;">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
@@ -677,7 +661,7 @@
 
       <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" hint-size="100%,auto">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
-          <div><div style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">File Repository</div><div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">Everything else for this product — name and tag files to keep them findable.</div></div>
+          <div><div style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">File Repository</div></div>
           <div style="position:relative;display:flex;gap:6px;">
             <button onClick="{{ repoSlot.onToggleNew }}" style="display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--border-default);background:var(--surface-page);border-radius:var(--radius-sm);font-size:13px;font-weight:600;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;" style-hover="background:var(--surface-sunken);border-color:var(--neutral-600);">+ New <span style="font-size:10px;color:var(--text-secondary);">▾</span></button>
             <button onClick="{{ repoSlot.onConnect }}" style="display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--border-default);background:var(--surface-page);border-radius:var(--radius-sm);font-size:13px;font-weight:600;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;" style-hover="background:var(--surface-sunken);border-color:var(--neutral-600);">Connect file</button>
@@ -819,7 +803,6 @@
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
           <div>
             <div style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">To-Do List</div>
-            <div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">The tasks for this project, by stage. Reword, add or remove them as plans change; each stage owner sees their stage's tasks on their dashboard.</div>
           </div>
           <div style="display:flex;align-items:center;gap:12px;">
             <span style="font-size:13px;color:var(--text-secondary);white-space:nowrap;">{{ todoStat }}</span>
@@ -913,8 +896,8 @@
           <div style="padding:6px 8px 10px;"><div style="display:flex;align-items:center;gap:6px;"><span style="font-size:15px;color:var(--text-secondary);">$</span><input value="{{ pricingCogs }}" onChange="{{ onPricingCogsChange }}" style="width:100%;box-sizing:border-box;font-family:var(--font-body);font-size:15px;padding:12px 14px;border-radius:var(--radius-md);border:1px solid var(--neutral-300);color:var(--text-primary);outline:none;"></div></div>
           <div style="padding:6px 8px 10px;"><div style="display:flex;align-items:center;gap:6px;"><span style="font-size:15px;color:var(--text-secondary);">$</span><input value="{{ pricingSell }}" onChange="{{ onPricingSellChange }}" style="width:100%;box-sizing:border-box;font-family:var(--font-body);font-size:15px;padding:12px 14px;border-radius:var(--radius-md);border:1px solid var(--neutral-300);color:var(--text-primary);outline:none;"></div></div>
           <div style="padding:6px 8px 10px;"><div style="display:flex;align-items:center;gap:6px;"><span style="font-size:15px;color:var(--text-secondary);">$</span><input value="{{ pricingMsrp }}" onChange="{{ onPricingMsrpChange }}" style="width:100%;box-sizing:border-box;font-family:var(--font-body);font-size:15px;padding:12px 14px;border-radius:var(--radius-md);border:1px solid var(--neutral-300);color:var(--text-primary);outline:none;"></div></div>
-          <div style="padding:6px 8px 10px;"><input value="{{ pricingUnitsPerMo }}" onChange="{{ onPricingUnitsPerMoChange }}" placeholder="—" style="width:100%;box-sizing:border-box;font-family:var(--font-body);font-size:15px;padding:12px 14px;border-radius:var(--radius-md);border:1px solid var(--neutral-300);color:var(--text-primary);outline:none;"></div>
-          <div style="padding:6px 8px 10px;"><input value="{{ pricingMoq }}" onChange="{{ onPricingMoqChange }}" placeholder="—" style="width:100%;box-sizing:border-box;font-family:var(--font-body);font-size:15px;padding:12px 14px;border-radius:var(--radius-md);border:1px solid var(--neutral-300);color:var(--text-primary);outline:none;"></div>
+          <div style="padding:6px 8px 10px;"><input value="{{ pricingUnitsPerMo }}" onChange="{{ onPricingUnitsPerMoChange }}" placeholder="-" style="width:100%;box-sizing:border-box;font-family:var(--font-body);font-size:15px;padding:12px 14px;border-radius:var(--radius-md);border:1px solid var(--neutral-300);color:var(--text-primary);outline:none;"></div>
+          <div style="padding:6px 8px 10px;"><input value="{{ pricingMoq }}" onChange="{{ onPricingMoqChange }}" placeholder="-" style="width:100%;box-sizing:border-box;font-family:var(--font-body);font-size:15px;padding:12px 14px;border-radius:var(--radius-md);border:1px solid var(--neutral-300);color:var(--text-primary);outline:none;"></div>
         </div>
         </div>
         <div style="display:flex;justify-content:flex-end;margin-top:16px;">
@@ -926,7 +909,6 @@
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
           <div>
             <div style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">Channel Pricing &amp; Volume Calculator</div>
-            <div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">Defaults to the COGS and MSRP from Product Costing &amp; Sourcing above — edit here to model scenarios without changing that card.</div>
           </div>
           <div style="position:relative;flex-shrink:0;">
             <button onClick="{{ onTogglePricingCalcMenu }}" title="Download" style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border-default);background:var(--surface-page);border-radius:var(--radius-sm);font-size:16px;line-height:1;letter-spacing:1px;color:var(--text-secondary);font-family:var(--font-body);cursor:pointer;">•••</button>
@@ -1067,8 +1049,7 @@
       </div>
 
       <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" hint-size="100%,auto">
-        <div style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">Financials — {{ postLaunchCpLabel }}</div>
-        <div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">Compared against the yearly volume &amp; pricing saved with this project, prorated to this checkpoint.</div>
+        <div style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">Financials - {{ postLaunchCpLabel }}</div>
         <div style="display:flex;justify-content:flex-end;margin-top:12px;">
           <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="secondary" size="sm" onClick="{{ onTogglePostLaunchPaste }}" hint-size="auto,32px"><span style="white-space:nowrap;">Paste from CSV</span></x-import>
         </div>
@@ -1103,13 +1084,13 @@
       </x-import>
 
       <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" hint-size="100%,auto">
-        <div style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">Customer Feedback — {{ postLaunchCpLabel }}</div>
+        <div style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">Customer Feedback - {{ postLaunchCpLabel }}</div>
         <textarea value="{{ postLaunchFeedback }}" onChange="{{ onPostLaunchFeedbackChange }}" rows="4" placeholder="Notes on reviews, support tickets, sentiment, standout quotes…" style="width:100%;box-sizing:border-box;margin-top:12px;font-family:var(--font-body);font-size:14px;padding:12px 14px;border-radius:var(--radius-md);border:1px solid var(--neutral-300);color:var(--text-primary);outline:none;resize:vertical;"></textarea>
       </x-import>
 
       <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" hint-size="100%,auto">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-          <div style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">Troubleshooting — {{ postLaunchCpLabel }}</div>
+          <div style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">Troubleshooting - {{ postLaunchCpLabel }}</div>
           <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="secondary" size="sm" onClick="{{ onAddPostLaunchIssue }}" hint-size="auto,32px">+ Log issue</x-import>
         </div>
         <sc-if value="{{ hasPostLaunchIssues }}" hint-placeholder-val="{{ false }}">
@@ -1246,7 +1227,9 @@
         <div id="lp-projected-tl-head" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
           <div style="display:flex;flex-direction:column;gap:4px;">
             <div style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">Projected Timeline</div>
-            <div style="font-size:13px;color:var(--text-secondary);">{{ timelineVersionSummary }}</div>
+            <sc-if value="{{ timelineNeverUpdated }}" hint-placeholder-val="{{ true }}">
+              <div style="font-size:13px;color:var(--text-secondary);">{{ timelineVersionSummary }}</div>
+            </sc-if>
             <sc-if value="{{ hasCalendarRules }}" hint-placeholder-val="{{ false }}">
               <span style="font-size:12px;font-weight:600;color:var(--text-secondary);background:var(--surface-sunken);padding:3px 8px;border-radius:var(--radius-pill);align-self:flex-start;">{{ calendarSummary }}</span>
             </sc-if>
@@ -1432,14 +1415,14 @@
             <label style="display:flex;flex-direction:column;gap:6px;"><span style="font-size:13px;font-weight:600;color:var(--text-primary);">Timeline Description</span><textarea value="{{ altEditNotes }}" onChange="{{ onAltEditNotesChange }}" placeholder="What's different about this scenario, and when would you use it?" style="width:100%;box-sizing:border-box;font-family:var(--font-body);font-size:14px;padding:10px 12px;border-radius:var(--radius-md);border:1px solid var(--neutral-300);background:#fff;color:var(--text-primary);outline:none;min-height:72px;resize:vertical;line-height:1.5;" style-focus="border-color:var(--water-blue);box-shadow:var(--focus-ring);"></textarea></label>
           </div>
         </sc-if>
-        <div style="font-size:13px;color:var(--text-secondary);margin:14px 0 12px;">Change any stage's start date or duration — later stages shift to follow.</div>
+        <div style="font-size:13px;color:var(--text-secondary);margin:14px 0 12px;">Change any stage's start date or duration, and later stages shift to follow.</div>
         <div style="margin-bottom:16px;padding:14px 16px;border:1px solid var(--neutral-300);border-radius:var(--radius-md);background:var(--surface-sunken);display:flex;flex-direction:column;gap:12px;">
           <div style="display:flex;flex-direction:column;gap:2px;">
             <span style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">Holiday and Weekend Logic</span>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--neutral-300);border-bottom:1px solid var(--neutral-300);">
             <div style="display:flex;flex-direction:column;gap:2px;">
-              <span style="font-size:15px;font-weight:700;color:var(--text-primary);">Skip weekends?</span>
+              <span style="font-size:15px;font-weight:700;color:var(--text-primary);">Skip Weekends?</span>
               <span style="font-size:13px;color:var(--text-secondary);">Saturdays and Sundays won't count toward any stage.</span>
             </div>
             <div style="display:flex;border:1px solid var(--neutral-300);border-radius:var(--radius-sm);overflow:hidden;background:#fff;">
@@ -1566,7 +1549,7 @@
         </div>
         <sc-if value="{{ hasCalcRemoved }}" hint-placeholder-val="{{ false }}">
           <div style="margin-top:12px;display:flex;flex-direction:column;gap:6px;padding:10px 12px;background:var(--surface-sunken);border-radius:var(--radius-md);">
-            <div style="font-size:12px;color:var(--text-secondary);">Deleted on save — later stages move up</div>
+            <div style="font-size:12px;color:var(--text-secondary);">Deleted on save. Later stages move up</div>
             <sc-for list="{{ calcRemovedRows }}" as="rm" hint-placeholder-count="1">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
                 <span style="font-size:14px;color:var(--text-primary);text-decoration:line-through;">{{ rm.label }}</span>
@@ -1579,8 +1562,8 @@
           <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;">
           <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="secondary" size="sm" onClick="{{ onCalcDialogClose }}" hint-size="auto,32px"><span style="white-space:nowrap;">Cancel</span></x-import>
           <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="secondary" size="sm" onClick="{{ onResetCalculator }}" hint-size="auto,32px"><span style="white-space:nowrap;">Reset</span></x-import>
-          <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="secondary" size="sm" onClick="{{ onOpenAltName }}" hint-size="auto,32px"><span style="white-space:nowrap;">{{ altCreateLabel }}</span></x-import>
           <sc-if value="{{ altEditing }}" hint-placeholder-val="{{ false }}">
+            <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="secondary" size="sm" onClick="{{ onOpenAltName }}" hint-size="auto,32px"><span style="white-space:nowrap;">{{ altCreateLabel }}</span></x-import>
             <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="primary" size="sm" onClick="{{ onSaveAltEdit }}" disabled="{{ altEditSaveDisabled }}" hint-size="auto,32px"><span style="white-space:nowrap;">Save Alternative</span></x-import>
           </sc-if>
           <sc-if value="{{ altNotEditing }}" hint-placeholder-val="{{ true }}">
@@ -1591,12 +1574,37 @@
         </sc-if>
       </x-import>
 
+      <sc-if value="{{ calcClosed }}" hint-placeholder-val="{{ true }}">
+        <button onClick="{{ onOpenAltNew }}" title="Add an alternative timeline" style="display:block;width:100%;box-sizing:border-box;text-align:left;padding:24px;border:1.5px dashed var(--neutral-300);border-radius:var(--radius-lg, 12px);background:rgba(255,255,255,0.4);font-family:var(--font-body);cursor:pointer;" style-hover="background:rgba(255,255,255,0.75);border-color:var(--water-blue);">
+          <span style="display:flex;align-items:center;gap:12px;">
+            <span style="width:32px;height:32px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1.5px dashed var(--neutral-300);font-size:20px;line-height:1;color:var(--text-secondary);">+</span>
+            <span style="display:flex;flex-direction:column;gap:2px;">
+              <span style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-secondary);">Alternative Timeline</span>
+            </span>
+          </span>
+          <span style="display:flex;gap:4px;height:12px;margin-top:20px;">
+            <sc-for list="{{ altGhostSegs }}" as="g" hint-placeholder-count="6">
+              <span style="flex-grow:{{ g.grow }};flex-basis:0;min-width:6px;height:100%;border-radius:3px;background:var(--neutral-300);opacity:0.6;"></span>
+            </sc-for>
+          </span>
+          <span style="display:flex;gap:4px;margin-top:8px;">
+            <sc-for list="{{ altGhostSegs }}" as="g" hint-placeholder-count="6">
+              <span style="flex-grow:{{ g.grow }};flex-basis:0;min-width:6px;overflow:hidden;display:flex;flex-direction:column;gap:2px;opacity:0.6;">
+                <span style="font-size:12px;font-weight:600;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ g.label }}</span>
+                <span style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ g.dateLabel }}</span>
+              </span>
+            </sc-for>
+          </span>
+        </button>
+      </sc-if>
+
       <sc-for list="{{ altTimelineCards }}" as="alt" hint-placeholder-count="0">
         <div id="{{ alt.cardId }}">
-        <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" hint-size="100%,auto">
+        <div style="padding:24px;border:1px solid var(--border-default);border-radius:var(--radius-lg, 12px);background:rgba(255,255,255,0.5);">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
             <div style="display:flex;flex-direction:column;gap:4px;min-width:0;">
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <button data-png-skip="1" onClick="{{ alt.onToggleOpen }}" title="{{ alt.openTitle }}" style="width:26px;height:26px;display:flex;align-items:center;justify-content:center;background:var(--surface-sunken);border:1px solid var(--border-default);border-radius:var(--radius-sm);padding:0;font-size:12px;color:var(--text-secondary);cursor:pointer;">{{ alt.openIcon }}</button>
                 <div style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">{{ alt.name }}</div>
                 <span style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;padding:3px 8px;border-radius:var(--radius-pill);background:var(--surface-sunken);color:var(--text-secondary);">Alternative</span>
               </div>
@@ -1620,6 +1628,8 @@
               </div>
             </div>
           </div>
+          <sc-if value="{{ alt.open }}" hint-placeholder-val="{{ true }}">
+          <div>
           <sc-if value="{{ alt.hasNotes }}" hint-placeholder-val="{{ false }}">
             <div style="display:flex;flex-direction:column;gap:4px;margin-top:16px;">
               <span style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">Timeline Description</span>
@@ -1794,21 +1804,23 @@
               </div>
             </div>
           </sc-if>
-        </x-import>
+          </div>
+          </sc-if>
+        </div>
         </div>
       </sc-for>
 
-      <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Dialog" open="{{ altNameOpen }}" onClose="{{ onAltNameCancel }}" title="Create alternative timeline" hint-size="440px,360px">
-        <div style="font-size:14px;color:var(--text-secondary);margin-bottom:12px;">Your edits are saved as a separate timeline. The Projected Timeline stays as it is.</div>
+      <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Dialog" open="{{ altNameOpen }}" onClose="{{ onAltNameCancel }}" title="Create Alternative Timeline" hint-size="440px,360px">
+        <div style="font-size:14px;color:var(--text-secondary);margin-bottom:12px;">{{ altNameIntro }}</div>
         <label style="display:flex;flex-direction:column;gap:6px;"><span style="font-size:13px;font-weight:600;color:var(--text-primary);">Timeline name</span><input value="{{ altNameDraft }}" onChange="{{ onAltNameDraftChange }}" placeholder="e.g. Air freight scenario" style="width:100%;box-sizing:border-box;font-family:var(--font-body);font-size:15px;padding:10px 12px;border-radius:var(--radius-md);border:1px solid var(--neutral-300);background:#fff;color:var(--text-primary);outline:none;" style-focus="border-color:var(--water-blue);box-shadow:var(--focus-ring);"></label>
         <label style="display:flex;flex-direction:column;gap:6px;margin-top:12px;"><span style="font-size:13px;font-weight:600;color:var(--text-primary);">Timeline Description</span><textarea value="{{ altNotesDraft }}" onChange="{{ onAltNotesDraftChange }}" placeholder="What's different about this scenario, and when would you use it?" style="width:100%;box-sizing:border-box;font-family:var(--font-body);font-size:14px;padding:10px 12px;border-radius:var(--radius-md);border:1px solid var(--neutral-300);background:#fff;color:var(--text-primary);outline:none;min-height:88px;resize:vertical;line-height:1.5;" style-focus="border-color:var(--water-blue);box-shadow:var(--focus-ring);"></textarea></label>
         <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
           <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="secondary" onClick="{{ onAltNameCancel }}" hint-size="auto,40px">Cancel</x-import>
-          <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="primary" onClick="{{ onAltNameConfirm }}" disabled="{{ altNameDisabled }}" hint-size="auto,40px">Save alternative</x-import>
+          <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="primary" onClick="{{ onAltNameConfirm }}" disabled="{{ altNameDisabled }}" hint-size="auto,40px">{{ altNameConfirmLabel }}</x-import>
         </div>
       </x-import>
 
-      <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Dialog" open="{{ altOfficialOpen }}" onClose="{{ onAltOfficialCancel }}" title="Make this the official timeline?" hint-size="460px,220px">
+      <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Dialog" open="{{ altOfficialOpen }}" onClose="{{ onAltOfficialCancel }}" title="Make This the Official Timeline?" hint-size="460px,220px">
         <div style="color:var(--text-secondary);font-size:14px;line-height:1.5;">"{{ altOfficialName }}" will replace the current Projected Timeline, and its alternative card will be removed. The current timeline stays in version history.</div>
         <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
           <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="secondary" onClick="{{ onAltOfficialCancel }}" hint-size="auto,40px">Cancel</x-import>
@@ -1816,7 +1828,7 @@
         </div>
       </x-import>
 
-      <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Dialog" open="{{ altDeleteOpen }}" onClose="{{ onAltDeleteCancel }}" title="Delete alternative timeline?" hint-size="440px,200px">
+      <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Dialog" open="{{ altDeleteOpen }}" onClose="{{ onAltDeleteCancel }}" title="Delete Alternative Timeline?" hint-size="440px,200px">
         <div style="color:var(--text-secondary);font-size:14px;">"{{ altDeleteName }}" and its notes will be removed. This can't be undone.</div>
         <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
           <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="secondary" onClick="{{ onAltDeleteCancel }}" hint-size="auto,40px">Cancel</x-import>
@@ -1876,7 +1888,7 @@
       </sc-if>
 
 
-      <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Dialog" open="{{ pendingDateChangeOpen }}" onClose="{{ onCancelDateChangeReason }}" title="Why are these dates changing?" hint-size="480px,320px">
+      <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Dialog" open="{{ pendingDateChangeOpen }}" onClose="{{ onCancelDateChangeReason }}" title="Why Are These Dates Changing?" hint-size="480px,320px">
         <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;">
           <sc-for list="{{ pendingDateChangeDiffs }}" as="diff" hint-placeholder-count="2">
             <div style="font-size:13px;color:var(--text-secondary);"><strong style="color:var(--text-primary);">{{ diff.stageLabel }}</strong>: {{ diff.summary }}</div>
@@ -1889,7 +1901,7 @@
         </div>
       </x-import>
 
-      <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Dialog" open="{{ calcExitConfirmOpen }}" onClose="{{ onCalcExitKeepEditing }}" title="Exit without saving?" hint-size="440px,200px">
+      <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Dialog" open="{{ calcExitConfirmOpen }}" onClose="{{ onCalcExitKeepEditing }}" title="Exit Without Saving?" hint-size="440px,200px">
         <div style="color:var(--text-secondary);font-size:14px;">Are you sure you want to exit without saving? Your edits won't be applied to the Projected Timeline.</div>
         <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
           <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="secondary" onClick="{{ onCalcExitKeepEditing }}" hint-size="auto,40px"><span style="white-space:nowrap;">Keep editing</span></x-import>
@@ -1897,7 +1909,7 @@
         </div>
       </x-import>
 
-      <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Dialog" open="{{ confirmRemoveOpen }}" onClose="{{ onCancelRemove }}" title="Remove stage?" hint-size="440px,200px">
+      <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Dialog" open="{{ confirmRemoveOpen }}" onClose="{{ onCancelRemove }}" title="Remove Stage?" hint-size="440px,200px">
         <div style="color:var(--text-secondary);font-size:14px;">Are you sure you want to remove <strong style="color:var(--text-primary);">{{ confirmRemoveLabel }}</strong>? This can't be undone and will shift the calculated dates for every stage after it.</div>
         <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:8px;">
           <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="secondary" onClick="{{ onCancelRemove }}" hint-size="auto,40px">Cancel</x-import>
@@ -2106,7 +2118,7 @@
     </div>
   </sc-if>
 
-  <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Dialog" open="{{ showExitDialog }}" onClose="{{ onCancelExit }}" title="Leave without saving?" hint-size="440px,220px">
+  <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Dialog" open="{{ showExitDialog }}" onClose="{{ onCancelExit }}" title="Leave Without Saving?" hint-size="440px,220px">
     <div style="color:var(--text-secondary);font-size:14px;">You have unsaved changes to this project. If you leave now, they'll be lost.</div>
     <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
       
@@ -2135,15 +2147,15 @@
 })();
 const TEAM = {
   leif: { name: 'Leif Portmann-Bown', role: 'Product Designer' },
-  cameron: { name: 'Cameron Albright', role: 'Engineer — hose storage' },
-  ronan: { name: 'Ronan Kau', role: 'Engineer — hydrants & valves' },
+  cameron: { name: 'Cameron Albright', role: 'Engineer - hose storage' },
+  ronan: { name: 'Ronan Kau', role: 'Engineer - hydrants & valves' },
   bailey: { name: 'Bailey Dickey', role: 'PM' },
   kamil: { name: 'Kamil', role: 'Manager' },
   megan: { name: 'Megan', role: 'Marketing' },
-  elizabeth: { name: 'Elizabeth', role: 'Marketing — copy & proofing' },
+  elizabeth: { name: 'Elizabeth', role: 'Marketing - copy & proofing' },
   madison: { name: 'Madison', role: 'Product ops' },
   vanity: { name: 'Vanity', role: 'Marketing' },
-  phoebe: { name: 'Phoebe', role: 'Leadership — sales channels' },
+  phoebe: { name: 'Phoebe', role: 'Leadership - sales channels' },
   aiyoko: { name: 'Aiyoko', role: 'Marketing Manager' },
 };
 
@@ -2218,7 +2230,7 @@ function subDaysFor(subs, key, cal) { return subSpans((subs || {})[key], cal).re
 function subRowsFor(subs, key, start, cal) {
   return subSpans((subs || {})[key], cal).map(p => ({ ...p.x, start: workAdd(start, p.s, cal), end: workAdd(start, p.e, cal), days: p.d, hasOffset: p.x.offset != null }));
 }
-function fmtDate(d) { return d ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—'; }
+function fmtDate(d) { return d ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '-'; }
 function fmtISO(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function addDays(d, n) { const r = new Date(d); r.setDate(r.getDate() + n); return r; }
 function diffDays(a, b) { return Math.round((a - b) / 86400000); }
@@ -2324,13 +2336,13 @@ const DRIVE_SLOTS = {
   techSpecs: { label: 'Product Tech Specs', templateUrl: 'https://aquorwatersystems.notion.site/Product-Name-SKU-Template-1b3af34501f38014b12df78b28414733' }, installGuide: { label: 'Product Install Guide', templateUrl: 'https://aquorwatersystems.notion.site/Product-Name-SKU-Template-1b3af34501f380d79edbd3fe535bf50c' }, eps: { label: 'EPS File' },
   renders: { label: 'Renders' }, cad: { label: 'CAD' }, bom: { label: 'BOM' }, partsList: { label: 'Parts List' },
   testing: { label: 'Testing Guidelines' }, packagingFiles: { label: 'Packaging Files' }, packagingGuides: { label: 'Packing Guides' },
-  quoteTooling: { label: 'Quote — Tooling' }, quoteProduction: { label: 'Quote — Production' }, quoteOther: { label: 'Quote — Other' },
+  quoteTooling: { label: 'Quote - Tooling' }, quoteProduction: { label: 'Quote - Production' }, quoteOther: { label: 'Quote - Other' },
   pos: { label: 'PO/s' }, firstOrderFiles: { label: 'First Order Files' }, inserts: { label: 'Inserts', noNew: true }, repository: { label: 'File Repository' },
 };
 const CUSTOMER_SLOTS = ['renders'];
 const DESIGN_SLOTS = ['eps', 'cad', 'bom', 'partsList', 'testing'];
 const QUOTE_SLOTS = ['quoteTooling', 'quoteProduction', 'quoteOther', 'pos'];
-const PK_LABELS = { pkProdVolume: 'Production volume (units/month)', pkCurrentSales: 'Current sales (units/month)', pkTargetSales: 'Target sales (units/month)', pkVulnerabilities: 'Vulnerabilities', pkMinProtection: 'Minimum protection required', pkStackNest: 'Stacked or nested — notes', pkRetailUnitsPerCarton: 'Retail kitted — Units per carton', pkRetailCartonsPerPallet: 'Retail kitted — Cartons per pallet', pkRetailPalletsPerMonth: 'Retail kitted — Pallets per month', pkBulkUnitsPerCarton: 'Bulk packed — Units per carton', pkBulkCartonsPerPallet: 'Bulk packed — Cartons per pallet', pkBulkPalletsPerMonth: 'Bulk packed — Pallets per month', pkWarehouseSpace: 'Warehouse space considerations', pkPacker: 'Who is packing it', pkWarningNotes: 'Other warning and label notes', pkWarehouseFactory: 'Warehouse or factory considerations', pkPainPoints: 'Pain points with current packaging' };
+const PK_LABELS = { pkProdVolume: 'Production volume (units/month)', pkCurrentSales: 'Current sales (units/month)', pkTargetSales: 'Target sales (units/month)', pkVulnerabilities: 'Vulnerabilities', pkMinProtection: 'Minimum protection required', pkStackNest: 'Stacked or nested - notes', pkRetailUnitsPerCarton: 'Retail kitted - Units per carton', pkRetailCartonsPerPallet: 'Retail kitted - Cartons per pallet', pkRetailPalletsPerMonth: 'Retail kitted - Pallets per month', pkBulkUnitsPerCarton: 'Bulk packed - Units per carton', pkBulkCartonsPerPallet: 'Bulk packed - Cartons per pallet', pkBulkPalletsPerMonth: 'Bulk packed - Pallets per month', pkWarehouseSpace: 'Warehouse space considerations', pkPacker: 'Who is packing it', pkWarningNotes: 'Other warning and label notes', pkWarehouseFactory: 'Warehouse or factory considerations', pkPainPoints: 'Pain points with current packaging' };
 const PI_FIELDS = ['manufacturer', 'foItems', 'foQuantity', 'foPrice', 'foTray', 'foCaseQty', 'foPalletQty', 'foContainerQty', 'foPackaging', 'foShipFrom', 'foShipTo', 'foTariffNotes', ...Object.keys(PK_LABELS)];
 // Draft -> Review -> Final on a file box: each step is an ordinary project task (so it shows on dashboards and
 // the To-Do List) with an id starting "adoc_". Boxes listed in NO_STEP_SLOTS do not get steps.
@@ -3320,18 +3332,18 @@ class Component extends DCLogic {
   };
   onCopyTimeline = (stagesComputed, productName, launchDate) => {
     const rows = stagesComputed.map(s => [s.label, fmtDate(s.start), fmtDate(s.end), durLabel(s.amount, s.unit)]);
-    rows.push(['Launch', fmtDate(launchDate), fmtDate(launchDate), '—']);
+    rows.push(['Launch', fmtDate(launchDate), fmtDate(launchDate), '-']);
 
     const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;');
     const html = '<table><thead><tr><th>Stage</th><th>Start</th><th>End</th><th>Duration</th></tr></thead><tbody>' +
       rows.map(r => '<tr>' + r.map(c => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
-    const text = productName + ' — Timeline\n' + 'Stage\tStart\tEnd\tDuration\n' + rows.map(r => r.join('\t')).join('\n');
+    const text = productName + ' - Timeline\n' + 'Stage\tStart\tEnd\tDuration\n' + rows.map(r => r.join('\t')).join('\n');
 
     const fallback = () => this.doCopy(text);
     if (navigator.clipboard && window.ClipboardItem) {
       try {
         const item = new ClipboardItem({
-          'text/html': new Blob(['<b>' + productName + ' — Timeline</b>' + html], { type: 'text/html' }),
+          'text/html': new Blob(['<b>' + productName + ' - Timeline</b>' + html], { type: 'text/html' }),
           'text/plain': new Blob([text], { type: 'text/plain' }),
         });
         navigator.clipboard.write([item]).catch(fallback);
@@ -3357,7 +3369,7 @@ class Component extends DCLogic {
   onMsrpChange = (e) => this.setState({ msrp: e.target.value });
   onDescriptionChange = (e) => this.setState({ description: e.target.value });
   // Every \u00d7 button asks first. An empty row has nothing to lose, so it goes straight away.
-  askRemove = (what, text, fn, verb) => { const t = String(text || '').trim(); if (!t) { fn(); return; } this._removeFn = fn; this.setState({ confirmDel: { title: (verb || 'Remove') + ' ' + what + '?', text: t, button: verb || 'Remove' } }); };
+  askRemove = (what, text, fn, verb) => { const t = String(text || '').trim(); if (!t) { fn(); return; } this._removeFn = fn; this.setState({ confirmDel: { title: (verb || 'Remove') + ' ' + String(what).replace(/\b[a-z]/g, c => c.toUpperCase()) + '?', text: t, button: verb || 'Remove' } }); };
   onCancelDel = () => { this._removeFn = null; this.setState({ confirmDel: null }); };
   onConfirmDel = () => { const fn = this._removeFn; this._removeFn = null; this.setState({ confirmDel: null }, () => { if (fn) fn(); }); };
   setPI = (patch) => this.setState(st => ({ productInfo: { ...(st.productInfo || {}), ...patch } }));
@@ -3379,7 +3391,7 @@ class Component extends DCLogic {
   }
   newDriveFile = async (slot, kind) => {
     const k = DRIVE_KINDS[kind];
-    const title = (this.state.productName || 'New Product') + ' — ' + DRIVE_SLOTS[slot].label;
+    const title = (this.state.productName || 'New Product') + ' - ' + DRIVE_SLOTS[slot].label;
     this.setState({ driveMenu: null });
     if (driveConfigured()) {
       const win = window.open('about:blank', '_blank');
@@ -3425,7 +3437,7 @@ class Component extends DCLogic {
   // The three step tasks of a box are created together the first time anyone sets an owner, a date or a tick on it.
   docTasksWith(st, slot) {
     const have = new Set(st.customTasks.map(t => t.id));
-    const add = DOC_STEPS.filter(([k]) => !have.has(docTaskId(slot, k))).map(([k]) => ({ id: docTaskId(slot, k), text: docBoxLabel(slot) + ' \u2014 ' + docStepLabel(slot, k), assignees: docDefaultOwner(slot, k) ? [docDefaultOwner(slot, k)] : [], stage: DOC_STAGE, doc: slot, step: k }));
+    const add = DOC_STEPS.filter(([k]) => !have.has(docTaskId(slot, k))).map(([k]) => ({ id: docTaskId(slot, k), text: docBoxLabel(slot) + ' - ' + docStepLabel(slot, k), assignees: docDefaultOwner(slot, k) ? [docDefaultOwner(slot, k)] : [], stage: DOC_STAGE, doc: slot, step: k }));
     return add.length ? [...st.customTasks, ...add] : st.customTasks;
   }
   docSetOwner = (slot, step, key) => this.setState(st => ({ customTasks: this.docTasksWith(st, slot).map(t => t.id === docTaskId(slot, step) ? { ...t, assignees: key ? [key] : [] } : t) }));
@@ -3521,7 +3533,7 @@ class Component extends DCLogic {
     return window.lpSlackReminder(to, text, { heading: '{from} shared a linked file', projectName: st.productName || 'New Product', projectId: st.projectId });
   }
   sendFileInSlack = (slot, f) => {
-    window.lpSlackShareDialog({ title: 'Send in Slack', note: ((DRIVE_SLOTS[slot] || {}).label || 'File') + ' \u2014 ' + f.name + ' (sent as a link)', personOnly: true,
+    window.lpSlackShareDialog({ title: 'Send in Slack', note: ((DRIVE_SLOTS[slot] || {}).label || 'File') + ' - ' + f.name + ' (sent as a link)', personOnly: true,
       send: (comment, toEmail) => toEmail ? this.slackFileTo(toEmail, slot, f, comment) : Promise.resolve({ ok: false, error: 'Type a teammate\u2019s name to send this to.' }) });
   };
   onDriveDialogSave = () => {
@@ -3562,7 +3574,7 @@ class Component extends DCLogic {
     };
     const stat = (keys) => { const n = keys.filter(k => (files[k] || []).length).length; return n + ' of ' + keys.length + ' file slots connected'; };
     const rows = (key, fields) => (pi[key] || []).map(r => {
-      const o = { onRemove: () => this.askRemove({ finishes: 'finish', sizes: 'size', addOns: 'add-on', packedItems: 'packed item', otherManufacturers: 'manufacturer', foLines: 'order line' }[key] || 'row', fields.map(f => r[f]).filter(Boolean).join(' \u2014 '), () => this.editPIList(key, l => l.filter(x => x.id !== r.id))) };
+      const o = { onRemove: () => this.askRemove({ finishes: 'finish', sizes: 'size', addOns: 'add-on', packedItems: 'packed item', otherManufacturers: 'manufacturer', foLines: 'order line' }[key] || 'row', fields.map(f => r[f]).filter(Boolean).join(' - '), () => this.editPIList(key, l => l.filter(x => x.id !== r.id))) };
       fields.forEach(f => { o[f] = r[f] || ''; o['on_' + f] = (e) => { const v = e.target.value; this.editPIList(key, l => l.map(x => x.id === r.id ? { ...x, [f]: v } : x)); }; });
       return o;
     });
@@ -3575,10 +3587,10 @@ class Component extends DCLogic {
     // First order: lines of item + quantity. The first line is the project's original Items / Quantity fields.
     const foLineRows = [{ key: '__main', items: pi.foItems || '', qty: pi.foQuantity || '',
       on_items: (e) => this.setPI({ foItems: e.target.value }), on_qty: (e) => this.setPI({ foQuantity: e.target.value }),
-      onRemove: () => this.askRemove('order line', [pi.foItems, pi.foQuantity].filter(Boolean).join(' \u2014 '), () => { const rest = (this.state.productInfo || {}).foLines || []; if (rest.length) this.setPI({ foItems: rest[0].items || '', foQuantity: rest[0].qty || '', foLines: rest.slice(1) }); else this.setPI({ foItems: '', foQuantity: '' }); }) }].concat(rows('foLines', ['items', 'qty']));
+      onRemove: () => this.askRemove('order line', [pi.foItems, pi.foQuantity].filter(Boolean).join(' - '), () => { const rest = (this.state.productInfo || {}).foLines || []; if (rest.length) this.setPI({ foItems: rest[0].items || '', foQuantity: rest[0].qty || '', foLines: rest.slice(1) }); else this.setPI({ foItems: '', foQuantity: '' }); }) }].concat(rows('foLines', ['items', 'qty']));
     const otherMfrRows = (mfrMainOn ? [{ key: '__main', name: pi.manufacturer || '', work: pi.manufacturerWork || '',
       on_name: (e) => this.setPI({ manufacturer: e.target.value, mfrMain: true }), on_work: (e) => this.setPI({ manufacturerWork: e.target.value, mfrMain: true }),
-      onRemove: () => this.askRemove('manufacturer', [pi.manufacturer, pi.manufacturerWork].filter(Boolean).join(' \u2014 '), () => { const rest = (this.state.productInfo || {}).otherManufacturers || []; if (rest.length) this.setPI({ manufacturer: rest[0].name || '', manufacturerWork: rest[0].work || '', mfrMain: true, otherManufacturers: rest.slice(1) }); else this.setPI({ manufacturer: '', manufacturerWork: '', mfrMain: false }); }) }] : []).concat(mfrOthers);
+      onRemove: () => this.askRemove('manufacturer', [pi.manufacturer, pi.manufacturerWork].filter(Boolean).join(' - '), () => { const rest = (this.state.productInfo || {}).otherManufacturers || []; if (rest.length) this.setPI({ manufacturer: rest[0].name || '', manufacturerWork: rest[0].work || '', mfrMain: true, otherManufacturers: rest.slice(1) }); else this.setPI({ manufacturer: '', manufacturerWork: '', mfrMain: false }); }) }] : []).concat(mfrOthers);
     const packedRows = rows('packedItems', ['name', 'dims', 'weight']);
     const pkList = (key, single) => { const n = (pi[key] || []).map(r => r.name).filter(Boolean); return n.length ? n.join(', ') : single; };
     const segBase = 'padding:10px 18px;font-size:14px;font-weight:600;font-family:var(--font-body);cursor:pointer;border:1px solid var(--neutral-300);';
@@ -3627,7 +3639,7 @@ class Component extends DCLogic {
       onDriveDialogTags: (e) => { const v = e.target.value; this.setState(s => ({ driveDialog: { ...s.driveDialog, tags: v } })); },
       pi: piVals, piSet,
       packagingDocSlots: PACKAGING_DOC_SLOTS.map(mkSlot), packagingFilesStat: stat(PACKAGING_DOC_SLOTS),
-      pkName: st.productName || '\u2014', pkSku: st.sku || '\u2014', pkFinishes: pkList('finishes', 'Single finish'), pkSizes: pkList('sizes', 'Single size'),
+      pkName: st.productName || '-', pkSku: st.sku || '-', pkFinishes: pkList('finishes', 'Single finish'), pkSizes: pkList('sizes', 'Single size'),
       packedRows, packedRowsEmpty: !packedRows.length,
       listingStepSlots: [{ key: 'listingCard', ...this.docStepVals('listingCard') }], packagingStepSlots: [{ key: 'packagingCard', ...this.docStepVals('packagingCard') }],
       foLineRows, onAddFoLine: () => this.addPIRow('foLines'),
@@ -3643,9 +3655,9 @@ class Component extends DCLogic {
       onAddFinish: () => this.addPIRow('finishes'), onAddSize: () => this.addPIRow('sizes'), onAddAddOn: () => this.addPIRow('addOns'),
       shipAirStyle: seg(pi.foShipType === 'air', true), shipSeaStyle: seg(pi.foShipType === 'sea', false),
       onShipAir: () => this.setPI({ foShipType: pi.foShipType === 'air' ? '' : 'air' }), onShipSea: () => this.setPI({ foShipType: pi.foShipType === 'sea' ? '' : 'sea' }),
-      ...(() => { const i = this.docConfirmInfo(); return { docConfirmOpen: !!i, docConfirmTitle: i ? 'Mark ' + i.label + ' done?' : '', docConfirmNote: i ? docBoxLabel(i.c.slot) + ' \u00b7 ' + (st.productName || 'New Product') : '', docConfirmCanTell: !!(i && i.canTell), docConfirmTell: !!(i && i.c.tell), docConfirmTellLabel: i && i.canTell ? 'Tell ' + this.docFirst(i.nextOwner) + ' in Slack that it is ready for ' + i.next[1] + (((((st.productInfo || {}).files || {})[i.c.slot]) || []).length ? ', with the linked file' : '') : '', onDocConfirmClose: this.onDocConfirmClose, onDocConfirmTell: this.onDocConfirmTell, onDocConfirmSave: this.onDocConfirmSave }; })(),
+      ...(() => { const i = this.docConfirmInfo(); return { docConfirmOpen: !!i, docConfirmTitle: i ? 'Mark ' + i.label + ' Done?' : '', docConfirmNote: i ? docBoxLabel(i.c.slot) + ' \u00b7 ' + (st.productName || 'New Product') : '', docConfirmCanTell: !!(i && i.canTell), docConfirmTell: !!(i && i.c.tell), docConfirmTellLabel: i && i.canTell ? 'Tell ' + this.docFirst(i.nextOwner) + ' in Slack that it is ready for ' + i.next[1] + (((((st.productInfo || {}).files || {})[i.c.slot]) || []).length ? ', with the linked file' : '') : '', onDocConfirmClose: this.onDocConfirmClose, onDocConfirmTell: this.onDocConfirmTell, onDocConfirmSave: this.onDocConfirmSave }; })(),
       confirmDelOpen: !!st.confirmDel, confirmDelTitle: st.confirmDel ? st.confirmDel.title : '', confirmDelText: st.confirmDel ? st.confirmDel.text : '', confirmDelHasText: !!(st.confirmDel && st.confirmDel.text), confirmDelButton: st.confirmDel ? st.confirmDel.button : 'Remove', onCancelDel: this.onCancelDel, onConfirmDel: this.onConfirmDel,
-      driveDialogOpen: !!dd, driveDialogTitle: dd ? 'Connect file — ' + DRIVE_SLOTS[dd.slot].label : '',
+      driveDialogOpen: !!dd, driveDialogTitle: dd ? 'Connect file - ' + DRIVE_SLOTS[dd.slot].label : '',
       driveDialogUrl: dd ? dd.url : '', driveDialogNotify: dd ? dd.notify || '' : '', driveDialogCanNotify: !!(window.lpSlackOn && window.lpSlackOn()), ...(() => { const f = this.ownerFeedbackAs('driveNotify', dd ? dd.notify : ''); return { driveNotifyBorder: f.driveNotifyBorder, driveNotifyHintColor: f.driveNotifyHintColor, driveNotifyHintText: f.driveNotifyHint || 'They get a direct message with the link. Leave blank to tell no one.' }; })(), driveDialogName: dd ? dd.name : '', driveDialogError: dd ? dd.error : '', driveDialogNote: dd ? dd.note : '',
       onDriveDialogUrl: (e) => { const v = e.target.value; this.setState(s => ({ driveDialog: { ...s.driveDialog, url: v, error: '' } })); },
       onDriveDialogNotify: (e) => { const v = e.target.value; this.setState(s => ({ driveDialog: { ...s.driveDialog, notify: v, error: '' } })); },
@@ -3656,7 +3668,7 @@ class Component extends DCLogic {
   }
   packagingEmailText() {
     const st = this.state; const pi = st.productInfo || {}; const files = pi.files || {};
-    const v = (x) => { const s = String(x == null ? '' : x).trim(); return s || '—'; };
+    const v = (x) => { const s = String(x == null ? '' : x).trim(); return s || '-'; };
     const lab = (opts, k) => (opts.find(o => o[0] === k) || [])[1] || '';
     const names = (key, single) => { const n = (pi[key] || []).map(r => r.name).filter(Boolean); return n.length ? n.join(', ') : single; };
     const fileLines = (slot) => { const l = files[slot] || []; return l.length ? l.map(f => '  - ' + f.name + ': ' + f.url) : ['  - None connected']; };
@@ -3666,7 +3678,7 @@ class Component extends DCLogic {
     L.push('PRODUCT OVERVIEW', 'Product name: ' + name, 'SKU: ' + v(st.sku), ...((pi.finishes || []).some(r => r.name) ? ['Finishes: ' + names('finishes', '')] : []), ...((pi.sizes || []).some(r => r.name) ? ['Sizes: ' + names('sizes', '')] : []), '');
     L.push('INCLUDED DOCUMENTATION');
     PACKAGING_DOC_SLOTS.forEach(k => L.push(DRIVE_SLOTS[k].label + ':', ...fileLines(k)));
-    return { subject: name + ' — Packaging Information', body: L.join('\r\n') };
+    return { subject: name + ' - Packaging Information', body: L.join('\r\n') };
   }
   onEmailPackaging = () => {
     const { subject, body } = this.packagingEmailText();
@@ -3693,24 +3705,24 @@ class Component extends DCLogic {
   productInfoCsvRows() {
     const st = this.state; const pi = st.productInfo || {}; const files = pi.files || {};
     const out = [];
-    (pi.finishes || []).forEach(r => out.push(['Finish', (r.name || '') + (r.price ? ' — ' + r.price : '')]));
-    (pi.sizes || []).forEach(r => out.push(['Size', (r.name || '') + (r.price ? ' — ' + r.price : '')]));
-    (pi.addOns || []).forEach(r => out.push(['Add-on / related', [r.name, r.sku, r.note].filter(Boolean).join(' — ')]));
-    const labels = { manufacturer: 'Manufacturer', foItems: 'First order — Items', foQuantity: 'First order — Quantity', foPrice: 'First order — Price', foTray: 'First order — Tray', foCaseQty: 'First order — Case quantity', foPalletQty: 'First order — Pallet quantity', foContainerQty: 'First order — Container quantity', foPackaging: 'First order — Packaging', foShipFrom: 'First order — Shipping from', foShipTo: 'First order — Shipping to', foShipType: 'First order — Shipping type', foTariffNotes: 'First order — Tariff notes' };
+    (pi.finishes || []).forEach(r => out.push(['Finish', (r.name || '') + (r.price ? ' - ' + r.price : '')]));
+    (pi.sizes || []).forEach(r => out.push(['Size', (r.name || '') + (r.price ? ' - ' + r.price : '')]));
+    (pi.addOns || []).forEach(r => out.push(['Add-on / related', [r.name, r.sku, r.note].filter(Boolean).join(' - ')]));
+    const labels = { manufacturer: 'Manufacturer', foItems: 'First order - Items', foQuantity: 'First order - Quantity', foPrice: 'First order - Price', foTray: 'First order - Tray', foCaseQty: 'First order - Case quantity', foPalletQty: 'First order - Pallet quantity', foContainerQty: 'First order - Container quantity', foPackaging: 'First order - Packaging', foShipFrom: 'First order - Shipping from', foShipTo: 'First order - Shipping to', foShipType: 'First order - Shipping type', foTariffNotes: 'First order - Tariff notes' };
     const foGone = ['foPrice', 'foTray', 'foCaseQty', 'foPalletQty', 'foContainerQty', 'foPackaging'];
-    Object.keys(labels).forEach(k => { if ((foGone.includes(k) || /^fo/.test(k)) && !pi[k]) return; out.push([labels[k], pi[k] || '']); if (k === 'foQuantity') (pi.foLines || []).forEach(r => { if (r.items || r.qty) out.push(['First order \u2014 Line', [r.items, r.qty].filter(Boolean).join(' \u2014 ')]); }); });
-    if (pi.manufacturerWork) out.push(['Manufacturer \u2014 description', pi.manufacturerWork]);
-    (pi.otherManufacturers || []).forEach(r => { if (r.name || r.work) out.push(['Manufacturer', [r.name, r.work].filter(Boolean).join(' \u2014 ')]); });
+    Object.keys(labels).forEach(k => { if ((foGone.includes(k) || /^fo/.test(k)) && !pi[k]) return; out.push([labels[k], pi[k] || '']); if (k === 'foQuantity') (pi.foLines || []).forEach(r => { if (r.items || r.qty) out.push(['First order - Line', [r.items, r.qty].filter(Boolean).join(' - ')]); }); });
+    if (pi.manufacturerWork) out.push(['Manufacturer - description', pi.manufacturerWork]);
+    (pi.otherManufacturers || []).forEach(r => { if (r.name || r.work) out.push(['Manufacturer', [r.name, r.work].filter(Boolean).join(' - ')]); });
     const pkLab = (opts, v) => (opts.find(o => o[0] === v) || [])[1] || '';
-    (pi.packedItems || []).forEach(r => out.push(['Packaging — Packed item', [r.name, r.dims, r.weight ? r.weight + ' lbs' : ''].filter(Boolean).join(' — ')]));
+    (pi.packedItems || []).forEach(r => out.push(['Packaging - Packed item', [r.name, r.dims, r.weight ? r.weight + ' lbs' : ''].filter(Boolean).join(' - ')]));
     // These fields moved to the Notion template; answers saved before that still export.
-    const pkOld = (label, val) => { if (val) out.push(['Packaging — ' + label, val]); };
+    const pkOld = (label, val) => { if (val) out.push(['Packaging - ' + label, val]); };
     pkOld('How is it packed', pkLab(PK_PACK_TYPES, pi.pkPackType));
     pkOld('Shipping method', pkLab(PK_SHIP_METHODS, pi.pkShipMethod));
     pkOld('Ship stacked or nested without packaging', pkLab(PK_YES_NO, pi.pkStackable));
     pkOld('Prop 65 warning required', pi.pkProp65 ? 'Yes' : '');
     Object.keys(PK_LABELS).forEach(k => pkOld(PK_LABELS[k], pi[k]));
-    Object.keys(DRIVE_SLOTS).forEach(k => (files[k] || []).forEach(f => out.push([DRIVE_SLOTS[k].label + ' (file)', f.name + ((f.tags || []).length ? ' [' + f.tags.join(', ') + ']' : '') + ' — ' + f.url])));
+    Object.keys(DRIVE_SLOTS).forEach(k => (files[k] || []).forEach(f => out.push([DRIVE_SLOTS[k].label + ' (file)', f.name + ((f.tags || []).length ? ' [' + f.tags.join(', ') + ']' : '') + ' - ' + f.url])));
     return out;
   }
   onTargetLaunchChange = (e) => this.setState({ targetLaunch: e.target.value });
@@ -3802,14 +3814,14 @@ class Component extends DCLogic {
       const done = all.filter(t => st.doneTasks[t.id]).length;
       return { sections, summary: done + ' of ' + plural(all.length, 'task') + ' done' + (openOnly ? ' · showing what\u2019s left' : '') };
     };
-    window.lpSlackShareDialog({ title: 'Post to-do list in Slack', note: name + ' — as a message people can read in Slack',
+    window.lpSlackShareDialog({ title: 'Post To-Do List in Slack', note: name + ' - as a message people can read in Slack',
       optionsLabel: 'Include', options: [{ value: 'open', label: 'What\u2019s left (open tasks)' }, { value: 'all', label: 'Everything (open and done)' },
         ...stages.filter(s => st.customTasks.some(t => t.stage === s.key)).map(s => ({ value: 'stage:' + s.key, label: 'Only ' + ((s.label || '').trim() || 'Stage') }))],
       send: async (comment, toEmail, choice) => {
         const b = build(choice || 'open');
         if (!b.sections.length) return { ok: false, error: 'There are no tasks to post for that choice.' };
         const link = st.projectId && /^https:/.test(location.href) ? new URL('planner.html?project=' + encodeURIComponent(st.projectId) + '&tab=checklist', location.href).href : '';
-        return window.lpSlack('post', { title: name + ' — To-do list', summary: b.summary, sections: b.sections, comment, toEmail, link });
+        return window.lpSlack('post', { title: name + ' - To-do list', summary: b.summary, sections: b.sections, comment, toEmail, link });
       } });
   };
   // Picture of the Timeline Progress card, handed to the Slack pop-up (the button that starts this is a Slack one).
@@ -3846,7 +3858,7 @@ class Component extends DCLogic {
     const startDate = stages[0].start;
     const ownerName = TEAM[ownerKey].name;
 
-    let out = productName + ' — Launch Plan\n\n';
+    let out = productName + ' - Launch Plan\n\n';
     out += 'TIMELINE\n';
     const tRows = [['Name', 'Type', 'Start', 'Est. Launch', 'Speaker', 'Status']];
     tRows.push([productName, 'Project', fmtISO(startDate), fmtISO(launchDate), ownerName, 'In progress']);
@@ -3891,7 +3903,7 @@ class Component extends DCLogic {
       '<tr>' + head.map(h => '<th style="background:#f0f0f0;text-align:left;">' + esc(h) + '</th>').join('') + '</tr>' +
       rows.map(r => '<tr>' + r.map(c => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('') + '</table>';
 
-    let html = '<h1 style="font-family:sans-serif;">' + esc(productName) + ' — Launch Plan</h1>';
+    let html = '<h1 style="font-family:sans-serif;">' + esc(productName) + ' - Launch Plan</h1>';
     html += '<h2 style="font-family:sans-serif;">Timeline</h2>';
     html += table(['Name', 'Type', 'Start', 'Est. Launch', 'Speaker', 'Status'], [
       [productName, 'Project', fmtDate(startDate), fmtDate(launchDate), ownerName, 'In progress'],
@@ -3966,7 +3978,7 @@ class Component extends DCLogic {
       const dataUrl = canvas.toDataURL('image/png');
       const w = window.open('', '_blank');
       if (!w) return;
-      w.document.write('<html><head><title>' + productName + ' — Visual Timeline</title><meta charset="utf-8"></head><body style="margin:0;padding:24px;"><img src="' + dataUrl + '" style="width:100%;"></body></html>');
+      w.document.write('<html><head><title>' + productName + ' - Visual Timeline</title><meta charset="utf-8"></head><body style="margin:0;padding:24px;"><img src="' + dataUrl + '" style="width:100%;"></body></html>');
       w.document.close();
       setTimeout(() => { w.focus(); w.print(); }, 400);
     });
@@ -4009,7 +4021,7 @@ class Component extends DCLogic {
   onTimelineShareSlack = () => {
     this.setState({ timelineMenuOpen: false });
     const name = (this.state.productName || 'Project').trim() || 'Project';
-    window.lpSlackShareDialog({ title: 'Send in Slack', note: name + ' — Projected Timeline (picture)', defaultMessage: window.lpSlackDefaultMessage(name + ' - Projected Timeline'), send: async (comment, toEmail) => {
+    window.lpSlackShareDialog({ title: 'Send in Slack', note: name + ' - Projected Timeline (picture)', defaultMessage: window.lpSlackDefaultMessage(name + ' - Projected Timeline'), send: async (comment, toEmail) => {
       // Keep the picture under the bridge's size limit: PNG first, then JPEG, then a smaller JPEG.
       const fits = (u) => u && u.length < 5000000;
       let img = await this.captureTimelineImage('png', 2);
@@ -4017,7 +4029,7 @@ class Component extends DCLogic {
       if (!fits(img)) img = await this.captureTimelineImage('jpeg', 1);
       if (!fits(img)) return { ok: false, error: 'The timeline picture is too large to send.' };
       const link = this.state.projectId && /^https:/.test(location.href) ? new URL('planner.html?project=' + encodeURIComponent(this.state.projectId), location.href).href : '';
-      return window.lpSlack('share', { image: img, filename: name.replace(/[^\w\- ]+/g, '') + ' - Projected Timeline', title: name + ' — Projected Timeline', comment, toEmail, link });
+      return window.lpSlack('share', { image: img, filename: name.replace(/[^\w\- ]+/g, '') + ' - Projected Timeline', title: name + ' - Projected Timeline', comment, toEmail, link });
     } });
   };
   onTimelineDownloadCsv = () => { this.onExportTimeline(); this.setState({ timelineMenuOpen: false }); };
@@ -4077,7 +4089,7 @@ class Component extends DCLogic {
       const dataUrl = canvas.toDataURL('image/png');
       const w = window.open('', '_blank');
       if (!w) return;
-      w.document.write('<html><head><title>' + productName + ' — Actual Timeline</title><meta charset="utf-8"></head><body style="margin:0;padding:24px;"><img src="' + dataUrl + '" style="width:100%;"></body></html>');
+      w.document.write('<html><head><title>' + productName + ' - Actual Timeline</title><meta charset="utf-8"></head><body style="margin:0;padding:24px;"><img src="' + dataUrl + '" style="width:100%;"></body></html>');
       w.document.close();
       setTimeout(() => { w.focus(); w.print(); }, 400);
     });
@@ -4310,7 +4322,8 @@ class Component extends DCLogic {
     this._persistAfterReason = true;
     this.setState({ calculatorOpen: false, pendingDateChange: { amounts: newAmounts, units: newUnits, startOverrides: st.startOverrides, stageDateOverrides: newDateOverrides, removeKeys, customStages: newCustomStages, substages: newSubs, holidays: newHolidays, skipWeekends: newSkip, stageOwners: newOwners, diffs }, changeReasonText: prefill });
   };
-  onOpenAltName = () => this.setState(st => ({ altNameOpen: true, altNotesDraft: '', altNameDraft: 'Alternative ' + (((st.altTimelines || []).length) + 1) }));
+  onOpenAltNew = () => this.setState(st => ({ altNameOpen: true, altNewOutside: true, altNotesDraft: '', altNameDraft: 'Alternative ' + (((st.altTimelines || []).length) + 1) }));
+  onOpenAltName = () => this.setState(st => ({ altNameOpen: true, altNewOutside: false, altNotesDraft: '', altNameDraft: 'Alternative ' + (((st.altTimelines || []).length) + 1) }));
   onAltNameCancel = () => this.setState({ altNameOpen: false });
   onAltNameConfirm = () => {
     const st = this.state;
@@ -4318,7 +4331,7 @@ class Component extends DCLogic {
     if (!name) return;
     const { subs, stages } = this.altStagesFromCalc();
     const alt = { id: 'alt_' + Date.now().toString(36), name, notes: (st.altNotesDraft || '').trim(), calcSubstages: JSON.parse(JSON.stringify(subs)), holidays: st.calcHolidays || st.holidays || [], skipWeekends: st.calcSkipWeekends == null ? !!st.skipWeekends : !!st.calcSkipWeekends, createdAt: new Date().toISOString(), stages };
-    this.setState(x => ({ altTimelines: [...(x.altTimelines || []), alt], altEditId: null, altNameOpen: false, altNameDraft: '', altNotesDraft: '', calcExitConfirmOpen: false, calculatorOpen: false, calcStages: null, calcSubstages: null, calcRemoved: {}, calcStartOverrides: {} }), () => this.persistProject());
+    this.setState(x => ({ altTimelines: [...(x.altTimelines || []), alt], altEditId: null, altNameOpen: false, altNameDraft: '', altNotesDraft: '', calcExitConfirmOpen: false, calculatorOpen: false, calcStages: null, calcSubstages: null, calcRemoved: {}, calcStartOverrides: {} }), () => { this.persistProject(); if (st.altNewOutside && !st.calculatorOpen) this.onEditAlt(alt.id); });
   };
   onAltOfficialCancel = () => this.setState({ altOfficialId: null });
   onAltOfficialConfirm = () => {
@@ -4421,18 +4434,18 @@ class Component extends DCLogic {
       '<tr>' + head.map(h => '<th style="background:#f0f0f0;text-align:left;">' + esc(h) + '</th>').join('') + '</tr>' +
       rows.map(r => '<tr>' + r.map(v => '<td>' + esc(v) + '</td>').join('') + '</tr>').join('') + '</table>';
     const productName = st.productName || 'New Product';
-    let html = '<h1 style="font-family:sans-serif;">' + esc(productName) + ' — Channel Pricing &amp; Volume Calculator</h1>';
+    let html = '<h1 style="font-family:sans-serif;">' + esc(productName) + ' - Channel Pricing &amp; Volume Calculator</h1>';
     html += table(['Input', 'Value'], [
       ['Product COGS', '$' + c.pricingCalcCogsNum.toFixed(2)],
       ['Retail price (MSRP)', '$' + c.pricingCalcRetailNum.toFixed(2)],
       ['Target margin', (parseFloat(st.pricingCalcMargin) || 0) + '%'],
       ['Total units', Math.round(c.pricingCalcVolumeNum).toLocaleString()],
     ]);
-    html += '<h2 style="font-family:sans-serif;">Business metrics</h2>';
+    html += '<h2 style="font-family:sans-serif;">Business Metrics</h2>';
     html += table(['Total revenue', 'Total COGS', 'Avg profit margin', 'Total profit'], [[
       formatMoneyShort(c.pricingCalcTotalRevenue), formatMoneyShort(c.pricingCalcTotalCogsAmt), c.pricingCalcAvgMargin.toFixed(1) + '%', formatMoneyShort(c.pricingCalcTotalProfit),
     ]]);
-    html += '<h2 style="font-family:sans-serif;">Margin &amp; volume by channel</h2>';
+    html += '<h2 style="font-family:sans-serif;">Margin &amp; Volume by Channel</h2>';
     html += table(['Channel', 'Fee %', 'Channel cut', 'You keep', 'Margin', 'Status', 'Units', 'Revenue', 'Profit'], c.pricingCalcChannels.map(ch => [ch.name, ch.feePctLabel, ch.feeAmountLabel, ch.keepLabel, ch.marginLabel, ch.statusLabel, Math.round(ch.unitsPerChannel).toLocaleString(), ch.revenueLabel, ch.profitLabel]));
     const w = window.open('', '_blank');
     if (!w) return;
@@ -4457,12 +4470,12 @@ class Component extends DCLogic {
     const mainCal = this.mainCal(), calcCal = this.calcCal();
     const launchDate = stagesComputed[stagesComputed.length - 1].end;
     const shipDate = (stagesComputed.find(s => s.key === 'shipping') || stagesComputed[stagesComputed.length - 1]).start;
-    const findStageStart = (key) => { const s = stagesComputed.find(x => x.key === key); return s ? fmtDate(s.start) : '—'; };
+    const findStageStart = (key) => { const s = stagesComputed.find(x => x.key === key); return s ? fmtDate(s.start) : '-'; };
 
     let deltaVariant = 'neutral', deltaText = 'No target launch set';
     if (targetLaunchDate && !LP_CALM) {
       const delta = diffDays(launchDate, targetLaunchDate);
-      if (delta <= 0) { deltaVariant = 'success'; deltaText = 'On track — ' + Math.abs(delta) + 'd to spare'; }
+      if (delta <= 0) { deltaVariant = 'success'; deltaText = 'On track, ' + Math.abs(delta) + 'd to spare'; }
       else { deltaVariant = 'danger'; deltaText = 'Slipping by ' + delta + 'd'; }
     }
 
@@ -4544,7 +4557,7 @@ class Component extends DCLogic {
               hasAction: !!kind, actionLabel: kind === 'edit' ? 'Edit date' : kind === 'complete' ? 'Complete' : 'Start',
               actionBorder: kind === 'edit' ? 'var(--border-default)' : 'var(--neutral-300)', actionColor: kind === 'edit' ? 'var(--text-secondary)' : 'var(--text-primary)',
               onAction: () => this.onTlAction(s.key, kind, s.label),
-              hasNotesToggle: true, notesOpen: open, notesToggleLabel: (open ? '▾ ' : '▸ ') + (notes.length ? notes.length + ' note' + (notes.length === 1 ? '' : 's') : 'Add note'),
+              hasNotesToggle: true, notesOpen: open, notesToggleLabel: (open ? '▾ ' : '▸ ') + (notes.length ? notes.length + ' Note' + (notes.length === 1 ? '' : 's') : 'Notes'),
               onToggleNotes: () => this.setState(x => ({ tlNotesOpen: { ...(x.tlNotesOpen || {}), [s.key]: !open } })),
               notesList: (pr.notes || []).map((n, i) => ({ key: 'n' + i, text: n.text, dateLabel: d(n.date), onDelete: () => this.setState({ confirmNote: { key: s.key, index: i, text: n.text, stage: s.label } }) })).reverse(),
               hasMoreNotes: false, moreNotesLabel: '',
@@ -4558,7 +4571,7 @@ class Component extends DCLogic {
       (() => { const badge = deadlineBadge(launchDate, !!st.stageComplete.launch); return {
         statusLabel: '', statusSub: '', statusColor: 'var(--text-secondary)', hasAction: false, hasNotesToggle: false, notesOpen: false,
         key: 'launch', label: 'Launch', startLabel: fmtDate(launchDate), endLabel: fmtDate(launchDate), rowBg: fmtISO(launchDate) === fmtISO(today) ? '#E6F4FA' : 'transparent', isNow: fmtISO(launchDate) === fmtISO(today),
-        durationLabel: '—', hasPlainBadge: false, badgeIsLink: !!badge, onBadgeClick: () => this.goToActualDates('launch'), hasBadge: !!badge, badgeLabel: badge ? badge.label : '', badgeBg: badge ? badge.bg : '', badgeColor: badge ? badge.color : '',
+        durationLabel: '-', hasPlainBadge: false, badgeIsLink: !!badge, onBadgeClick: () => this.goToActualDates('launch'), hasBadge: !!badge, badgeLabel: badge ? badge.label : '', badgeBg: badge ? badge.bg : '', badgeColor: badge ? badge.color : '',
         textColor: st.stageComplete.launch ? 'var(--text-secondary)' : 'var(--text-primary)' }; })(),
     ];
 
@@ -4606,17 +4619,16 @@ class Component extends DCLogic {
           textColor: 'var(--text-primary)' };
       });
       const lastEnd = labels.length ? new Date(tlSel.snap[labels[labels.length - 1]].end + 'T00:00:00') : null;
-      rows.push({ key: 'launch', label: 'Launch', startLabel: fmtDate(lastEnd), endLabel: fmtDate(lastEnd), durationLabel: '—', hasBadge: false, badgeLabel: '', badgeBg: '', badgeColor: '', textColor: 'var(--text-primary)' });
+      rows.push({ key: 'launch', label: 'Launch', startLabel: fmtDate(lastEnd), endLabel: fmtDate(lastEnd), durationLabel: '-', hasBadge: false, badgeLabel: '', badgeBg: '', badgeColor: '', textColor: 'var(--text-primary)' });
       return rows;
     })();
     const timelineRows = timelineRowsRaw.map(r => ({ ...r, rowBg: r.rowBg || 'transparent', ownerLabel: r.ownerLabel || '', ownerColor: r.ownerColor || 'var(--text-secondary)', isNow: !!r.isNow, hasHoliday: !!r.hasHoliday, holidayNote: r.holidayNote || '' }));
     const calRulesParts = [...(st.skipWeekends ? ['Weekends skipped'] : []), ...((st.holidays || []).length ? [(st.holidays.length) + ' holiday' + (st.holidays.length === 1 ? '' : 's') + ' blocked'] : [])];
-    const timelineVersionSummary = tlUpdateCount === 0 ? 'Original timeline · never updated'
-      : 'Updated ' + tlUpdateCount + ' time' + (tlUpdateCount === 1 ? '' : 's') + ' · last changed ' + tlFmtStamp(tlVersions[tlVersions.length - 1].group.timestamp);
+    const timelineVersionSummary = tlUpdateCount === 0 ? 'Original timeline' : '';
     const timelineViewingLabel = tlViewingPast ? ('Viewing ' + (tlSelIdx === 0 ? 'the original timeline' : 'version ' + (tlSelIdx + 1) + ', changed ' + tlFmtStamp(tlSel.group.timestamp))) : '';
     const timelineViewingReason = tlViewingPast && tlSel.group ? 'Reason: ' + tlSel.group.reason : '';
     const mkBar = (src, hol) => {
-      if (!src.length) return { ganttRows: [], ganttTicks: [], ganttHolidays: [], barHolidays: [], ganttTodayLeft: '0%', segs: [], pct: 0, todayPct: 0, showToday: false, startLabel: '—', endLabel: '—', summary: '' };
+      if (!src.length) return { ganttRows: [], ganttTicks: [], ganttHolidays: [], barHolidays: [], ganttTodayLeft: '0%', segs: [], pct: 0, todayPct: 0, showToday: false, startLabel: '-', endLabel: '-', summary: '' };
       const t0 = src[0].start.getTime(), t1 = Math.max(...src.map(s => s.end.getTime()));
       const span = Math.max(1, t1 - t0);
       const now = today.getTime();
@@ -4778,9 +4790,9 @@ class Component extends DCLogic {
     const progressTotalDurationLabel = progressTotalDays + ' day' + (progressTotalDays === 1 ? '' : 's') + ' total';
     const progressLogRows = progressRows.map(r => ({
       key: r.key, label: r.isSub ? '↳ ' + r.label : r.label, projectedLabel: r.projectedLabel,
-      actualStartLabel: r.started ? (r.startedDate ? fmtDate(new Date(r.startedDate + 'T00:00:00')) : 'Unsure') : '—',
-      actualEndLabel: r.ended ? (r.endedDate ? fmtDate(new Date(r.endedDate + 'T00:00:00')) : 'Unsure') : '—',
-      actualDurationLabel: r.actualDurationLabel || '—',
+      actualStartLabel: r.started ? (r.startedDate ? fmtDate(new Date(r.startedDate + 'T00:00:00')) : 'Unsure') : '-',
+      actualEndLabel: r.ended ? (r.endedDate ? fmtDate(new Date(r.endedDate + 'T00:00:00')) : 'Unsure') : '-',
+      actualDurationLabel: r.actualDurationLabel || '-',
     }));
     const actualGantt = buildActualGantt(stagesComputed, st.stageProgress);
 
@@ -4940,9 +4952,9 @@ class Component extends DCLogic {
       onPostLaunchFeedbackChange: (e) => this.setPostLaunchField(postLaunchActiveCp, 'feedback', e.target.value),
       projectedUnitsLabel: Math.round(postLaunchProjectedUnits).toLocaleString(),
       projectedRevenueLabel: formatMoneyShort(postLaunchProjectedRevenue),
-      unitsVarianceLabel: postLaunchUnitsVariancePct === null ? '—' : (postLaunchUnitsVariancePct >= 0 ? '+' : '') + postLaunchUnitsVariancePct.toFixed(1) + '%',
+      unitsVarianceLabel: postLaunchUnitsVariancePct === null ? '-' : (postLaunchUnitsVariancePct >= 0 ? '+' : '') + postLaunchUnitsVariancePct.toFixed(1) + '%',
       unitsVarianceColor: postLaunchUnitsVariancePct === null ? 'var(--text-secondary)' : postLaunchUnitsVariancePct >= 0 ? 'var(--status-success)' : 'var(--status-danger)',
-      revenueVarianceLabel: postLaunchRevenueVariancePct === null ? '—' : (postLaunchRevenueVariancePct >= 0 ? '+' : '') + postLaunchRevenueVariancePct.toFixed(1) + '%',
+      revenueVarianceLabel: postLaunchRevenueVariancePct === null ? '-' : (postLaunchRevenueVariancePct >= 0 ? '+' : '') + postLaunchRevenueVariancePct.toFixed(1) + '%',
       revenueVarianceColor: postLaunchRevenueVariancePct === null ? 'var(--text-secondary)' : postLaunchRevenueVariancePct >= 0 ? 'var(--status-success)' : 'var(--status-danger)',
       postLaunchPasteOpen: st.postLaunchPasteOpen,
       postLaunchPasteText: st.postLaunchPasteText,
@@ -4960,7 +4972,7 @@ class Component extends DCLogic {
         onSeverityToggle: () => this.onPostLaunchIssueFieldChange(postLaunchActiveCp, i.id, 'severity', i.severity === 'Minor' ? 'Major' : 'Minor'),
         onStatusToggle: () => this.onPostLaunchIssueFieldChange(postLaunchActiveCp, i.id, 'status', i.status === 'Open' ? 'Resolved' : 'Open'),
         onResolutionChange: (e) => this.onPostLaunchIssueFieldChange(postLaunchActiveCp, i.id, 'resolution', e.target.value),
-        onRemove: () => this.askRemove('issue', [i.title, i.resolution].filter(Boolean).join(' \u2014 '), () => this.onRemovePostLaunchIssue(postLaunchActiveCp, i.id)),
+        onRemove: () => this.askRemove('issue', [i.title, i.resolution].filter(Boolean).join(' - '), () => this.onRemovePostLaunchIssue(postLaunchActiveCp, i.id)),
         severityBg: i.severity === 'Major' ? 'var(--status-danger)' : '#F5A623',
         severityColor: i.severity === 'Major' ? 'var(--text-on-dark)' : '#402d00',
         statusBg: i.status === 'Resolved' ? 'var(--status-success)' : 'var(--neutral-300)',
@@ -5035,10 +5047,10 @@ class Component extends DCLogic {
         const rl = (Array.isArray(st.reminderLog) ? st.reminderLog : []).slice().reverse();
         const dl = (Array.isArray(st.dueDateLog) ? st.dueDateLog : []).slice().reverse();
         return {
-          reminderLogTitle: 'Completed reminders (' + rl.length + ')', reminderLogEmpty: !rl.length,
+          reminderLogTitle: 'Completed Reminders (' + rl.length + ')', reminderLogEmpty: !rl.length,
           reminderLogRows: rl.map((r, i) => ({ key: (r.id || '') + i, text: r.text + (r.stage ? ' · ' + r.stage : ''),
             meta: 'Completed ' + day(r.completedAt) + ' by ' + nm(r.completedBy) + (r.due ? ' · was due ' + day(r.due) : '') + (r.from && r.from !== r.completedBy ? ' · sent by ' + nm(r.from) : '') })),
-          dueLogTitle: 'Due date changes (' + dl.length + ')', dueLogEmpty: !dl.length,
+          dueLogTitle: 'Due Date Changes (' + dl.length + ')', dueLogEmpty: !dl.length,
           dueLogRows: dl.map((e, i) => ({ key: (e.id || '') + i, text: (e.kind === 'reminder' ? 'Reminder: ' : 'Task: ') + e.label + (e.stage ? ' · ' + e.stage : ''),
             meta: day(e.oldDue) + ' → ' + day(e.newDue) + ' · ' + nm(e.by) + ', ' + day(e.timestamp) })),
         };
@@ -5070,10 +5082,11 @@ class Component extends DCLogic {
       onHolidayDraftNameChange: (e) => this.setState({ holidayDraftName: e.target.value }),
       onHolidayNameKeyDown: (e) => { if (e.key === 'Enter') this.onAddHoliday(); },
       onAddHoliday: this.onAddHoliday, addHolidayDisabled: !st.holidayDraftDate,
-      calcCalendarNote: (st.calcSkipWeekends == null ? !!st.skipWeekends : !!st.calcSkipWeekends) ? 'Durations count working days only — a week is 5 working days, a month is 22.' : 'Durations count calendar days. Holidays push dates out by a day each.',
+      calcCalendarNote: (st.calcSkipWeekends == null ? !!st.skipWeekends : !!st.calcSkipWeekends) ? 'Durations count working days only. A week is 5 working days, a month is 22.' : 'Durations count calendar days. Holidays push dates out by a day each.',
       ...(() => { const m = st.tlViewMode || LP_TL_DEFAULT; return { tlChartMode: m === 'chart', tlTableMode: m !== 'chart', tlViewToggleTitle: m === 'chart' ? 'Show table' : 'Show visual timeline' }; })(),
       onToggleTlView: () => this.setState(x => ({ tlViewMode: (x.tlViewMode || LP_TL_DEFAULT) === 'chart' ? 'table' : 'chart' })),
       tlGanttRows: tlBar.ganttRows, tlGanttTicks: tlBar.ganttTicks, tlGanttTodayLeft: tlBar.ganttTodayLeft, tlGanttHolidays: tlBar.ganttHolidays, tlBarHolidays: progBar.barHolidays, tlHasHolidays: tlBar.ganttHolidays.length > 0,
+      altGhostSegs: (tlBar.segs || []).map(g => ({ grow: g.grow, label: g.label, dateLabel: g.dateLabel })),
       tlBarSegs: progBar.segs, tlBarSummary: progBar.summary, tlBarStart: progBar.startLabel, tlBarEnd: progBar.endLabel, tlBarShowToday: progBar.showToday, tlBarTodayLeft: progBar.todayLeft, tlGanttShowToday: tlBar.showToday,
       progHasAlts: (st.altTimelines || []).length > 0, progSourceValue: progAlt ? progAlt.id : 'projected',
       progSourceOptions: [{ value: 'projected', label: 'Projected Timeline' }, ...(st.altTimelines || []).map(a => ({ value: a.id, label: a.name }))],
@@ -5085,7 +5098,7 @@ class Component extends DCLogic {
       onToggleProgCompare: () => this.setState(x => ({ progCompare: !x.progCompare })),
       cmpRows: cmp.rows, cmpHolidays: cmp.holidays, cmpShowToday: cmp.showToday, cmpTodayLeft: cmp.todayLeft,
       cmpDelta: cmp.delta, cmpDeltaColor: cmp.deltaColor, cmpStart: cmp.start, cmpEnd: cmp.end,
-      timelineRows, timelineVersionOptions, timelineVersionValue: String(tlSelIdx), timelineVersionSummary,
+      timelineRows, timelineVersionOptions, timelineVersionValue: String(tlSelIdx), timelineVersionSummary, timelineNeverUpdated: tlUpdateCount === 0,
       timelineViewingPast: tlViewingPast, timelineViewingLabel, timelineViewingReason, timelineHasHistory: tlUpdateCount > 0,
       onTimelineVersionChange: (e) => this.setState({ timelineVersionIdx: parseInt(e.target.value, 10) }),
       onTimelineVersionReset: () => this.setState({ timelineVersionIdx: null }),
@@ -5220,6 +5233,7 @@ class Component extends DCLogic {
       altEditName: st.altEditName || '', altEditNotes: st.altEditNotes || '', altEditSaveDisabled: !(st.altEditName || '').trim(),
       onAltEditNameChange: (e) => this.setState({ altEditName: e.target.value }), onAltEditNotesChange: (e) => this.setState({ altEditNotes: e.target.value }),
       onSaveAltEdit: this.onSaveAltEdit, altCreateLabel: st.altEditId ? 'Save as New Alternative' : 'Create Alternative Timeline',
+      onOpenAltNew: this.onOpenAltNew, altNameIntro: st.altNewOutside ? 'Starts as a copy of the Projected Timeline, then opens so you can change its stages and dates. The Projected Timeline stays as it is.' : 'Your edits are saved as a separate timeline. The Projected Timeline stays as it is.', altNameConfirmLabel: st.altNewOutside ? 'Create and edit' : 'Save alternative',
       onOpenAltName: this.onOpenAltName, onAltNameCancel: this.onAltNameCancel, onAltNameConfirm: this.onAltNameConfirm,
       altDeleteOpen: !!st.altDeleteId, altDeleteName: ((st.altTimelines || []).find(a => a.id === st.altDeleteId) || {}).name || '',
       onAltDeleteCancel: this.onAltDeleteCancel, onAltDeleteConfirm: this.onAltDeleteConfirm,
@@ -5245,7 +5259,7 @@ class Component extends DCLogic {
             hasHoliday: hl.length > 0, holidayNote: hl.length ? holidayNote(hl) : '' });
         });
         const altLaunch = a.stages.length ? a.stages.reduce((m, s) => s.end > m ? s.end : m, a.stages[0].end) : null;
-        if (altLaunch) rows.push({ key: 'launch', label: 'Launch', startLabel: d(altLaunch), endLabel: d(altLaunch), durationLabel: '—', hasSubs: false, expanded: false, subRows: [], hasHoliday: false,
+        if (altLaunch) rows.push({ key: 'launch', label: 'Launch', startLabel: d(altLaunch), endLabel: d(altLaunch), durationLabel: '-', hasSubs: false, expanded: false, subRows: [], hasHoliday: false,
           startColor: altLaunch !== fmtISO(launchDate) ? 'var(--water-blue)' : 'var(--text-primary)', endColor: altLaunch !== fmtISO(launchDate) ? 'var(--water-blue)' : 'var(--text-primary)' });
         const delta = altLaunch ? diffDays(new Date(altLaunch + 'T00:00:00'), launchDate) : 0;
         const cmpOpen = !!(st.altCompareOpen || {})[a.id];
@@ -5270,8 +5284,8 @@ class Component extends DCLogic {
             const sD = p && q ? diffDays(dt(q.start), p.start) : null, eD = p && q ? diffDays(dt(q.end), p.end) : null;
             return {
               key: k, label: q ? q.label : p.label,
-              pShow: !!p, pLeft: pp.left, pWidth: pp.width, pRange: p ? fd(p.start) + ' – ' + fd(p.end) : '—',
-              aShow: !!q, aLeft: qq.left, aWidth: qq.width, aRange: q ? fd(dt(q.start)) + ' – ' + fd(dt(q.end)) : '—',
+              pShow: !!p, pLeft: pp.left, pWidth: pp.width, pRange: p ? fd(p.start) + ' – ' + fd(p.end) : '-',
+              aShow: !!q, aLeft: qq.left, aWidth: qq.width, aRange: q ? fd(dt(q.start)) + ' – ' + fd(dt(q.end)) : '-',
               startDelta: !p ? 'Added' : !q ? 'Removed' : fmtDelta(sD), startDeltaColor: !p || !q ? 'var(--text-secondary)' : dColor(sD),
               endDelta: !p ? 'Added' : !q ? 'Removed' : fmtDelta(eD), endDeltaColor: !p || !q ? 'var(--text-secondary)' : dColor(eD),
             };
@@ -5287,7 +5301,7 @@ class Component extends DCLogic {
           return {
             cmpRows, cmpTicks, cmpHolidays, cmpHasHolidays: cmpHolidays.length > 0,
             ...(() => { const tn = new Date(); tn.setHours(0, 0, 0, 0); const tt = tn.getTime() + 43200000; return { cmpShowToday: tt >= t0 && tt <= t0 + span, cmpTodayLeft: ((tt - t0) / span * 100).toFixed(2) + '%' }; })(),
-            cmpProjLaunch: fd(launchDate), cmpAltLaunch: altLaunch ? fd(dt(altLaunch)) : '—',
+            cmpProjLaunch: fd(launchDate), cmpAltLaunch: altLaunch ? fd(dt(altLaunch)) : '-',
             cmpProjDays: projDays + ' days total', cmpAltDays: altDays + ' days total',
             cmpHasEmoji: delta !== 0, cmpEmoji: delta < 0 ? '\u{1F44D}' : '\u{1F44E}', cmpEmojiLabel: delta < 0 ? 'Earlier launch' : 'Later launch',
             cmpDiff: delta === 0 ? 'Same day' : (delta > 0 ? '+' : '−') + lpSpan(delta), cmpDiffColor: dColor(delta),
@@ -5304,7 +5318,7 @@ class Component extends DCLogic {
           onDelete: () => this.setState({ altDeleteId: a.id }),
           onEdit: () => this.onEditAlt(a.id),
           ...(() => { const full = (a.notes || '').trim(); const words = full.split(/\s+/).filter(Boolean); const long = words.length > 20; const open = !!(st.altNotesOpen || {})[a.id];
-            let cut = full; if (long) { let n = 0; const m = full.match(/\S+\s*/g) || []; cut = m.slice(0, 20).join('').trimEnd().replace(/[,;:.\-–—]+$/, '') + '…'; }
+            let cut = full; if (long) { let n = 0; const m = full.match(/\S+\s*/g) || []; cut = m.slice(0, 20).join('').trimEnd().replace(/[,;:.\-–-]+$/, '') + '…'; }
             return { notesLong: long, notesShown: long && !open ? cut : full, notesToggleLabel: open ? 'Show less' : 'Read more' }; })(),
           onToggleNotes: () => this.setState(x => ({ altNotesOpen: { ...(x.altNotesOpen || {}), [a.id]: !(x.altNotesOpen || {})[a.id] } })),
           cardId: 'lp-alt-' + a.id, menuOpen: st.altMenuId === a.id,
@@ -5314,6 +5328,8 @@ class Component extends DCLogic {
           onMakeOfficial: () => this.setState({ altOfficialId: a.id }),
           ...cmp, cmpOpen, cmpId: 'lp-cmp-' + a.id,
           ...(() => { const on = !!(st.altNumericDates || {})[a.id]; return { cmpNumeric: on ? 'true' : 'false', cmpNumericTrack: on ? 'var(--water-blue)' : 'var(--neutral-300)', cmpNumericKnob: on ? '16px' : '2px' }; })(),
+          open: !a.collapsed, openIcon: a.collapsed ? '\u25B8' : '\u25BE', openTitle: a.collapsed ? 'Expand' : 'Collapse',
+          onToggleOpen: () => this.setState(x => ({ altTimelines: (x.altTimelines || []).map(y => y.id === a.id ? { ...y, collapsed: !y.collapsed } : y) }), () => this.persistProject()),
           onToggleCmpNumeric: () => this.setState(x => ({ altNumericDates: { ...(x.altNumericDates || {}), [a.id]: !(x.altNumericDates || {})[a.id] } })), cmpToggleLabel: cmpOpen ? 'Hide comparison' : 'Compare with Projected',
           onToggleCompare: () => this.setState(x => ({ altCompareOpen: { ...(x.altCompareOpen || {}), [a.id]: !(x.altCompareOpen || {})[a.id] } })),
           onCompareDownloadPng: () => this.capturePng(document.getElementById('lp-cmp-' + a.id), 'Projected Timeline vs ' + ((a.cmpTitle != null ? a.cmpTitle : a.name).trim() || a.name)),
