@@ -1485,10 +1485,12 @@
                   <button onClick="{{ row.onRemove }}" title="Delete stage" aria-label="Delete stage" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:none;border:none;border-radius:var(--radius-sm);padding:0;color:var(--status-danger);cursor:pointer;" style-hover="background:#fdecea;"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"></path></svg></button>
                 </sc-if>
               </div>
+              <sc-if value="{{ row.notManual }}" hint-placeholder-val="{{ true }}">
               <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
                 <input type="number" min="1" value="{{ row.amount }}" onChange="{{ row.onAmountChange }}" style="width:60px;box-sizing:border-box;font-family:var(--font-body);font-size:13px;padding:8px 10px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);outline:none;">
                 <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Select" options="{{ unitOptions }}" value="{{ row.unit }}" onChange="{{ row.onUnitChange }}" hint-size="90px,40px"></x-import>
               </div>
+              </sc-if>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <label style="flex:1;min-width:130px;display:flex;flex-direction:column;gap:4px;">
                   <span style="font-size:12px;color:var(--text-secondary);">Start</span>
@@ -5418,12 +5420,18 @@ class Component extends DCLogic {
           key: s.key, label: s.label, startValue: fmtISO(s.start), endValue: fmtISO(s.end),
           // Two on/off options at the bottom of the card. Manual Date Input keeps the stage on its dates (a set start);
           // Concurrent means the stage after this one does not wait for it.
-          showConc: idx < chain.length - 1, isConc: !!s.concurrent, isManual: !!(st.calcStartOverrides || {})[s.key], noop: () => {},
+          showConc: idx < chain.length - 1, isConc: !!s.concurrent, isManual: !!(st.calcStartOverrides || {})[s.key], notManual: !(st.calcStartOverrides || {})[s.key], noop: () => {},
           onToggleManual: () => this.setState(x => { const o = { ...(x.calcStartOverrides || {}) }; if (o[s.key]) delete o[s.key]; else o[s.key] = fmtISO(s.start); return { calcStartOverrides: o }; }),
           onToggleConc: () => this.setState(x => { const o = { ...(x.calcConcurrent || x.stageConcurrent || {}) }; if (o[s.key]) delete o[s.key]; else o[s.key] = true; return { calcConcurrent: o }; }),
           ...(() => { const pk = this.ownerPicker(s.key); return { showOwner: !st.altEditId, ownerText: pk.text, ...this.ownerFeedbackAs('owner', pk.text), ownerOnChange: pk.onChange, ownerOnBlur: pk.onBlur, ownerOnKeyDown: pk.onKeyDown }; })(),
           amount: String(s.amount), unit: s.unit,
-          onStartChange: (e) => this.onCalcStartChange(s.key, e.target.value),
+          // With Manual Date Input on, Start and End are set independently: moving the start leaves the end where it is.
+          onStartChange: (e) => {
+            const v = e.target.value;
+            if (!v || !(st.calcStartOverrides || {})[s.key]) return this.onCalcStartChange(s.key, v);
+            const days = Math.max(1, workDiff(s.end, nextWorkDay(new Date(v + 'T00:00:00'), calcCal), calcCal));
+            this.setState(x => ({ calcStartOverrides: { ...(x.calcStartOverrides || {}), [s.key]: v }, calcAmounts: { ...x.calcAmounts, [s.key]: days }, calcUnits: { ...x.calcUnits, [s.key]: 'days' } }));
+          },
           onEndChange: (e) => this.onCalcEndChange(s.key, s.start, e.target.value),
           onAmountChange: (e) => this.onCalcAmountChange(s.key, e.target.value),
           onUnitChange: (e) => this.onCalcUnitChange(s.key, e.target.value),
