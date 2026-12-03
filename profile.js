@@ -413,6 +413,77 @@
     var skip = function (n) { return !(n.id === 'lp-share' || (n.dataset && (n.dataset.slackSend || n.dataset.pngSkip)) || (n.tagName && /^(LP-SETTINGS|LP-PROFILE)$/.test(n.tagName))); };
     return pdfFromCanvas(await window.htmlToImage.toCanvas(node, { pixelRatio: 1.5, backgroundColor: '#ffffff', filter: skip, width: node.scrollWidth, height: node.scrollHeight }));
   }
+  // "Photo" and "PDF" for any card: a button marked data-slack-card="photo" or "pdf" inside a card's menu
+  // sends a picture of that whole card. The open menu and other on-screen controls are left out, and tables
+  // that scroll sideways on screen are widened first so no column is cut off or drawn over another.
+  function cardRoot(b) {
+    var n = b, passed = false;
+    while (n && n !== document.body) {
+      var cs = getComputedStyle(n);
+      if (!passed) { if (cs.position === 'absolute' || (n.classList && n.classList.contains('lp-more-menu'))) passed = true; }
+      else if (parseFloat(cs.borderTopLeftRadius) >= 8 && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent' && n.offsetWidth >= 320) return n;
+      n = n.parentElement;
+    }
+    return null;
+  }
+  function cardTitle(root) {
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), t;
+    while ((t = w.nextNode())) { var x = t.nodeValue.trim(); if (x.length > 2 && t.parentElement && parseInt(getComputedStyle(t.parentElement).fontWeight, 10) >= 700) return x; }
+    return 'Launch Planner';
+  }
+  async function cardCanvas(root) {
+    if (!window.htmlToImage) await loadScript('https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js');
+    var undo = [], extra = 0;
+    var set = function (n, k, v) { var prev = n.style[k]; n.style[k] = v; undo.push(function () { n.style[k] = prev; }); };
+    set(root, 'boxShadow', 'none');
+    // On-screen controls are left out. Simply dropping them breaks tables laid out as a grid (every later cell
+    // slides over by one and lands in the wrong column), so a control that is a table cell is handled with its table:
+    // when the controls make up the last column that column is removed, otherwise the cell is kept but blank.
+    var gridOf = function (n) { var p = n.parentElement; while (p && p !== root.parentElement && getComputedStyle(p).display === 'contents') p = p.parentElement; return p && /grid/.test(getComputedStyle(p).display) ? p : null; };
+    var hidden = [], grids = [];
+    Array.prototype.forEach.call(root.querySelectorAll('[data-png-skip], [data-slack-send], .lp-more-menu'), function (n) {
+      if (hidden.some(function (h) { return h.contains(n); })) return;
+      hidden.push(n);
+      var g = gridOf(n);
+      if (!g) { set(n, 'display', 'none'); return; }
+      var e = grids.filter(function (x) { return x.g === g; })[0]; if (!e) { e = { g: g, cells: [] }; grids.push(e); }
+      e.cells.push(n);
+    });
+    Array.prototype.forEach.call(root.querySelectorAll('*'), function (n) {
+      if (n.querySelector('[data-slack-send]') && getComputedStyle(n).position === 'absolute' && !hidden.some(function (h) { return h.contains(n); })) set(n, 'display', 'none');
+    });
+    grids.forEach(function (e) {
+      var tracks = getComputedStyle(e.g).gridTemplateColumns.split(/\s+(?![^(]*\))/).filter(Boolean);
+      var lefts = []; var walk = function (p) { Array.prototype.forEach.call(p.children, function (c) { if (getComputedStyle(c).display === 'contents') walk(c); else lefts.push(c.getBoundingClientRect().left); }); }; walk(e.g);
+      var maxLeft = Math.max.apply(null, lefts);
+      var allLast = tracks.length > 1 && e.cells.every(function (c) { return c.getBoundingClientRect().left >= maxLeft - 2; });
+      if (allLast) { e.cells.forEach(function (c) { set(c, 'display', 'none'); }); set(e.g, 'gridTemplateColumns', tracks.slice(0, -1).join(' ')); set(e.g, 'minWidth', '0'); }
+      else e.cells.forEach(function (c) { set(c, 'visibility', 'hidden'); });
+    });
+    Array.prototype.forEach.call(root.querySelectorAll('*'), function (n) {
+      if (n.scrollWidth > n.clientWidth + 2 && /auto|scroll|hidden/.test(getComputedStyle(n).overflowX) && n.children.length && n.offsetWidth > 200) { extra = Math.max(extra, n.scrollWidth - n.clientWidth); set(n, 'overflow', 'visible'); }
+    });
+    if (extra > 0) { var wpx = (root.offsetWidth + extra + 8) + 'px'; set(root, 'width', wpx); set(root, 'minWidth', wpx); set(root, 'maxWidth', 'none'); set(root, 'boxSizing', 'border-box'); }
+    try {
+      await new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(r); }); });
+      return await window.htmlToImage.toCanvas(root, { pixelRatio: 2, backgroundColor: '#ffffff', width: root.offsetWidth, height: root.offsetHeight });
+    } finally { undo.reverse().forEach(function (f) { f(); }); }
+  }
+  window.lpCardCanvas = cardCanvas;
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-slack-card]') : null;
+    if (!b || !window.lpSlackOn()) return;
+    armedUntil = 0;
+    var kind = b.getAttribute('data-slack-card'), root = cardRoot(b);
+    if (!root) { window.lpToast('That could not be sent: nothing to capture.', true); return; }
+    var c = window.LP_SLACK_CONTEXT || null, name = cleanName(((c && c.product) ? c.product + ' - ' : '') + cardTitle(root));
+    var det = b.closest('details'); if (det) det.open = false;
+    openSend(name + (kind === 'pdf' ? '.pdf' : '.png'), (async function () {
+      var canvas = await cardCanvas(root);
+      if (kind !== 'pdf') return canvas.toDataURL('image/png');
+      await pdfTools(); return pdfFromCanvas(canvas);
+    })());
+  });
   // Text that is normally copied or emailed (the packaging brief) goes to Slack as a small text file.
   window.lpSlackSendText = function (filename, text) {
     openSend(cleanName(filename) + '.txt', Promise.resolve('data:text/plain;base64,' + btoa(unescape(encodeURIComponent(String(text || ''))))));
