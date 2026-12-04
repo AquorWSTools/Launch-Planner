@@ -67,7 +67,7 @@ export default async () => {
   if (!process.env.SLACK_BOT_TOKEN || !process.env.FIREBASE_SERVICE_ACCOUNT) { console.log('Scheduled Slack check skipped: SLACK_BOT_TOKEN or FIREBASE_SERVICE_ACCOUNT is not set.'); return; }
   let sa; try { sa = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT); } catch (e) { console.error('FIREBASE_SERVICE_ACCOUNT is not valid JSON.'); return; }
   const tz = process.env.TEAM_TIMEZONE || 'America/Los_Angeles';
-  const site = (process.env.SITE_URL || 'https://baileyndickey.github.io/Launch-Planner/').replace(/\/?$/, '/');
+  const site = (process.env.SITE_URL || 'https://aquorwstools.github.io/Launch-Planner/').replace(/\/?$/, '/');
   const link = site + 'home.html';
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   const weekday = new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short' }).format(new Date());

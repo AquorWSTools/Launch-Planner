@@ -13,7 +13,7 @@
 
 const PROJECT_ID = 'launch-planner-ed4d7';
 const TEAM_DOMAIN = 'aquorwatersystems.com';
-const ALLOWED_ORIGINS = [/^https:\/\/baileyndickey\.github\.io$/, /^https:\/\/[a-z0-9-]+\.netlify\.app$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
+const ALLOWED_ORIGINS = [/^https:\/\/aquorwstools\.github\.io$/, /^https:\/\/[a-z0-9-]+\.netlify\.app$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
 const JWKS_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 
@@ -23,7 +23,7 @@ function cors(req) {
   const origin = req.headers.get('origin') || '';
   const ok = ALLOWED_ORIGINS.some((re) => re.test(origin));
   return {
-    'Access-Control-Allow-Origin': ok ? origin : 'https://baileyndickey.github.io',
+    'Access-Control-Allow-Origin': ok ? origin : 'https://aquorwstools.github.io',
     'Access-Control-Allow-Headers': 'authorization, content-type',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
     'Access-Control-Max-Age': '600',
@@ -162,7 +162,7 @@ async function postList(caller, body) {
   if (comment) blocks.push({ type: 'section', text: { type: 'mrkdwn', text: esc(comment) } });
   for (const sec of sections) {
     const lines = (Array.isArray(sec.lines) ? sec.lines : []).slice(0, 60).map((l) => {
-      const text = esc(clip(l.text, 200)), note = l.note ? ' — _' + esc(clip(l.note, 80)) + '_' : '';
+      const text = esc(clip(l.text, 200)), note = l.note ? ' - _' + esc(clip(l.note, 80)) + '_' : '';
       return l.done ? '☑ ~' + text + '~' : '☐ ' + text + note;
     });
     let text = '*' + esc(clip(sec.heading, 120)) + '*' + (sec.sub ? '  ·  ' + esc(clip(sec.sub, 120)) : '');
