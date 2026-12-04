@@ -95,6 +95,13 @@
                   </span>
                 </button>
               </sc-for>
+              <span style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);padding:8px 4px 0;border-top:1px solid var(--border-default);margin-top:4px;">Backup</span>
+              <button data-lp-backup="1" style="display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:10px;border:1px solid var(--border-default);background:var(--surface-page);border-radius:var(--radius-sm);cursor:pointer;font-family:var(--font-body);">
+                <span style="display:flex;flex-direction:column;gap:2px;">
+                  <span style="font-size:14px;font-weight:700;color:var(--text-primary);">Download Backup</span>
+                  <span style="font-size:12px;color:var(--text-secondary);line-height:1.4;">Save a copy of every project to this computer.</span>
+                </span>
+              </button>
             </div>
           </sc-if>
           </div>
@@ -270,6 +277,26 @@
           <sc-if value="{{ dueLogEmpty }}" hint-placeholder-val="{{ false }}"><div style="font-size:14px;color:var(--text-secondary);">No task or reminder due dates have been moved.</div></sc-if>
           <sc-for list="{{ dueLogRows }}" as="row" hint-placeholder-count="2">
             <div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px 16px;flex-wrap:wrap;"><span style="font-size:14px;color:var(--text-primary);overflow-wrap:anywhere;">{{ row.text }}</span><span style="font-size:12px;color:var(--text-secondary);">{{ row.meta }}</span></div>
+          </sc-for>
+        </div>
+      </x-import>
+      <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" hint-size="100%,auto">
+        <div style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">Version History</div>
+        <div style="margin-top:14px;display:flex;flex-direction:column;">
+          <sc-if value="{{ versionEmptyText }}" hint-placeholder-val="{{ false }}"><div style="font-size:14px;color:var(--text-secondary);">{{ versionEmptyText }}</div></sc-if>
+          <sc-for list="{{ versionRows }}" as="v" hint-placeholder-count="2">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--border-default);">
+              <span style="font-size:14px;color:var(--text-primary);overflow-wrap:anywhere;">{{ v.label }}</span>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <sc-if value="{{ v.confirming }}" hint-placeholder-val="{{ false }}">
+                  <button onClick="{{ v.onCancel }}" style="height:32px;padding:0 12px;border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--surface-page);font-family:var(--font-body);font-size:13px;font-weight:600;color:var(--text-primary);cursor:pointer;white-space:nowrap;">Cancel</button>
+                  <button onClick="{{ v.onConfirm }}" style="height:32px;padding:0 12px;border:1px solid var(--water-blue);border-radius:var(--radius-md);background:var(--water-blue);font-family:var(--font-body);font-size:13px;font-weight:600;color:#fff;cursor:pointer;white-space:nowrap;">{{ v.confirmLabel }}</button>
+                </sc-if>
+                <sc-if value="{{ v.idle }}" hint-placeholder-val="{{ true }}">
+                  <button onClick="{{ v.onRestore }}" style="height:32px;padding:0 12px;border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--surface-page);font-family:var(--font-body);font-size:13px;font-weight:600;color:var(--text-primary);cursor:pointer;white-space:nowrap;" style-hover="border-color:var(--water-blue);color:var(--water-blue);">Restore</button>
+                </sc-if>
+              </div>
+            </div>
           </sc-for>
         </div>
       </x-import>
@@ -1485,7 +1512,7 @@
                   <button onClick="{{ row.onRemove }}" title="Delete stage" aria-label="Delete stage" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:none;border:none;border-radius:var(--radius-sm);padding:0;color:var(--status-danger);cursor:pointer;" style-hover="background:#fdecea;"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"></path></svg></button>
                 </sc-if>
               </div>
-              <sc-if value="{{ row.notManual }}" hint-placeholder-val="{{ true }}">
+              <sc-if value="{{ row.showLength }}" hint-placeholder-val="{{ true }}">
               <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
                 <input type="number" min="1" value="{{ row.amount }}" onChange="{{ row.onAmountChange }}" style="width:60px;box-sizing:border-box;font-family:var(--font-body);font-size:13px;padding:8px 10px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);outline:none;">
                 <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Select" options="{{ unitOptions }}" value="{{ row.unit }}" onChange="{{ row.onUnitChange }}" hint-size="90px,40px"></x-import>
@@ -1506,6 +1533,7 @@
                   <label title="Runs alongside the plan. The stage after this one does not wait for it to end." style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-primary);cursor:pointer;"><input type="radio" checked="{{ row.isConc }}" onClick="{{ row.onToggleConc }}" onChange="{{ row.noop }}" style="margin:0;accent-color:var(--water-blue);cursor:pointer;"><span>Concurrent</span></label>
                 </sc-if>
                 <label title="Keep this stage on the start and end dates you pick, even if earlier stages change." style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-primary);cursor:pointer;"><input type="radio" checked="{{ row.isManual }}" onClick="{{ row.onToggleManual }}" onChange="{{ row.noop }}" style="margin:0;accent-color:var(--water-blue);cursor:pointer;"><span>Manual Date Input</span></label>
+                <label title="Starts and ends on the same day, such as a launch day." style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-primary);cursor:pointer;"><input type="radio" checked="{{ row.isSingle }}" onClick="{{ row.onToggleSingle }}" onChange="{{ row.noop }}" style="margin:0;accent-color:var(--water-blue);cursor:pointer;"><span>Single Day</span></label>
               </div>
               <sc-if value="{{ row.showOwner }}" hint-placeholder-val="{{ true }}">
                 <label style="display:flex;flex-direction:column;gap:4px;">
@@ -1561,6 +1589,9 @@
             </div>
           </sc-for>
           <button onClick="{{ onCalcAddStageEnd }}" style="min-height:140px;border:1px dashed var(--neutral-300);border-radius:var(--radius-md);padding:12px;background:var(--surface-page);display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:600;font-family:var(--font-body);color:var(--text-secondary);cursor:pointer;" style-hover="border-color:var(--water-blue);color:var(--water-blue);background:var(--surface-sunken);">+ Add stage</button>
+          <sc-if value="{{ calcNoLaunchStage }}" hint-placeholder-val="{{ true }}">
+            <button onClick="{{ onCalcAddLaunch }}" style="min-height:140px;border:1px dashed var(--neutral-300);border-radius:var(--radius-md);padding:12px;background:var(--surface-page);display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:600;font-family:var(--font-body);color:var(--text-secondary);cursor:pointer;" style-hover="border-color:var(--water-blue);color:var(--water-blue);background:var(--surface-sunken);">+ Add Launch Stage</button>
+          </sc-if>
         </div>
         <sc-if value="{{ hasCalcRemoved }}" hint-placeholder-val="{{ false }}">
           <div style="margin-top:12px;display:flex;flex-direction:column;gap:6px;padding:10px 12px;background:var(--surface-sunken);border-radius:var(--radius-md);">
@@ -2140,6 +2171,14 @@
     </div>
   </sc-if>
 
+  <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Dialog" open="{{ saveConflictOpen }}" onClose="{{ onConflictCancel }}" title="Someone Else Saved This Project" hint-size="460px,240px">
+    <div style="color:var(--text-secondary);font-size:14px;">{{ saveConflictText }}</div>
+    <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+      <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="secondary" onClick="{{ onConflictForce }}" hint-size="auto,40px">Save mine anyway</x-import>
+      <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="primary" onClick="{{ onConflictLoad }}" hint-size="auto,40px">Load latest version</x-import>
+    </div>
+  </x-import>
+
   <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Dialog" open="{{ showExitDialog }}" onClose="{{ onCancelExit }}" title="Leave Without Saving?" hint-size="440px,220px">
     <div style="color:var(--text-secondary);font-size:14px;">You have unsaved changes to this project. If you leave now, they'll be lost.</div>
     <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
@@ -2256,7 +2295,7 @@ function fmtDate(d) { return d ? d.toLocaleDateString('en-US', { month: 'short',
 function fmtISO(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function addDays(d, n) { const r = new Date(d); r.setDate(r.getDate() + n); return r; }
 function diffDays(a, b) { return Math.round((a - b) / 86400000); }
-function durLabel(amount, unit) { return amount + ' ' + (Number(amount) === 1 ? String(unit || '').replace(/s$/, '') : unit); }
+function durLabel(amount, unit) { if (Number(amount) === 0) return 'Single day'; return amount + ' ' + (Number(amount) === 1 ? String(unit || '').replace(/s$/, '') : unit); }
 function localISO(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 // Company holidays (set by the admin on the Team page) are offered to a project when its timeline is edited:
 // they are added to the Edit Timeline draft, where their effect is previewed and applied on purpose, instead of
@@ -2746,13 +2785,22 @@ class Component extends DCLogic {
       const { getProject } = await import('./firebase-db.js');
       const proj = await getProject(id);
       if (proj) this.loadRelated(proj);
-      if (proj) this.setState({ projectId: id, lastSavedAt: proj.updatedAt, archived: !!proj.archived, parentId: proj.parentId || null, influencesLaunch: proj.influencesLaunch !== false, ...proj.state, ...((proj.state && Array.isArray(proj.state.customStages)) ? { customStages: proj.state.customStages.map(s => Array.isArray(s.detail) ? s : { ...s, detail: [...(((STAGE_DEFS.find(d => d.key === s.key) || {}).detail) || [])] }) } : {}), ...(proj.state && !proj.state.todoAssignReset && Array.isArray(proj.state.customTasks) ? { customTasks: proj.state.customTasks.map(t => /^a/.test(String(t.id)) ? t : { ...t, assignees: ['owner'] }) } : {}), todoAssignReset: true, tab: new URLSearchParams(window.location.search).get('tab') === 'checklist' ? 'checklist' : (proj.state && proj.state.isLaunched) ? 'postlaunch' : 'timeline', productImage: (proj.state && proj.state.productImage) || '' }, () => this.ensureGoalLaunchSeeded(() => this.setState({ lastSavedSnapshot: this.snapshotOf(this.state) })));
+      if (proj) this.setState({ projectId: id, lastSavedAt: proj.updatedAt, archived: !!proj.archived, parentId: proj.parentId || null, influencesLaunch: proj.influencesLaunch !== false, ...proj.state, ...((proj.state && Array.isArray(proj.state.customStages)) ? { customStages: proj.state.customStages.map(s => Array.isArray(s.detail) ? s : { ...s, detail: [...(((STAGE_DEFS.find(d => d.key === s.key) || {}).detail) || [])] }) } : {}), ...(proj.state && !proj.state.todoAssignReset && Array.isArray(proj.state.customTasks) ? { customTasks: proj.state.customTasks.map(t => /^a/.test(String(t.id)) ? t : { ...t, assignees: ['owner'] }) } : {}), ...this.firstLaunchStage(proj), todoAssignReset: true, tab: new URLSearchParams(window.location.search).get('tab') === 'checklist' ? 'checklist' : (proj.state && proj.state.isLaunched) ? 'postlaunch' : 'timeline', productImage: (proj.state && proj.state.productImage) || '' }, () => this.ensureGoalLaunchSeeded(() => this.setState({ lastSavedSnapshot: this.snapshotOf(this.state) })));
       else this.ensureGoalLaunchSeeded(() => this.setState({ projectId: id }, () => this.setState({ lastSavedSnapshot: this.snapshotOf(this.state) })));
     } catch (e) {
       this.setState({ projectId: id, loadError: 'Could not load this project: ' + e.message }, () => this.setState({ lastSavedSnapshot: this.snapshotOf(this.state) }));
     }
   }
   componentWillUnmount() { window.removeEventListener('beforeunload', this.onBeforeUnload); }
+  // A project created with just a name and a launch date has no plan saved yet. Its first timeline gets a
+  // single-day Launch stage on that date, since a Launch row is no longer added automatically.
+  firstLaunchStage(proj) {
+    const ps = proj.state || {};
+    if (Array.isArray(ps.customStages) || !(ps.targetLaunch || proj.targetLaunch)) return {};
+    const st = this.state, key = 'launch_day';
+    if (st.customStages.some(x => /^launch$/i.test((x.label || '').trim()))) return {};
+    return { customStages: [...st.customStages, { key, label: 'Launch', detail: [] }], amounts: { ...st.amounts, ...(ps.amounts || {}), [key]: 0 }, units: { ...st.units, ...(ps.units || {}), [key]: 'days' } };
+  }
   async loadRelated(proj) {
     try {
       const { getAllProjectsOnce } = await import('./firebase-db.js');
@@ -2782,7 +2830,7 @@ class Component extends DCLogic {
   };
   onBeforeUnload = (e) => { if (!this._leaving && this.isDirty()) { e.preventDefault(); e.returnValue = ''; } };
 
-  persistProject = async () => {
+  persistProject = async (opts) => {
     const st = this.state;
     const id = st.projectId || ('proj_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
     const snapshot = {};
@@ -2793,14 +2841,42 @@ class Component extends DCLogic {
     const entry = { id, name: st.productName || 'New Product', targetLaunch: st.targetLaunch || '', launchDate, schedule, updatedAt: new Date().toISOString(), archived: !!st.archived, state: snapshot };
     if (st.parentId) { entry.parentId = st.parentId; entry.influencesLaunch = st.influencesLaunch !== false; }
     const { saveProject } = await import('./firebase-db.js');
-    await saveProject(entry);
+    const force = !!this._forceSave; this._forceSave = false;
+    try { await saveProject(entry, { base: st.projectId ? (st.lastSavedAt || '') : undefined, force, snapshot: !!(opts && opts.snapshot) }); }
+    catch (e) {
+      if (e && e.code === 'lp-conflict') { this.setState({ showExitDialog: false, saveConflict: { by: (e.current && e.current.updatedBy) || '', at: (e.current && e.current.updatedAt) || '' } }); return false; }
+      throw e;
+    }
     if (!st.projectId) {
       const url = new URL(window.location.href);
       url.searchParams.set('project', id);
       window.history.replaceState({}, '', url);
     }
     try { this.notifyAfterSave(st.lastSavedSnapshot, snapshot, id, entry.name, stages); } catch (e) { console.warn('Slack notices skipped', e); }
-    this.setState({ projectId: id, lastSavedSnapshot: JSON.stringify(snapshot), lastSavedAt: entry.updatedAt });
+    this.setState({ projectId: id, lastSavedSnapshot: JSON.stringify(snapshot), lastSavedAt: entry.updatedAt }, () => { if (this.state.tab === 'team') this.loadVersions(); });
+    return true;
+  };
+  onConflictCancel = () => this.setState({ saveConflict: null });
+  onConflictLoad = () => { this._leaving = true; window.location.reload(); };
+  onConflictForce = () => { this._forceSave = true; this.setState({ saveConflict: null }, async () => { if (await this.persistProject({ snapshot: true })) this.flashCopied('project-saved'); }); };
+  whoLabel = (email) => { if (!email) return ''; const pr = window.lpProfile ? window.lpProfile(email) : null; const n = String((pr && pr.name) || String(email).split('@')[0]).trim().split(/\s+/)[0] || ''; return n ? n.charAt(0).toUpperCase() + n.slice(1) : ''; };
+  whenLabel = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }); };
+  loadVersions = async () => {
+    const id = this.state.projectId;
+    if (!id) { this.setState({ versionList: [], versionError: '' }); return; }
+    try {
+      const { getHistory } = await import('./firebase-db.js');
+      const list = await getHistory(id);
+      this.setState({ versionList: list.map(h => ({ hid: h.hid, at: h.at, savedAt: h.savedAt, savedBy: h.savedBy })), versionError: '' });
+    } catch (e) { this.setState({ versionList: [], versionError: 'Version History is not available yet.' }); }
+  };
+  onRestoreVersion = async (hid) => {
+    this.setState({ versionBusy: true });
+    try {
+      const { restoreVersion } = await import('./firebase-db.js');
+      await restoreVersion(hid);
+      this._leaving = true; window.location.reload();
+    } catch (e) { this.setState({ versionBusy: false, versionConfirm: null, versionError: 'Could not restore that version: ' + e.message }); }
   };
   // After a save, message the people it concerns (only those who switched that notice on in their profile):
   // anyone newly made a stage or project owner, and the project owner when a stage or task was completed.
@@ -2847,8 +2923,7 @@ class Component extends DCLogic {
   };
 
   onSaveProject = async () => {
-    await this.persistProject();
-    this.flashCopied('project-saved');
+    if (await this.persistProject({ snapshot: true })) this.flashCopied('project-saved');
   };
 
   goHome = () => { this._leaving = true; window.location.assign('index.html'); };
@@ -2859,8 +2934,9 @@ class Component extends DCLogic {
   onCancelExit = () => this.setState({ showExitDialog: false });
   onLeaveWithoutSaving = () => this.goHome();
   onSaveAndLeave = async () => {
-    try { await this.persistProject(); } catch (e) { this.setState({ showExitDialog: false, loadError: 'Could not save before leaving: ' + e.message }); return; }
-    this.goHome();
+    let ok = false;
+    try { ok = await this.persistProject({ snapshot: true }); } catch (e) { this.setState({ showExitDialog: false, loadError: 'Could not save before leaving: ' + e.message }); return; }
+    if (ok) this.goHome();
   };
 
   ensureGoalLaunchSeeded(cb) {
@@ -3364,7 +3440,6 @@ class Component extends DCLogic {
   };
   onCopyTimeline = (stagesComputed, productName, launchDate) => {
     const rows = stagesComputed.map(s => [s.label, fmtDate(s.start), fmtDate(s.end), durLabel(s.amount, s.unit)]);
-    rows.push(['Launch', fmtDate(launchDate), fmtDate(launchDate), '-']);
 
     const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;');
     const html = '<table><thead><tr><th>Stage</th><th>Start</th><th>End</th><th>Duration</th></tr></thead><tbody>' +
@@ -3764,7 +3839,7 @@ class Component extends DCLogic {
   onPlanModeGoal = () => this.setState(st => ({ planMode: 'backward', goalLaunch: st.goalLaunch || this.getGoalLaunchStr() }));
   onCalcFromStartChange = (e) => { if (e.target.checked) this.onPlanModeStart(); else this.onPlanModeGoal(); };
   onCalcFromLaunchChange = (e) => { if (e.target.checked) this.onPlanModeGoal(); else this.onPlanModeStart(); };
-  onTabChange = (v) => this.setState({ tab: v });
+  onTabChange = (v) => this.setState({ tab: v }, () => { if (v === 'team') this.loadVersions(); });
   // The Stage Notes tab is gone; its dates and notes live on the Timeline. Old "see actual dates" links open that stage's notes there.
   goToActualDates = (key) => {
     if (key === 'launch') { const cs = this.computeStages(); key = cs.length ? cs[cs.length - 1].key : key; }
@@ -3788,7 +3863,7 @@ class Component extends DCLogic {
     });
     const launch = a.stages.length ? a.stages.reduce((m, s) => s.end > m ? s.end : m, a.stages[0].end) : '';
     const stages = this.computeStages();
-    if (launch) rows.push(['Launch', 'Launch', launch, launch, '', fmtISO(stages[stages.length - 1].end), fmtISO(stages[stages.length - 1].end)]);
+    if (false) rows.push(['Launch', 'Launch', launch, launch, '', fmtISO(stages[stages.length - 1].end), fmtISO(stages[stages.length - 1].end)]);
     const csv = rows.map(r => r.map(csvField).join(',')).join('\n');
     const slug = (t) => (t || '').trim().replace(/[^\w\- ]+/g, '').replace(/\s+/g, '-').toLowerCase();
     this.downloadCsv(slug(this.state.productName || 'New Product') + '-' + (slug(a.name) || 'alternative') + '.csv', csv);
@@ -4164,6 +4239,12 @@ class Component extends DCLogic {
     list.splice(idx + 1, 0, { key, label: 'New Stage', detail: [], isNew: true });
     return { calcStages: list, calcAmounts: { ...st.calcAmounts, [key]: 1 }, calcUnits: { ...st.calcUnits, [key]: 'weeks' } };
   });
+  // Launch is a stage the team sets, not a row added automatically: a single-day stage named Launch at the end of the plan.
+  onCalcAddLaunch = () => this.setState(st => {
+    const key = 'stage_' + Math.random().toString(36).slice(2, 8);
+    const list = [...(st.calcStages || st.customStages), { key, label: 'Launch', detail: [], isNew: true }];
+    return { calcStages: list, calcAmounts: { ...st.calcAmounts, [key]: 0 }, calcUnits: { ...st.calcUnits, [key]: 'days' } };
+  });
   onCalcLabelChange = (key, val) => this.setState(st => ({ calcStages: (st.calcStages || []).map(x => x.key === key ? { ...x, label: val } : x) }));
   onCalcRestoreStage = (key) => this.setState(st => { const c = { ...st.calcRemoved }; delete c[key]; return { calcRemoved: c }; });
   isCalcDirty() {
@@ -4212,7 +4293,7 @@ class Component extends DCLogic {
     const altHol = alt.holidays || st.holidays || [], altSkip = alt.skipWeekends == null ? !!st.skipWeekends : !!alt.skipWeekends;
     const altCal = makeCal(altHol, altSkip);
     alt.stages.forEach(s => {
-      calcAmounts[s.key] = Math.max(1, workDiff(new Date(s.end + 'T00:00:00'), new Date(s.start + 'T00:00:00'), altCal));
+      calcAmounts[s.key] = Math.max(0, workDiff(new Date(s.end + 'T00:00:00'), new Date(s.start + 'T00:00:00'), altCal));
       calcUnits[s.key] = 'days';
       if (pinAll || s.start !== fmtISO(nextWorkDay(new Date(cursor), altCal))) calcStartOverrides[s.key] = s.start;
       if (!pinAll && !s.concurrent) cursor = new Date(s.end + 'T00:00:00');
@@ -4284,7 +4365,7 @@ class Component extends DCLogic {
   onCalcEndChange = (key, startDate, val) => {
     if (!val) return;
     const newEnd = new Date(val + 'T00:00:00');
-    const days = Math.max(1, workDiff(newEnd, startDate, this.calcCal()));
+    const days = Math.max(0, workDiff(newEnd, startDate, this.calcCal())); // 0 = starts and ends on the same day
     this.setState(st => ({ calcAmounts: { ...st.calcAmounts, [key]: days }, calcUnits: { ...st.calcUnits, [key]: 'days' } }));
   };
   calcSeed() {
@@ -4294,7 +4375,7 @@ class Component extends DCLogic {
     planned.forEach((s, i) => {
       const ov = st.stageDateOverrides[s.key];
       if (!ov) return;
-      const days = Math.max(1, workDiff(s.end, s.start, cal));
+      const days = Math.max(0, workDiff(s.end, s.start, cal));
       const need = Math.max(unitDays(st.amounts[s.key], st.units[s.key], cal), subDaysFor(st.substages, s.key, cal));
       if (days !== need) { calcAmounts[s.key] = days; calcUnits[s.key] = 'days'; }
       const pv = prevSeqStage(planned, i); if (i > 0 && (ov.pinned || fmtISO(s.start) !== fmtISO(pv ? nextWorkDay(pv.end, cal) : planned[0].start))) calcStartOverrides[s.key] = fmtISO(s.start);
@@ -4659,7 +4740,8 @@ class Component extends DCLogic {
       rows.push({ key: 'launch', label: 'Launch', startLabel: fmtDate(lastEnd), endLabel: fmtDate(lastEnd), durationLabel: '-', hasBadge: false, badgeLabel: '', badgeBg: '', badgeColor: '', textColor: 'var(--text-primary)' });
       return rows;
     })();
-    const timelineRows = timelineRowsRaw.map(r => ({ ...r, rowBg: r.rowBg || 'transparent', ownerLabel: r.ownerLabel || '', ownerColor: r.ownerColor || 'var(--text-secondary)', isNow: !!r.isNow, hasHoliday: !!r.hasHoliday, holidayNote: r.holidayNote || '' }));
+    // The Launch row is no longer added automatically; launch is whatever stage the team puts last.
+    const timelineRows = timelineRowsRaw.filter(r => r.key !== 'launch').map(r => ({ ...r, rowBg: r.rowBg || 'transparent', ownerLabel: r.ownerLabel || '', ownerColor: r.ownerColor || 'var(--text-secondary)', isNow: !!r.isNow, hasHoliday: !!r.hasHoliday, holidayNote: r.holidayNote || '' }));
     const calRulesParts = [...(st.skipWeekends ? ['Weekends skipped'] : []), ...((st.holidays || []).length ? [(st.holidays.length) + ' holiday' + (st.holidays.length === 1 ? '' : 's') + ' blocked'] : [])];
     const timelineVersionSummary = tlUpdateCount === 0 ? 'Original timeline' : '';
     const timelineViewingLabel = tlViewingPast ? ('Viewing ' + (tlSelIdx === 0 ? 'the original timeline' : 'version ' + (tlSelIdx + 1) + ', changed ' + tlFmtStamp(tlSel.group.timestamp))) : '';
@@ -4962,6 +5044,17 @@ class Component extends DCLogic {
       onTabChange: this.onTabChange,
       isSummaryTab: st.tab === 'summary',
       isTeamTab: st.tab === 'team',
+      saveConflictOpen: !!st.saveConflict,
+      saveConflictText: st.saveConflict ? ((this.whoLabel(st.saveConflict.by) || 'Someone else') + ' saved this project' + (this.whenLabel(st.saveConflict.at) ? ' on ' + this.whenLabel(st.saveConflict.at) : '') + ', after you opened it. Loading the latest version drops the changes you have not saved. Saving yours replaces theirs, and their version stays in Version History.') : '',
+      onConflictCancel: this.onConflictCancel, onConflictLoad: this.onConflictLoad, onConflictForce: this.onConflictForce,
+      versionEmptyText: st.versionError || ((st.versionList || []).length ? '' : 'No earlier versions yet. Each save keeps the version it replaced.'),
+      versionRows: (st.versionList || []).map(h => ({
+        label: (this.whoLabel(h.savedBy) ? 'Saved by ' + this.whoLabel(h.savedBy) : 'Saved') + (this.whenLabel(h.savedAt || h.at) ? ' · ' + this.whenLabel(h.savedAt || h.at) : ''),
+        confirming: st.versionConfirm === h.hid, idle: st.versionConfirm !== h.hid,
+        confirmLabel: st.versionBusy ? 'Restoring…' : 'Confirm Restore',
+        onRestore: () => this.setState({ versionConfirm: h.hid }), onCancel: () => this.setState({ versionConfirm: null }),
+        onConfirm: () => { if (!this.state.versionBusy) this.onRestoreVersion(h.hid); },
+      })),
       showSummaryFields: st.tab !== 'summary',
       ...this.productInfoVals(),
       showSummaryCard: st.tab === 'summary',
@@ -5296,7 +5389,7 @@ class Component extends DCLogic {
             hasHoliday: hl.length > 0, holidayNote: hl.length ? holidayNote(hl) : '' });
         });
         const altLaunch = a.stages.length ? a.stages.reduce((m, s) => s.end > m ? s.end : m, a.stages[0].end) : null;
-        if (altLaunch) rows.push({ key: 'launch', label: 'Launch', startLabel: d(altLaunch), endLabel: d(altLaunch), durationLabel: '-', hasSubs: false, expanded: false, subRows: [], hasHoliday: false,
+        if (false) rows.push({ key: 'launch', label: 'Launch', startLabel: d(altLaunch), endLabel: d(altLaunch), durationLabel: '-', hasSubs: false, expanded: false, subRows: [], hasHoliday: false,
           startColor: altLaunch !== fmtISO(launchDate) ? 'var(--water-blue)' : 'var(--text-primary)', endColor: altLaunch !== fmtISO(launchDate) ? 'var(--water-blue)' : 'var(--text-primary)' });
         const delta = altLaunch ? diffDays(new Date(altLaunch + 'T00:00:00'), launchDate) : 0;
         const cmpOpen = !!(st.altCompareOpen || {})[a.id];
@@ -5383,7 +5476,8 @@ class Component extends DCLogic {
       onCalcDialogClose: this.onCalcDialogClose,
       calcExitConfirmOpen: !!st.calcExitConfirmOpen, onCalcExitKeepEditing: this.onCalcExitKeepEditing, onCalcExitDiscard: this.onCalcExitDiscard,
       calcRemovedRows: st.customStages.filter(s => (st.calcRemoved || {})[s.key]).map(s => ({ key: s.key, label: s.label, onRestore: () => this.onCalcRestoreStage(s.key) })),
-      onCalcAddStageEnd: () => this.onCalcAddStage(null),
+      onCalcAddStageEnd: () => this.onCalcAddStage(null), onCalcAddLaunch: this.onCalcAddLaunch,
+      calcNoLaunchStage: !(st.calcStages || st.customStages || []).some(x => !(st.calcRemoved || {})[x.key] && /^launch$/i.test((x.label || '').trim())),
       hasCalcRemoved: st.customStages.some(s => (st.calcRemoved || {})[s.key]),
       calcRows: (() => {
         const chain = this.getCalcChain(stagesComputed);
@@ -5420,7 +5514,11 @@ class Component extends DCLogic {
           key: s.key, label: s.label, startValue: fmtISO(s.start), endValue: fmtISO(s.end),
           // Two on/off options at the bottom of the card. Manual Date Input keeps the stage on its dates (a set start);
           // Concurrent means the stage after this one does not wait for it.
-          showConc: idx < chain.length - 1, isConc: !!s.concurrent, isManual: !!(st.calcStartOverrides || {})[s.key], notManual: !(st.calcStartOverrides || {})[s.key], noop: () => {},
+          showConc: idx < chain.length - 1, isConc: !!s.concurrent, isManual: !!(st.calcStartOverrides || {})[s.key], noop: () => {},
+          ...(() => { const amt = (Object.keys(st.calcAmounts).length ? st.calcAmounts : st.amounts)[s.key]; const single = Number(amt) === 0; return {
+            isSingle: single, showLength: !single && !(st.calcStartOverrides || {})[s.key],
+            onToggleSingle: () => this.setState(x => ({ calcAmounts: { ...x.calcAmounts, [s.key]: single ? 1 : 0 }, calcUnits: { ...x.calcUnits, [s.key]: 'days' } })),
+          }; })(),
           onToggleManual: () => this.setState(x => { const o = { ...(x.calcStartOverrides || {}) }; if (o[s.key]) delete o[s.key]; else o[s.key] = fmtISO(s.start); return { calcStartOverrides: o }; }),
           onToggleConc: () => this.setState(x => { const o = { ...(x.calcConcurrent || x.stageConcurrent || {}) }; if (o[s.key]) delete o[s.key]; else o[s.key] = true; return { calcConcurrent: o }; }),
           ...(() => { const pk = this.ownerPicker(s.key); return { showOwner: !st.altEditId, ownerText: pk.text, ...this.ownerFeedbackAs('owner', pk.text), ownerOnChange: pk.onChange, ownerOnBlur: pk.onBlur, ownerOnKeyDown: pk.onKeyDown }; })(),
@@ -5429,7 +5527,7 @@ class Component extends DCLogic {
           onStartChange: (e) => {
             const v = e.target.value;
             if (!v || !(st.calcStartOverrides || {})[s.key]) return this.onCalcStartChange(s.key, v);
-            const days = Math.max(1, workDiff(s.end, nextWorkDay(new Date(v + 'T00:00:00'), calcCal), calcCal));
+            const days = Math.max(0, workDiff(s.end, nextWorkDay(new Date(v + 'T00:00:00'), calcCal), calcCal));
             this.setState(x => ({ calcStartOverrides: { ...(x.calcStartOverrides || {}), [s.key]: v }, calcAmounts: { ...x.calcAmounts, [s.key]: days }, calcUnits: { ...x.calcUnits, [s.key]: 'days' } }));
           },
           onEndChange: (e) => this.onCalcEndChange(s.key, s.start, e.target.value),

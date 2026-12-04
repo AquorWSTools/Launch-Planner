@@ -90,6 +90,13 @@
                   </span>
                 </button>
               </sc-for>
+              <span style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);padding:8px 4px 0;border-top:1px solid var(--border-default);margin-top:4px;">Backup</span>
+              <button data-lp-backup="1" style="display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:10px;border:1px solid var(--border-default);background:var(--surface-page);border-radius:var(--radius-sm);cursor:pointer;font-family:var(--font-body);">
+                <span style="display:flex;flex-direction:column;gap:2px;">
+                  <span style="font-size:14px;font-weight:700;color:var(--text-primary);">Download Backup</span>
+                  <span style="font-size:12px;color:var(--text-secondary);line-height:1.4;">Save a copy of every project to this computer.</span>
+                </span>
+              </button>
             </div>
           </sc-if>
           </div>
@@ -262,6 +269,27 @@
         </div>
       </x-import>
       </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isDeletedView }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <sc-if value="{{ deletedEmpty }}" hint-placeholder-val="{{ false }}">
+          <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" hint-size="100%,auto">
+            <div style="text-align:center;padding:24px;color:var(--text-secondary);font-size:15px;">Nothing has been deleted in the last 30 days.</div>
+          </x-import>
+        </sc-if>
+        <sc-for list="{{ deletedRows }}" as="del" hint-placeholder-count="1">
+          <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" hint-size="100%,auto">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+              <div style="min-width:0;">
+                <div style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);overflow-wrap:anywhere;">{{ del.name }}</div>
+                <div style="margin-top:4px;font-size:13px;color:var(--text-secondary);">{{ del.meta }}</div>
+              </div>
+              <button onClick="{{ del.onRestore }}" style="height:36px;padding:0 14px;border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--surface-page);font-family:var(--font-body);font-size:13px;font-weight:600;color:var(--text-primary);cursor:pointer;white-space:nowrap;" style-hover="border-color:var(--water-blue);color:var(--water-blue);">Restore</button>
+            </div>
+          </x-import>
+        </sc-for>
       </div>
     </sc-if>
 
@@ -957,6 +985,7 @@ function parseCsv(text) {
 class Component extends DCLogic {
   state = {
     projects: [],
+    trash: [],
     loadError: '',
     showAddForm: false,
     newName: '',
@@ -1013,13 +1042,14 @@ class Component extends DCLogic {
   }
   async startProjectsListener() {
     if (this._unsub) return;
-    const { watchProjects } = await import('./firebase-db.js');
+    const { watchProjects, watchTrash } = await import('./firebase-db.js');
+    try { this._unsubTrash = watchTrash((list) => this.setState({ trash: list }), () => this.setState({ trash: [] })); } catch (e) {}
     this._unsub = watchProjects(
       (list) => this.setState({ projects: list, loadError: '' }),
       (err) => this.setState({ loadError: 'Could not load projects: ' + err.message })
     );
   }
-  componentWillUnmount() { if (this._unsub) this._unsub(); window.removeEventListener('pageshow', this._onPageShow); window.removeEventListener('resize', this._onVisResize); }
+  componentWillUnmount() { if (this._unsub) this._unsub(); if (this._unsubTrash) this._unsubTrash(); window.removeEventListener('pageshow', this._onPageShow); window.removeEventListener('resize', this._onVisResize); }
 
   onToggleNumericDates = () => { const on = !window.__LP_NUMERIC; window.__LP_NUMERIC = on; try { localStorage.setItem('lp-numeric-dates', on ? '1' : '0'); } catch (e) {} this.setState({ numericDatesSel: on }); };
   onToggleSettings = () => this.setState(st => ({ settingsOpen: !st.settingsOpen }));
@@ -1129,14 +1159,21 @@ class Component extends DCLogic {
     stages.forEach(x => { amounts[x.key] = Math.max(1, parseInt(x.amount, 10) || 1); units[x.key] = x.unit; });
     const launchISO = fmtISO(plan.end), startISO = fmtISO(plan.start);
     const fromStart = st.newPlanFrom === 'start';
+    // Planned from a launch date: the first timeline gets a single-day Launch stage on that date.
+    const customStages = stages.map(x => ({ key: x.key, label: (x.label || '').trim() || 'New Stage' }));
+    const schedule = plan.rows.map(x => ({ key: x.key, start: fmtISO(x.start), end: fmtISO(x.end), done: false }));
+    if (!fromStart && !customStages.some(x => /^launch$/i.test(x.label))) {
+      customStages.push({ key: 'launch_day', label: 'Launch' }); amounts.launch_day = 0; units.launch_day = 'days';
+      schedule.push({ key: 'launch_day', start: launchISO, end: launchISO, done: false });
+    }
     const entry = {
       id, name, targetLaunch: launchISO, updatedAt: new Date().toISOString(),
       state: {
         productName: name, targetLaunch: launchISO, holidays: st.newHolidays || [], skipWeekends: !!st.newSkipWeekends, teamHolidaysSeen: (window.lpTeamHolidays ? window.lpTeamHolidays() : []).map(h => h.date + '_' + (h.end && h.end > h.date ? h.end : '')),
         planMode: fromStart ? 'forward' : 'backward', projectStart: startISO, goalLaunch: fromStart ? '' : launchISO,
-        customStages: stages.map(x => ({ key: x.key, label: (x.label || '').trim() || 'New Stage' })), amounts, units,
+        customStages, amounts, units,
       },
-      schedule: plan.rows.map(x => ({ key: x.key, start: fmtISO(x.start), end: fmtISO(x.end), done: false })),
+      schedule,
       launchDate: launchISO,
     };
     const { saveProject } = await import('./firebase-db.js');
@@ -1215,15 +1252,22 @@ class Component extends DCLogic {
   onDeleteProject = async (id) => {
     const proj = this.state.projects.find(p => p.id === id) || null;
     const { deleteProject } = await import('./firebase-db.js');
-    await deleteProject(id);
+    // Until the Recently Deleted database rule exists, deleting works the way it always did.
+    try { await deleteProject(id); } catch (e) { if (e && e.code === 'lp-no-trash') await deleteProject(id, { permanent: true }); else throw e; }
     this.setState({ lastDeleted: proj, confirmDeleteId: null });
   };
   onUndoDelete = async () => {
     const proj = this.state.lastDeleted;
     if (!proj) return;
-    const { saveProject } = await import('./firebase-db.js');
-    await saveProject(proj);
+    const { saveProject, restoreDeleted } = await import('./firebase-db.js');
+    try { await restoreDeleted(proj.id); } catch (e) { await saveProject(proj); }
     this.setState({ lastDeleted: null });
+  };
+  onRestoreDeleted = async (id) => {
+    const { restoreDeleted } = await import('./firebase-db.js');
+    try { await restoreDeleted(id); if (window.lpToast) window.lpToast('Project restored'); }
+    catch (e) { if (window.lpToast) window.lpToast('Could not restore: ' + e.message, true); }
+    if ((this.state.trash || []).length <= 1) this.setState({ viewTab: 'active' });
   };
   onMoveToStatus = async (id, target) => {
     const proj = this.state.projects.find(p => p.id === id);
@@ -1591,6 +1635,7 @@ class Component extends DCLogic {
         { label: 'Active', value: 'active' },
         { label: 'Launched (' + withLaunch.filter(p => !p.archived && isProjectLaunched(p)).length + ')', value: 'launched' },
         { label: 'Archived (' + withLaunch.filter(p => p.archived).length + ')', value: 'archived' },
+        ...((st.trash || []).length || st.viewTab === 'deleted' ? [{ label: 'Recently Deleted (' + (st.trash || []).length + ')', value: 'deleted' }] : []),
         { label: 'My Projects (' + withLaunch.filter(p => !p.archived && lpIsMine(p, lpMemberFor(st.authUser && st.authUser.email))).length + ')', value: 'mine' },
       ].map(t => ({
         label: t.label,
@@ -1608,6 +1653,21 @@ class Component extends DCLogic {
       loadError: st.loadError,
       hasProjects: sorted.length > 0,
       noProjects: sorted.length === 0,
+      ...(st.viewTab === 'deleted' ? { hasProjects: false, noProjects: false, isTimelineView: false, isVisualsView: false, isListLikeView: false } : {}),
+      isDeletedView: st.viewTab === 'deleted',
+      deletedEmpty: !(st.trash || []).length,
+      deletedRows: (st.trash || []).map(t => {
+        const fmt = (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        const del = new Date(t.deletedAt), gone = new Date(del.getTime() + 30 * 86400000);
+        const pr = t.deletedBy && window.lpProfile ? window.lpProfile(t.deletedBy) : null;
+        let who = String((pr && pr.name) || String(t.deletedBy || '').split('@')[0]).trim().split(/\s+/)[0] || '';
+        who = who ? who.charAt(0).toUpperCase() + who.slice(1) : '';
+        return {
+          name: t.name || (t.project && t.project.name) || 'Untitled Project',
+          meta: 'Deleted ' + (who ? 'by ' + who + ' ' : '') + (isNaN(del) ? '' : 'on ' + fmt(del)) + (isNaN(del) ? '' : ' · Removed for good on ' + fmt(gone)),
+          onRestore: () => this.onRestoreDeleted(t.id),
+        };
+      }),
       ganttData: (() => {
         const activeProjects = sortProjects(withLaunch.filter(matches).filter(p => !p.archived && !isProjectLaunched(p)));
         const g = buildHomeGantt(activeProjects);

@@ -191,10 +191,33 @@
       heading('Default View');
       radio('lp-tl-default', 'table', !chart, 'Table', 'Projected Timeline opens as a list of stages and dates.');
       radio('lp-tl-default', 'chart', chart, 'Visual', 'Projected Timeline opens as a bar chart.');
+      heading('Backup');
+      var bk = el('button', 'display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:10px;border:1px solid var(--border-default);background:var(--surface-page);border-radius:var(--radius-sm);cursor:pointer;font-family:var(--font-body);');
+      bk.type = 'button';
+      bk.appendChild(text('Download Backup', 'Save a copy of every project to this computer.'));
+      bk.onclick = () => window.lpDownloadBackup(bk);
+      panel.appendChild(bk);
       this.appendChild(panel);
     }
   }
   window.customElements.define('lp-settings', LpSettings);
+
+  window.lpDownloadBackup = async function (bk) {
+        bk = bk || {};
+        bk.disabled = true;
+        try {
+          var db = await import('./firebase-db.js');
+          var data = await db.getBackup();
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+          a.download = 'launch-planner-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+          if (window.lpToast) window.lpToast('Backup downloaded (' + data.projects.length + ' project' + (data.projects.length === 1 ? '' : 's') + ')');
+        } catch (e) { if (window.lpToast) window.lpToast('Could not download the backup: ' + (e && e.message ? e.message : 'try again'), true); }
+        bk.disabled = false;
+  };
+  document.addEventListener('click', function (e) { var b = e.target && e.target.closest ? e.target.closest('[data-lp-backup]') : null; if (b && !b.disabled) window.lpDownloadBackup(b); });
 
   // Slack bridge. The address of the Netlify site that runs netlify/functions/slack.mjs; while it is empty
   // nothing is sent to Slack and the rest of the tool works as before.
