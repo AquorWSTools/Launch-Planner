@@ -439,8 +439,10 @@
 
     <sc-if value="{{ isTimelineView }}" hint-placeholder-val="{{ false }}">
       <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" id="timeline-print-area" style="min-width:0;" hint-size="100%,auto">
-        <div style="display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-bottom:16px;">
+        <div style="display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-bottom:16px;padding:10px 12px 10px 16px;background:var(--surface-sunken);border-radius:var(--radius-md);">
+          <span style="margin-right:auto;font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">Visual Overview</span>
           <sc-if value="{{ tlExportError }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;font-weight:600;color:var(--status-danger);">{{ tlExportError }}</span></sc-if>
+          <span style="font-size:15px;font-weight:600;color:var(--text-secondary);white-space:nowrap;">{{ ganttData.yearLabel }}</span>
           <details class="lp-more" data-png-skip="1">
             <summary title="Export" aria-label="Export">•••</summary>
             <div class="lp-more-menu">
@@ -458,46 +460,56 @@
           </div>
         </sc-if>
         <sc-if value="{{ ganttData.hasRows }}" hint-placeholder-val="{{ true }}">
-          <div style="display:flex;">
-            <div style="width:{{ ganttData.nameColWidth }};flex-shrink:0;background:var(--surface-page);">
-              <div style="height:24px;border-bottom:1px solid var(--border-default);"></div>
+          <div style="display:flex;border:1px solid var(--neutral-300);border-radius:var(--radius-md);overflow:hidden;">
+            <div style="width:{{ ganttData.nameColWidth }};flex-shrink:0;background:var(--surface-page);border-right:1px solid var(--neutral-300);">
+              <div style="height:40px;box-sizing:border-box;border-bottom:1px solid var(--neutral-300);display:flex;align-items:center;padding:0 12px;font-size:13px;font-weight:600;color:var(--text-secondary);">Month</div>
               <sc-for list="{{ ganttData.rows }}" as="row" hint-placeholder-count="4">
-                <div onClick="{{ row.onOpen }}" style="height:22px;padding:10px 12px 10px 0;box-sizing:content-box;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--border-default);font-size:14px;font-weight:600;color:var(--text-primary);cursor:pointer;">
-                  <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ row.name }}</span>
-                  <sc-if value="{{ tlNotExporting }}" hint-placeholder-val="{{ true }}"><button data-png-skip="1" onClick="{{ row.onEditStages }}" title="Edit stages" style="flex-shrink:0;border:1px solid var(--border-default);background:var(--surface-page);border-radius:var(--radius-sm);padding:4px 8px;font-size:11px;font-weight:600;font-family:var(--font-body);color:var(--text-secondary);cursor:pointer;white-space:nowrap;">Edit stages</button></sc-if>
+                <div onClick="{{ row.onOpen }}" style="height:24px;padding:10px 0;box-sizing:content-box;border-bottom:1px solid var(--border-default);padding-left:12px;padding-right:12px;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--text-primary);cursor:pointer;">
+                  <span title="{{ row.ownerTitle }}" style="flex-shrink:0;width:22px;height:22px;box-sizing:border-box;border-radius:50%;border:1.5px solid var(--text-secondary);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--text-secondary);">{{ row.ownerInitial }}</span>
+                  <span title="{{ row.name }}" style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" style-hover="color:var(--water-blue);text-decoration:underline;">{{ row.name }}</span>
                 </div>
               </sc-for>
             </div>
             <div data-tl-scroll="1" style="flex:1;min-width:0;overflow-x:auto;">
-              <div style="min-width:{{ ganttData.chartWidth }};padding-right:70px;box-sizing:content-box;position:relative;">
+              <div style="min-width:{{ ganttData.chartWidth }};position:relative;">
                 <sc-if value="{{ ganttData.hasToday }}" hint-placeholder-val="{{ false }}">
-                  <div style="position:absolute;left:{{ ganttData.todayLeft }};top:24px;bottom:0;width:2px;background:var(--status-danger);z-index:5;"></div>
+                  <div style="position:absolute;left:{{ ganttData.todayLeft }};top:40px;bottom:0;width:2px;background:var(--status-danger);z-index:5;"></div>
                 </sc-if>
-                <div style="position:relative;height:24px;border-bottom:1px solid var(--border-default);">
-                  <sc-for list="{{ ganttData.ticks }}" as="tick" hint-placeholder-count="4">
-                    <div style="position:absolute;left:{{ tick.leftPct }};top:0;font-size:12px;color:var(--text-secondary);white-space:nowrap;border-left:1px solid var(--border-default);padding-left:6px;">{{ tick.label }}</div>
+                <div style="position:relative;height:40px;box-sizing:border-box;border-bottom:1px solid var(--neutral-300);">
+                  <sc-for list="{{ ganttData.months }}" as="mo" hint-placeholder-count="4">
+                    <div style="position:absolute;left:{{ mo.leftPct }};width:{{ mo.widthPct }};top:0;bottom:0;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:13px;font-weight:600;color:var(--text-secondary);white-space:nowrap;">{{ mo.label }}</div>
                   </sc-for>
                 </div>
                 <sc-for list="{{ ganttData.rows }}" as="row" hint-placeholder-count="4">
-                  <div style="height:22px;padding:10px 0;box-sizing:content-box;position:relative;border-bottom:1px solid var(--border-default);background:var(--surface-sunken);">
+                  <div style="height:24px;padding:10px 0;box-sizing:content-box;border-bottom:1px solid var(--border-default);position:relative;background:var(--surface-page);">
+                    <div style="position:absolute;left:0;right:0;top:10px;bottom:10px;background:var(--surface-sunken);"></div>
                     <sc-for list="{{ row.segments }}" as="seg" hint-placeholder-count="6">
-                      <div title="{{ seg.title }}" style="position:absolute;left:{{ seg.leftPct }};width:calc({{ seg.widthPct }} + 1px);top:10px;bottom:10px;background:{{ seg.color }};"></div>
+                      <div title="{{ seg.title }}" style="position:absolute;left:{{ seg.leftPct }};width:{{ seg.widthPct }};top:10px;bottom:10px;box-sizing:border-box;background:{{ seg.color }};border-right:2px solid var(--surface-page);"></div>
+                    </sc-for>
+                    <sc-for list="{{ row.stageOwners }}" as="so" hint-placeholder-count="2">
+                      <span title="{{ so.title }}" style="position:absolute;left:{{ so.left }};top:50%;transform:translateY(-50%);width:26px;height:26px;box-sizing:border-box;border-radius:50%;border:2px solid var(--surface-page);background:{{ so.color }};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;z-index:2;">{{ so.initial }}</span>
                     </sc-for>
                   </div>
                 </sc-for>
               </div>
             </div>
-            <div style="width:110px;flex-shrink:0;background:var(--surface-page);">
-              <div style="height:24px;border-bottom:1px solid var(--border-default);"></div>
+            <div style="width:150px;flex-shrink:0;background:var(--surface-page);border-left:1px solid var(--neutral-300);">
+              <div style="height:40px;box-sizing:border-box;border-bottom:1px solid var(--neutral-300);display:flex;align-items:center;padding:0 8px;">
+                <select value="{{ ganttData.col }}" onChange="{{ ganttData.onColChange }}" aria-label="Choose what the last column shows" style="width:100%;box-sizing:border-box;font-family:var(--font-body);font-size:13px;font-weight:600;padding:5px 6px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);background:var(--surface-sunken);outline:none;cursor:pointer;">
+                  <option value="launch">Launch</option>
+                  <option value="current">Current Stage</option>
+                  <option value="next">Next Stage</option>
+                </select>
+              </div>
               <sc-for list="{{ ganttData.rows }}" as="row" hint-placeholder-count="4">
-                <div style="height:22px;padding:10px 0 10px 12px;box-sizing:content-box;display:flex;align-items:center;justify-content:flex-end;border-bottom:1px solid var(--border-default);font-size:13px;color:var(--text-secondary);white-space:nowrap;">{{ row.launchDateLabel }}</div>
+                <div title="{{ row.colValue }}" style="height:24px;padding:10px 0;box-sizing:content-box;border-bottom:1px solid var(--border-default);padding-left:12px;padding-right:12px;display:flex;align-items:center;font-size:13px;color:var(--text-primary);"><span style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ row.colValue }}</span></div>
               </sc-for>
             </div>
           </div>
           <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:16px;padding-top:12px;border-top:1px solid var(--border-default);">
             <sc-for list="{{ ganttData.legend }}" as="leg" hint-placeholder-count="6">
               <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary);">
-                <span style="width:10px;height:10px;border-radius:2px;background:{{ leg.color }};display:inline-block;"></span>{{ leg.label }}
+                <span style="width:{{ leg.width }};height:10px;border-radius:2px;background:{{ leg.color }};display:inline-block;"></span>{{ leg.label }}
               </div>
             </sc-for>
           </div>
@@ -864,6 +876,8 @@ function rawStageDates(p) {
 function stageColor(i) { return 'color-mix(in oklch, var(--water-blue) ' + Math.max(30, 92 - i * 14) + '%, white)'; }
 function diffDays(a, b) { return Math.round((a - b) / 86400000); }
 function dateLabel(d) { return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); }
+// Stages are user-defined, so a colour cannot stand for a stage name. Two alternating shades only mark where one stage ends and the next begins.
+function chunkColor(i) { return 'color-mix(in oklch, var(--water-blue) ' + (i % 2 ? 42 : 72) + '%, white)'; }
 function buildHomeGantt(projects) {
   const perProject = projects.map(p => ({ p, stages: computeStageDates(p) })).filter(x => x.stages.length);
   if (!perProject.length) return { rows: [], ticks: [] };
@@ -881,15 +895,26 @@ function buildHomeGantt(projects) {
     const segments = stages.map((s, i) => {
       const def = customStages.find(cs => cs.key === s.key) || {};
       const isLate = !LP_CALM && !s.complete && s.end < today;
+      const ok = ((p.state && p.state.stageOwners) || {})[s.key] || '';
+      const opr = ok && window.lpProfile ? window.lpProfile(ok) : null;
+      const oname = ok ? String((opr && opr.name) || ok.charAt(0).toUpperCase() + ok.slice(1)) : '';
       return {
         key: s.key,
+        dot: s.complete ? 'color-mix(in oklch, var(--status-success) 88%, black)' : isLate ? 'var(--status-danger)' : (i % 2 ? 'var(--water-blue)' : 'color-mix(in oklch, var(--water-blue) 78%, black)'),
+        hasOwner: true, ownerInitial: oname ? oname.trim().charAt(0).toUpperCase() : '?', ownerTitle: (def.label || s.key) + (oname ? ' owner: ' + oname : ': no owner yet'), ownerLeft: 'max(0px, calc(' + offsets[i].toFixed(3) + '% - 13px))',
         leftPct: offsets[i].toFixed(3) + '%',
         widthPct: Math.max(0, offsets[i + 1] - offsets[i]).toFixed(3) + '%',
-        color: s.complete ? 'color-mix(in oklch, var(--status-success) 45%, white)' : isLate ? 'color-mix(in oklch, var(--status-danger) 40%, white)' : stageColor(i),
+        color: s.complete ? 'color-mix(in oklch, var(--status-success) 45%, white)' : isLate ? 'color-mix(in oklch, var(--status-danger) 40%, white)' : chunkColor(i),
         title: (def.label || s.key) + ': ' + dateLabel(s.start) + ' \u2013 ' + dateLabel(s.end) + (isLate ? ' (late)' : ''),
       };
     });
-    return { id: p.id, name: p.name, launchDateLabel: p._pushedBy ? fmtDate(p._launchDate) + ' \u2691' : dateLabel(stages[stages.length - 1].end), segments, onOpen: () => { window.location.href = 'planner.html?project=' + encodeURIComponent(p.id); }, onEditStages: (e) => { e.stopPropagation(); window.location.href = 'planner.html?project=' + encodeURIComponent(p.id) + '#stage-editor'; } };
+    const lbl = (st) => (((customStages.find(cs => cs.key === st.key) || {}).label || st.key) + '').trim();
+    const ci = stages.findIndex(st => !st.complete);
+    const curStage = ci < 0 ? 'Complete' : lbl(stages[ci]);
+    const ni = ci < 0 ? -1 : stages.findIndex((st, k) => k > ci && !st.complete);
+    const nextStage = ci < 0 ? 'None' : ni >= 0 ? lbl(stages[ni]) : (/^launch$/i.test(curStage) ? 'None' : 'Launch');
+    const owner = lpOwnerName(p);
+    return { id: p.id, name: p.name, stageOwners: segments.filter(x => x.hasOwner).map(x => ({ left: x.ownerLeft, initial: x.ownerInitial, title: x.ownerTitle, color: x.dot })), curStage, nextStage, ownerInitial: owner ? owner.charAt(0).toUpperCase() : '?', ownerTitle: owner ? 'Owner: ' + owner : 'No owner yet', launchDateLabel: p._pushedBy ? fmtDate(p._launchDate) + ' \u2691' : dateLabel(stages[stages.length - 1].end), segments, onOpen: () => { window.location.href = 'planner.html?project=' + encodeURIComponent(p.id); }, onEditStages: (e) => { e.stopPropagation(); window.location.href = 'planner.html?project=' + encodeURIComponent(p.id) + '#stage-editor'; } };
   });
   const ticks = [];
   let cursor = new Date(rangeStart.getFullYear(), rangeStart.getMonth(), 1);
@@ -902,13 +927,16 @@ function buildHomeGantt(projects) {
     ticks.push({ label, pct: Math.max(0, offset / totalDays * 100) });
     cursor = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1);
   }
+  const months = ticks.map((t, i) => { const w = (i + 1 < ticks.length ? ticks[i + 1].pct : 100) - t.pct; return { label: w >= 4 ? t.label : '', leftPct: t.pct.toFixed(3) + '%', widthPct: Math.max(0, w).toFixed(3) + '%' }; });
+  const yearLabel = rangeStart.getFullYear() === rangeEnd.getFullYear() ? String(rangeStart.getFullYear()) : rangeStart.getFullYear() + '-' + rangeEnd.getFullYear();
   const longestName = Math.max(...rows.map(r => r.name.length), 10);
-  const nameColWidth = Math.min(380, Math.max(160, Math.round(longestName * 8.2) + 24));
+  const nameColWidth = Math.min(380, Math.max(170, Math.round(longestName * 8.2) + 60));
   const chartWidth = Math.max(500, ticks.length * 70);
-  const legend = (perProject[0].p.state.customStages || []).map((s, i) => ({ label: s.label, color: stageColor(i) }));
-  legend.push({ label: 'Complete', color: 'color-mix(in oklch, var(--status-success) 45%, white)' });
-  if (!LP_CALM) legend.push({ label: 'Late', color: 'color-mix(in oklch, var(--status-danger) 40%, white)' });
-  return { rows, ticks: ticks.map(t => ({ label: t.label, leftPct: t.pct.toFixed(2) + '%' })), chartWidth, nameColWidth, todayLeft: todayFrac !== null ? (todayFrac * 100).toFixed(2) + '%' : null, legend };
+  const legend = [{ label: 'Remaining Stages', color: 'linear-gradient(90deg, ' + chunkColor(0) + ' 50%, ' + chunkColor(1) + ' 50%)', width: '20px' }];
+  legend.push({ label: 'Complete', color: 'color-mix(in oklch, var(--status-success) 45%, white)', width: '10px' });
+  if (!LP_CALM) legend.push({ label: 'Late', color: 'color-mix(in oklch, var(--status-danger) 40%, white)', width: '10px' });
+  legend.push({ label: 'Circles show each stage owner (? means no owner yet). Hover a bar to see the stage name', color: 'transparent', width: '0px' });
+  return { rows, ticks: ticks.map(t => ({ label: t.label, leftPct: t.pct.toFixed(2) + '%' })), chartWidth, nameColWidth, months, yearLabel, todayLeft: todayFrac !== null ? (todayFrac * 100).toFixed(2) + '%' : null, legend };
 }
 function badgeForDays(days) {
   if (days <= -1) return { label: 'Late', bg: 'var(--status-danger)', color: '#fff' };
@@ -984,6 +1012,7 @@ function parseCsv(text) {
 
 class Component extends DCLogic {
   state = {
+    tlCol: (() => { try { return localStorage.getItem('lp-tl-col') || 'launch'; } catch (e) { return 'launch'; } })(),
     projects: [],
     trash: [],
     loadError: '',
@@ -1671,7 +1700,9 @@ class Component extends DCLogic {
       ganttData: (() => {
         const activeProjects = sortProjects(withLaunch.filter(matches).filter(p => !p.archived && !isProjectLaunched(p)));
         const g = buildHomeGantt(activeProjects);
-        return { rows: g.rows, hasRows: g.rows.length > 0, noRows: g.rows.length === 0, ticks: g.ticks, chartWidth: g.chartWidth ? g.chartWidth + 'px' : '500px', nameColWidth: (g.nameColWidth || 220) + 'px', todayLeft: g.todayLeft, hasToday: !!g.todayLeft, legend: g.legend || [] };
+        const col = st.tlCol === 'current' || st.tlCol === 'next' ? st.tlCol : 'launch';
+        g.rows.forEach(r => { r.colValue = col === 'current' ? r.curStage : col === 'next' ? r.nextStage : r.launchDateLabel; });
+        return { rows: g.rows, hasRows: g.rows.length > 0, noRows: g.rows.length === 0, ticks: g.ticks, months: g.months || [], yearLabel: g.yearLabel || '', col, onColChange: (e) => { const v = e.target.value; try { localStorage.setItem('lp-tl-col', v); } catch (_) {} this.setState({ tlCol: v }); }, chartWidth: g.chartWidth ? g.chartWidth + 'px' : '500px', nameColWidth: (g.nameColWidth || 220) + 'px', todayLeft: g.todayLeft, hasToday: !!g.todayLeft, legend: g.legend || [] };
       })(),
       searchQuery: st.searchQuery || '', onSearchChange: (e) => this.setState({ searchQuery: e.target.value }),
       noProjectsLabel: q ? 'No projects match "' + st.searchQuery.trim() + '".' : st.viewTab === 'archived' ? 'No archived projects.' : st.viewTab === 'mine' ? (lpMemberFor(st.authUser && st.authUser.email) ? 'You are not the owner of any project or stage yet.' : 'Your account is not linked to a team member, so there is no work to show.') : st.viewTab === 'launched' ? 'No launched projects yet.' : 'No projects yet. Click "+ Add project" to start one.',
