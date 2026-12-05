@@ -440,9 +440,32 @@
     <sc-if value="{{ isTimelineView }}" hint-placeholder-val="{{ false }}">
       <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Card" id="timeline-print-area" style="min-width:0;" hint-size="100%,auto">
         <div style="display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-bottom:16px;padding:10px 12px 10px 16px;background:var(--surface-sunken);border-radius:var(--radius-md);">
-          <span style="margin-right:auto;font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">Visual Overview</span>
+          <div style="margin-right:auto;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;min-width:0;">
+            <span style="font-family:var(--font-display);font-weight:700;font-size:var(--text-h4-size);color:var(--text-primary);">Visual Overview</span>
+            <span style="font-size:15px;font-weight:600;color:var(--text-secondary);white-space:nowrap;">{{ ganttData.yearLabel }}</span>
+          </div>
           <sc-if value="{{ tlExportError }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;font-weight:600;color:var(--status-danger);">{{ tlExportError }}</span></sc-if>
-          <span style="font-size:15px;font-weight:600;color:var(--text-secondary);white-space:nowrap;">{{ ganttData.yearLabel }}</span>
+          <div style="display:flex;align-items:center;gap:10px;position:relative;">
+            <sc-if value="{{ tlHiddenLabel }}" hint-placeholder-val="{{ false }}"><span data-png-skip="1" style="font-size:13px;color:var(--text-secondary);white-space:nowrap;">{{ tlHiddenLabel }}</span></sc-if>
+            <button data-png-skip="1" onClick="{{ onToggleTlHide }}" title="Show or hide projects" aria-label="Show or hide projects" style="width:32px;height:32px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--border-default);background:var(--surface-page);border-radius:var(--radius-sm);padding:0;color:var(--text-secondary);cursor:pointer;" style-hover="color:var(--text-primary);border-color:var(--neutral-300);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
+            <sc-if value="{{ tlHideOpen }}" hint-placeholder-val="{{ false }}">
+              <div data-png-skip="1" style="position:absolute;right:0;top:40px;z-index:40;width:300px;max-width:calc(100vw - 64px);background:var(--surface-page);border:1px solid var(--border-default);border-radius:var(--radius-md);box-shadow:0 8px 24px rgba(0,0,0,0.14);padding:8px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 6px 8px;">
+                  <span style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">Show in Overview</span>
+                  <button onClick="{{ onTlShowAll }}" style="border:none;background:none;padding:0;font-family:var(--font-body);font-size:13px;font-weight:600;color:var(--water-blue);cursor:pointer;">Show all</button>
+                </div>
+                <div style="max-height:280px;overflow-y:auto;display:flex;flex-direction:column;">
+                  <sc-for list="{{ tlHideRows }}" as="hr" hint-placeholder-count="3">
+                    <button onClick="{{ hr.onToggle }}" title="{{ hr.title }}" style="display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:8px 6px;border:none;border-radius:var(--radius-sm);background:none;font-family:var(--font-body);font-size:14px;font-weight:600;text-align:left;cursor:pointer;color:{{ hr.color }};" style-hover="background:var(--surface-sunken);">
+                      <span style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ hr.name }}</span>
+                      <sc-if value="{{ hr.shown }}" hint-placeholder-val="{{ true }}"><span style="flex-shrink:0;display:flex;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg></span></sc-if>
+                      <sc-if value="{{ hr.hidden }}" hint-placeholder-val="{{ false }}"><span style="flex-shrink:0;display:flex;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle><path d="M4 4l16 16"></path></svg></span></sc-if>
+                    </button>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-if>
+          </div>
           <details class="lp-more" data-png-skip="1">
             <summary title="Export" aria-label="Export">•••</summary>
             <div class="lp-more-menu">
@@ -1012,6 +1035,7 @@ function parseCsv(text) {
 
 class Component extends DCLogic {
   state = {
+    tlHidden: (() => { try { const v = JSON.parse(localStorage.getItem('lp-tl-hidden') || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } })(),
     tlCol: (() => { try { return localStorage.getItem('lp-tl-col') || 'launch'; } catch (e) { return 'launch'; } })(),
     projects: [],
     trash: [],
@@ -1278,6 +1302,7 @@ class Component extends DCLogic {
   };
   requestDeleteProject = (id) => this.setState({ confirmDeleteId: id });
   cancelDeleteProject = () => this.setState({ confirmDeleteId: null });
+  setTlHidden = (ids) => { try { localStorage.setItem('lp-tl-hidden', JSON.stringify(ids)); } catch (e) {} this.setState({ tlHidden: ids }); };
   onDeleteProject = async (id) => {
     const proj = this.state.projects.find(p => p.id === id) || null;
     const { deleteProject } = await import('./firebase-db.js');
@@ -1697,8 +1722,19 @@ class Component extends DCLogic {
           onRestore: () => this.onRestoreDeleted(t.id),
         };
       }),
+      tlHideOpen: !!st.tlHideOpen,
+      onToggleTlHide: () => this.setState(x => ({ tlHideOpen: !x.tlHideOpen })),
+      onTlShowAll: () => this.setTlHidden([]),
+      ...(() => {
+        const all = sortProjects(withLaunch.filter(p => !p.archived && !isProjectLaunched(p)));
+        const hid = (st.tlHidden || []).filter(id => all.some(p => p.id === id));
+        return {
+          tlHiddenLabel: hid.length ? hid.length + ' hidden' : '',
+          tlHideRows: all.map(p => { const h = hid.includes(p.id); return { name: p.name, shown: !h, hidden: h, color: h ? 'var(--text-secondary)' : 'var(--text-primary)', title: h ? 'Hidden. Click to show' : 'Shown. Click to hide', onToggle: () => this.setTlHidden(h ? hid.filter(id => id !== p.id) : [...hid, p.id]) }; }),
+        };
+      })(),
       ganttData: (() => {
-        const activeProjects = sortProjects(withLaunch.filter(matches).filter(p => !p.archived && !isProjectLaunched(p)));
+        const activeProjects = sortProjects(withLaunch.filter(matches).filter(p => !p.archived && !isProjectLaunched(p))).filter(p => !(st.tlHidden || []).includes(p.id));
         const g = buildHomeGantt(activeProjects);
         const col = st.tlCol === 'current' || st.tlCol === 'next' ? st.tlCol : 'launch';
         g.rows.forEach(r => { r.colValue = col === 'current' ? r.curStage : col === 'next' ? r.nextStage : r.launchDateLabel; });
