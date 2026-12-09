@@ -1518,6 +1518,9 @@
                 <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Select" options="{{ unitOptions }}" value="{{ row.unit }}" onChange="{{ row.onUnitChange }}" hint-size="90px,40px"></x-import>
               </div>
               </sc-if>
+              <sc-if value="{{ row.isSingle }}" hint-placeholder-val="{{ false }}">
+                <div style="font-size:13px;color:var(--text-secondary);">1 day. The start and end are the same date.</div>
+              </sc-if>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <label style="flex:1;min-width:130px;display:flex;flex-direction:column;gap:4px;">
                   <span style="font-size:12px;color:var(--text-secondary);">Start</span>
@@ -1533,7 +1536,6 @@
                   <label title="Runs alongside the plan. The stage after this one does not wait for it to end." style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-primary);cursor:pointer;"><input type="radio" checked="{{ row.isConc }}" onClick="{{ row.onToggleConc }}" onChange="{{ row.noop }}" style="margin:0;accent-color:var(--water-blue);cursor:pointer;"><span>Concurrent</span></label>
                 </sc-if>
                 <label title="Keep this stage on the start and end dates you pick, even if earlier stages change." style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-primary);cursor:pointer;"><input type="radio" checked="{{ row.isManual }}" onClick="{{ row.onToggleManual }}" onChange="{{ row.noop }}" style="margin:0;accent-color:var(--water-blue);cursor:pointer;"><span>Manual Date Input</span></label>
-                <label title="Starts and ends on the same day, such as a launch day." style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-primary);cursor:pointer;"><input type="radio" checked="{{ row.isSingle }}" onClick="{{ row.onToggleSingle }}" onChange="{{ row.noop }}" style="margin:0;accent-color:var(--water-blue);cursor:pointer;"><span>Single Day</span></label>
               </div>
               <sc-if value="{{ row.showOwner }}" hint-placeholder-val="{{ true }}">
                 <label style="display:flex;flex-direction:column;gap:4px;">
@@ -2295,7 +2297,7 @@ function fmtDate(d) { return d ? d.toLocaleDateString('en-US', { month: 'short',
 function fmtISO(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function addDays(d, n) { const r = new Date(d); r.setDate(r.getDate() + n); return r; }
 function diffDays(a, b) { return Math.round((a - b) / 86400000); }
-function durLabel(amount, unit) { if (Number(amount) === 0) return 'Single day'; return amount + ' ' + (Number(amount) === 1 ? String(unit || '').replace(/s$/, '') : unit); }
+function durLabel(amount, unit) { if (Number(amount) === 0) return '1 day'; return amount + ' ' + (Number(amount) === 1 ? String(unit || '').replace(/s$/, '') : unit); }
 function localISO(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 // Company holidays (set by the admin on the Team page) are offered to a project when its timeline is edited:
 // they are added to the Edit Timeline draft, where their effect is previewed and applied on purpose, instead of
@@ -3251,6 +3253,12 @@ class Component extends DCLogic {
     if (!reason) return;
     const timestamp = new Date().toISOString();
     const entries = p.diffs.map(d => ({ ...d, reason, timestamp }));
+    // Keep the sub-stages as they stood before this change, so the earlier version can show them later.
+    if (entries.length) {
+      const cal = this.mainCal();
+      entries[0].prevSubs = this.computeStages(false).map(s => ({ stage: s.label, subs: subRowsFor(st.substages, s.key, s.start, cal).map(x => ({
+        label: x.label || 'Sub-stage', start: fmtISO(x.start), end: fmtISO(x.end), duration: durLabel(x.amount, x.unit), owner: x.owner || '' })) })).filter(x => x.subs.length);
+    }
     const rk = p.removeKeys || [];
     const drop = (obj) => { if (!obj) return obj; const c = { ...obj }; rk.forEach(k => delete c[k]); return c; };
     this.setState(prevSt => ({
@@ -4711,7 +4719,10 @@ class Component extends DCLogic {
         });
         snaps.unshift(prev);
       }
-      return snaps.map((sn, i) => ({ snap: sn, group: i > 0 ? groups[i - 1] : null }));
+      return snaps.map((sn, i) => {
+        const holder = i < groups.length ? groups[i].entries.find(e => Array.isArray(e.prevSubs)) : null;
+        return { snap: sn, group: i > 0 ? groups[i - 1] : null, subs: holder ? holder.prevSubs : null };
+      });
     })();
     const tlUpdateCount = tlVersions.length - 1;
     const tlFmtStamp = (iso) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
@@ -4731,7 +4742,14 @@ class Component extends DCLogic {
         const v = tlSel.snap[l];
         const d = (a) => new Date(a + 'T00:00:00');
         const changed = !cur[l] || v.start !== cur[l].start || v.end !== cur[l].end;
-        return { key: l, label: l, startLabel: fmtDate(d(v.start)), endLabel: fmtDate(d(v.end)),
+        const subList = ((tlSel.subs || []).find(x => x.stage === l) || {}).subs || [];
+        const xKey = 'past:' + tlSelIdx + ':' + l;
+        const expanded = !!st.expandedStages[xKey];
+        return { key: l, label: l,
+          hasSubs: subList.length > 0, expanded, chevron: expanded ? '\u25be' : '\u25b8', onToggleExpand: () => this.onToggleStageExpanded(xKey),
+          subCountLabel: subList.length + ' sub-stage' + (subList.length === 1 ? '' : 's'),
+          subRows: subList.map((x, i) => { const k = x.owner && TEAM[x.owner] ? x.owner : ''; const pr = k && window.lpProfile ? window.lpProfile(k) : null;
+            return { key: xKey + ':' + i, label: x.label, startLabel: fmtDate(d(x.start)), endLabel: fmtDate(d(x.end)), durationLabel: x.duration, ownerLabel: k ? ((pr && pr.name) || TEAM[k].name.split(' ')[0]) : '' }; }), startLabel: fmtDate(d(v.start)), endLabel: fmtDate(d(v.end)),
           durationLabel: diffDays(d(v.end), d(v.start)) + ' days',
           hasBadge: changed, hasPlainBadge: changed, badgeLabel: 'Differs from current', badgeBg: 'var(--surface-sunken)', badgeColor: 'var(--text-secondary)',
           textColor: 'var(--text-primary)' };
@@ -4745,7 +4763,7 @@ class Component extends DCLogic {
     const calRulesParts = [...(st.skipWeekends ? ['Weekends skipped'] : []), ...((st.holidays || []).length ? [(st.holidays.length) + ' holiday' + (st.holidays.length === 1 ? '' : 's') + ' blocked'] : [])];
     const timelineVersionSummary = tlUpdateCount === 0 ? 'Original timeline' : '';
     const timelineViewingLabel = tlViewingPast ? ('Viewing ' + (tlSelIdx === 0 ? 'the original timeline' : 'version ' + (tlSelIdx + 1) + ', changed ' + tlFmtStamp(tlSel.group.timestamp))) : '';
-    const timelineViewingReason = tlViewingPast && tlSel.group ? 'Reason: ' + tlSel.group.reason : '';
+    const timelineViewingReason = [tlViewingPast && tlSel.group ? 'Reason: ' + tlSel.group.reason : '', tlViewingPast && !tlSel.subs ? 'Sub-stages were not recorded for this version.' : ''].filter(Boolean).join(' \u00b7 ');
     const mkBar = (src, hol) => {
       if (!src.length) return { ganttRows: [], ganttTicks: [], ganttHolidays: [], barHolidays: [], ganttTodayLeft: '0%', segs: [], pct: 0, todayPct: 0, showToday: false, startLabel: '-', endLabel: '-', summary: '' };
       const t0 = src[0].start.getTime(), t1 = Math.max(...src.map(s => s.end.getTime()));
@@ -5517,7 +5535,6 @@ class Component extends DCLogic {
           showConc: idx < chain.length - 1, isConc: !!s.concurrent, isManual: !!(st.calcStartOverrides || {})[s.key], noop: () => {},
           ...(() => { const amt = (Object.keys(st.calcAmounts).length ? st.calcAmounts : st.amounts)[s.key]; const single = Number(amt) === 0; return {
             isSingle: single, showLength: !single && !(st.calcStartOverrides || {})[s.key],
-            onToggleSingle: () => this.setState(x => ({ calcAmounts: { ...x.calcAmounts, [s.key]: single ? 1 : 0 }, calcUnits: { ...x.calcUnits, [s.key]: 'days' } })),
           }; })(),
           onToggleManual: () => this.setState(x => { const o = { ...(x.calcStartOverrides || {}) }; if (o[s.key]) delete o[s.key]; else o[s.key] = fmtISO(s.start); return { calcStartOverrides: o }; }),
           onToggleConc: () => this.setState(x => { const o = { ...(x.calcConcurrent || x.stageConcurrent || {}) }; if (o[s.key]) delete o[s.key]; else o[s.key] = true; return { calcConcurrent: o }; }),
