@@ -2176,8 +2176,8 @@
   <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Dialog" open="{{ saveConflictOpen }}" onClose="{{ onConflictCancel }}" title="Someone Else Saved This Project" hint-size="460px,240px">
     <div style="color:var(--text-secondary);font-size:14px;">{{ saveConflictText }}</div>
     <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
-      <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="secondary" onClick="{{ onConflictForce }}" hint-size="auto,40px">Save mine anyway</x-import>
-      <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="primary" onClick="{{ onConflictLoad }}" hint-size="auto,40px">Load latest version</x-import>
+      <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="secondary" onClick="{{ onConflictForce }}" hint-size="auto,40px">Override Save</x-import>
+      <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="primary" onClick="{{ onConflictCancel }}" hint-size="auto,40px">Nevermind</x-import>
     </div>
   </x-import>
 
@@ -5063,7 +5063,7 @@ class Component extends DCLogic {
       isSummaryTab: st.tab === 'summary',
       isTeamTab: st.tab === 'team',
       saveConflictOpen: !!st.saveConflict,
-      saveConflictText: st.saveConflict ? ((this.whoLabel(st.saveConflict.by) || 'Someone else') + ' saved this project' + (this.whenLabel(st.saveConflict.at) ? ' on ' + this.whenLabel(st.saveConflict.at) : '') + ', after you opened it. Loading the latest version drops the changes you have not saved. Saving yours replaces theirs, and their version stays in Version History.') : '',
+      saveConflictText: st.saveConflict ? ((this.whoLabel(st.saveConflict.by) || 'Someone else') + ' saved this project' + (this.whenLabel(st.saveConflict.at) ? ' on ' + this.whenLabel(st.saveConflict.at) : '') + '. Saving yours replaces theirs, and their version stays in Version History.') : '',
       onConflictCancel: this.onConflictCancel, onConflictLoad: this.onConflictLoad, onConflictForce: this.onConflictForce,
       versionEmptyText: st.versionError || ((st.versionList || []).length ? '' : 'No earlier versions yet. Each save keeps the version it replaced.'),
       versionRows: (st.versionList || []).map(h => ({

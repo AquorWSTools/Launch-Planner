@@ -104,7 +104,9 @@ export async function saveProject(entry, opts) {
     console.warn("Could not check the saved version first", e);
   }
   if (cur) {
-    if (o.base !== undefined && !o.force && (cur.updatedAt || "") !== (o.base || "")) {
+    // Warn only when the newer save came from someone else. Your own earlier save (another tab, a ticked task) goes through.
+    const mine = !!who() && String(cur.updatedBy || "").toLowerCase() === who();
+    if (o.base !== undefined && !o.force && !mine && (cur.updatedAt || "") !== (o.base || "")) {
       const err = new Error("This project was changed by someone else.");
       err.code = "lp-conflict";
       err.current = { id, ...cur };
