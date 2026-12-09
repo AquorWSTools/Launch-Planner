@@ -1686,6 +1686,25 @@
           </div>
           <sc-if value="{{ alt.open }}" hint-placeholder-val="{{ true }}">
           <div>
+          <sc-if value="{{ alt.hasVersions }}" hint-placeholder-val="{{ false }}">
+            <div data-png-skip="1" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;">
+              <span style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">Version</span>
+              <select value="{{ alt.versionValue }}" onChange="{{ alt.onVersionChange }}" style="height:32px;padding:0 10px;border:1px solid var(--border-default);border-radius:var(--radius-sm);background:var(--surface-page);font-size:14px;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;max-width:320px;">
+                <sc-for list="{{ alt.versionOptions }}" as="opt" hint-placeholder-count="2">
+                  <option value="{{ opt.value }}">{{ opt.label }}</option>
+                </sc-for>
+              </select>
+            </div>
+          </sc-if>
+          <sc-if value="{{ alt.viewingPast }}" hint-placeholder-val="{{ false }}">
+            <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;background:var(--surface-sunken);border:1px solid var(--border-default);border-radius:var(--radius-md);">
+              <div style="font-size:14px;font-weight:600;color:var(--text-primary);">{{ alt.viewingLabel }}</div>
+              <div data-png-skip="1" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+                <button onClick="{{ alt.onVersionRestore }}" style="background:none;border:none;padding:0;font-size:14px;font-weight:600;font-family:var(--font-body);color:var(--text-link);cursor:pointer;white-space:nowrap;">Restore this version</button>
+                <button onClick="{{ alt.onVersionReset }}" style="background:none;border:none;padding:0;font-size:14px;font-family:var(--font-body);color:var(--text-link);cursor:pointer;white-space:nowrap;">Back to current</button>
+              </div>
+            </div>
+          </sc-if>
           <sc-if value="{{ alt.hasNotes }}" hint-placeholder-val="{{ false }}">
             <div style="display:flex;flex-direction:column;gap:4px;margin-top:16px;">
               <span style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">Timeline Description</span>
@@ -1736,11 +1755,13 @@
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;">
             <div style="font-size:12px;color:var(--text-secondary);">Dates in blue differ from the Projected Timeline.</div>
+            <sc-if value="{{ alt.viewingCurrent }}" hint-placeholder-val="{{ true }}">
             <div data-png-skip="1" style="display:flex;gap:8px;flex-wrap:wrap;">
               <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="secondary" size="sm" onClick="{{ alt.onEdit }}" hint-size="auto,32px"><span style="white-space:nowrap;">Edit</span></x-import>
               <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="secondary" size="sm" onClick="{{ alt.onToggleCompare }}" hint-size="auto,32px"><span style="white-space:nowrap;">{{ alt.cmpToggleLabel }}</span></x-import>
               <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Button" variant="primary" size="sm" onClick="{{ alt.onMakeOfficial }}" hint-size="auto,32px"><span style="white-space:nowrap;">Confirm Official Timeline</span></x-import>
             </div>
+            </sc-if>
           </div>
           <sc-if value="{{ alt.cmpOpen }}" hint-placeholder-val="{{ false }}">
             <div id="{{ alt.cmpId }}" style="margin-top:16px;padding:20px;border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--surface-page);display:flex;flex-direction:column;gap:20px;">
@@ -4355,6 +4376,21 @@ class Component extends DCLogic {
     keep.forEach(k => { amounts[k] = A[k] == null ? 0 : A[k]; units[k] = U[k] || 'days'; if ((st.calcStartOverrides || {})[k]) starts[k] = st.calcStartOverrides[k]; });
     return { amounts, units, starts };
   }
+  // One saved version of an alternative: everything needed to show it again or put it back.
+  altSnapshot(a) {
+    return JSON.parse(JSON.stringify({ savedAt: a.updatedAt || a.createdAt || new Date().toISOString(), name: a.name, notes: a.notes || '', stages: a.stages || [], calcSubstages: a.calcSubstages || {}, holidays: a.holidays || [], skipWeekends: !!a.skipWeekends, teamHolidaysSeen: a.teamHolidaysSeen || [], ...(a.plan ? { plan: a.plan } : {}) }));
+  }
+  // Puts an earlier version back as the current one. The version being replaced is itself kept in the record.
+  onRestoreAltVersion = (id, idx) => {
+    this.setState(x => ({ altVersionIdx: { ...(x.altVersionIdx || {}), [id]: null }, altTimelines: (x.altTimelines || []).map(a => {
+      const v = a.id === id ? (a.versions || [])[idx] : null;
+      if (!v) return a;
+      const { savedAt, ...rest } = JSON.parse(JSON.stringify(v));
+      const next = { ...a, ...rest, updatedAt: new Date().toISOString(), versions: [...(a.versions || []), this.altSnapshot(a)].slice(-25) };
+      if (!rest.plan) delete next.plan;
+      return next;
+    }) }), () => this.persistProject());
+  };
   altStagesFromCalc() {
     const st = this.state;
     const chain = this.getCalcChain(this.computeStages());
@@ -4370,7 +4406,14 @@ class Component extends DCLogic {
     if (!name || !st.altEditId) return;
     const { subs, stages } = this.altStagesFromCalc();
     const patch = { plan: this.altPlanFromCalc(), name, notes: (st.altEditNotes || '').trim(), calcSubstages: JSON.parse(JSON.stringify(subs)), holidays: st.calcHolidays || st.holidays || [], skipWeekends: st.calcSkipWeekends == null ? !!st.skipWeekends : !!st.calcSkipWeekends, teamHolidaysSeen: teamHolidayKeys(), updatedAt: new Date().toISOString(), stages };
-    this.setState(x => ({ altTimelines: (x.altTimelines || []).map(a => a.id === st.altEditId ? { ...a, ...patch } : a), altEditId: null, calcExitConfirmOpen: false, calculatorOpen: false, calcHolidays: null, calcSkipWeekends: null, calcStages: null, calcSubstages: null, calcRemoved: {}, calcStartOverrides: {}, calcConcurrent: null }), () => this.persistProject());
+    // Version record: when a save changes the stages, dates, or sub-stages, the alternative as it stood is kept in its
+    // "versions" list (oldest first, newest 25 kept), so earlier versions can be viewed and restored from its card.
+    const withVersion = (a) => {
+      const sig = (list) => JSON.stringify((list || []).map(g => [g.key, g.label, g.start, g.end, !!g.concurrent, (g.subs || []).map(u => [u.label, u.start, u.end])]));
+      if (sig(a.stages) === sig(stages)) return { ...a, ...patch };
+      return { ...a, ...patch, versions: [...(a.versions || []), this.altSnapshot(a)].slice(-25) };
+    };
+    this.setState(x => ({ altTimelines: (x.altTimelines || []).map(a => a.id === st.altEditId ? withVersion(a) : a), altVersionIdx: { ...(x.altVersionIdx || {}), [st.altEditId]: null }, altEditId: null, calcExitConfirmOpen: false, calculatorOpen: false, calcHolidays: null, calcSkipWeekends: null, calcStages: null, calcSubstages: null, calcRemoved: {}, calcStartOverrides: {}, calcConcurrent: null }), () => this.persistProject());
   };
   onCalcDragArm = (key) => this.setState({ calcDragArmed: key });
   onCalcDragStart = (key, e) => { if (e && e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', key); } catch (err) {} } this.setState({ calcDragKey: key }); };
@@ -5443,7 +5486,15 @@ class Component extends DCLogic {
       onAltDeleteCancel: this.onAltDeleteCancel, onAltDeleteConfirm: this.onAltDeleteConfirm,
       altOfficialOpen: !!st.altOfficialId, altOfficialName: ((st.altTimelines || []).find(a => a.id === st.altOfficialId) || {}).name || '',
       onAltOfficialCancel: this.onAltOfficialCancel, onAltOfficialConfirm: this.onAltOfficialConfirm,
-      altTimelineCards: (st.altTimelines || []).map(a => {
+      altTimelineCards: (st.altTimelines || []).map(a0 => {
+        const vers = a0.versions || [];
+        const vSel = (st.altVersionIdx || {})[a0.id];
+        const vIdx = vSel == null || vSel < 0 || vSel >= vers.length ? vers.length : vSel; // vers.length = the current one
+        const viewingPast = vIdx < vers.length;
+        const a = viewingPast ? { ...a0, stages: vers[vIdx].stages || [], holidays: vers[vIdx].holidays, skipWeekends: vers[vIdx].skipWeekends, notes: vers[vIdx].notes || '', name: vers[vIdx].name || a0.name } : a0;
+        const vStamp = (iso) => { const t = new Date(iso); return t.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + ', ' + t.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); };
+        const vName = (i) => i === 0 ? 'Original' : 'Version ' + (i + 1);
+        const versionOptions = [...vers.map((v, i) => ({ value: String(i), label: vName(i) + ' \u00b7 saved ' + vStamp(v.savedAt) })), { value: String(vers.length), label: vName(vers.length) + ' \u00b7 saved ' + vStamp(a0.updatedAt || a0.createdAt || new Date().toISOString()) + ' (current)' }].reverse();
         const projByKey = {}; stagesComputed.forEach(s => { projByKey[s.key] = s; });
         const d = (iso) => fmtDate(new Date(iso + 'T00:00:00'));
         const rows = [];
@@ -5525,6 +5576,11 @@ class Component extends DCLogic {
             let cut = full; if (long) { let n = 0; const m = full.match(/\S+\s*/g) || []; cut = m.slice(0, 20).join('').trimEnd().replace(/[,;:.\-–-]+$/, '') + '…'; }
             return { notesLong: long, notesShown: long && !open ? cut : full, notesToggleLabel: open ? 'Show less' : 'Read more' }; })(),
           onToggleNotes: () => this.setState(x => ({ altNotesOpen: { ...(x.altNotesOpen || {}), [a.id]: !(x.altNotesOpen || {})[a.id] } })),
+          hasVersions: vers.length > 0, versionOptions, versionValue: String(vIdx), viewingPast, viewingCurrent: !viewingPast,
+          viewingLabel: viewingPast ? 'Viewing ' + (vIdx === 0 ? 'the original version' : 'version ' + (vIdx + 1)) + ', saved ' + vStamp(vers[vIdx].savedAt) : '',
+          onVersionChange: (e) => { const n = parseInt(e.target.value, 10); this.setState(x => ({ altVersionIdx: { ...(x.altVersionIdx || {}), [a.id]: n >= vers.length ? null : n } })); },
+          onVersionReset: () => this.setState(x => ({ altVersionIdx: { ...(x.altVersionIdx || {}), [a.id]: null } })),
+          onVersionRestore: () => this.onRestoreAltVersion(a.id, vIdx),
           cardId: 'lp-alt-' + a.id, menuOpen: st.altMenuId === a.id,
           onToggleMenu: () => this.setState(x => ({ altMenuId: x.altMenuId === a.id ? null : a.id })),
           onDownloadPng: () => this.setState({ altMenuId: null }, () => this.capturePng(document.getElementById('lp-alt-' + a.id), a.name)),
