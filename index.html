@@ -487,7 +487,7 @@
             <div style="width:{{ ganttData.nameColWidth }};flex-shrink:0;background:var(--surface-page);border-right:1px solid var(--neutral-300);">
               <div style="height:40px;box-sizing:border-box;border-bottom:1px solid var(--neutral-300);display:flex;align-items:center;padding:0 12px;font-size:13px;font-weight:600;color:var(--text-secondary);">Month</div>
               <sc-for list="{{ ganttData.rows }}" as="row" hint-placeholder-count="4">
-                <div onClick="{{ row.onOpen }}" style="height:24px;padding:10px 0;box-sizing:content-box;border-bottom:1px solid var(--border-default);padding-left:12px;padding-right:12px;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--text-primary);cursor:pointer;">
+                <div onClick="{{ row.onOpen }}" style="height:{{ row.rowH }};padding:10px 0;box-sizing:content-box;border-bottom:1px solid var(--border-default);padding-left:12px;padding-right:12px;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--text-primary);cursor:pointer;">
                   <span title="{{ row.ownerTitle }}" style="flex-shrink:0;width:22px;height:22px;box-sizing:border-box;border-radius:50%;border:1.5px solid var(--text-secondary);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--text-secondary);">{{ row.ownerInitial }}</span>
                   <span title="{{ row.name }}" style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" style-hover="color:var(--water-blue);text-decoration:underline;">{{ row.name }}</span>
                 </div>
@@ -504,13 +504,13 @@
                   </sc-for>
                 </div>
                 <sc-for list="{{ ganttData.rows }}" as="row" hint-placeholder-count="4">
-                  <div style="height:24px;padding:10px 0;box-sizing:content-box;border-bottom:1px solid var(--border-default);position:relative;background:var(--surface-page);">
+                  <div style="height:{{ row.rowH }};padding:10px 0;box-sizing:content-box;border-bottom:1px solid var(--border-default);position:relative;background:var(--surface-page);">
                     <div style="position:absolute;left:0;right:0;top:10px;bottom:10px;background:var(--surface-sunken);"></div>
                     <sc-for list="{{ row.segments }}" as="seg" hint-placeholder-count="6">
-                      <div title="{{ seg.title }}" style="position:absolute;left:{{ seg.leftPct }};width:{{ seg.widthPct }};top:10px;bottom:10px;box-sizing:border-box;background:{{ seg.color }};border-right:2px solid var(--surface-page);"></div>
+                      <div title="{{ seg.title }}" style="position:absolute;left:{{ seg.leftPct }};width:{{ seg.widthPct }};min-width:4px;top:{{ seg.top }};height:24px;box-sizing:border-box;background:{{ seg.color }};border-right:2px solid var(--surface-page);"></div>
                     </sc-for>
                     <sc-for list="{{ row.stageOwners }}" as="so" hint-placeholder-count="2">
-                      <span title="{{ so.title }}" style="position:absolute;left:{{ so.left }};top:50%;transform:translateY(-50%);width:26px;height:26px;box-sizing:border-box;border-radius:50%;border:2px solid var(--surface-page);background:{{ so.color }};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;z-index:2;">{{ so.initial }}</span>
+                      <span title="{{ so.title }}" style="position:absolute;left:{{ so.left }};top:{{ so.top }};transform:translateY(-50%);width:26px;height:26px;box-sizing:border-box;border-radius:50%;border:2px solid var(--surface-page);background:{{ so.color }};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;z-index:2;">{{ so.initial }}</span>
                     </sc-for>
                   </div>
                 </sc-for>
@@ -525,7 +525,7 @@
                 </select>
               </div>
               <sc-for list="{{ ganttData.rows }}" as="row" hint-placeholder-count="4">
-                <div title="{{ row.colValue }}" style="height:24px;padding:10px 0;box-sizing:content-box;border-bottom:1px solid var(--border-default);padding-left:12px;padding-right:12px;display:flex;align-items:center;font-size:13px;color:var(--text-primary);"><span style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ row.colValue }}</span></div>
+                <div title="{{ row.colValue }}" style="height:{{ row.rowH }};padding:10px 0;box-sizing:content-box;border-bottom:1px solid var(--border-default);padding-left:12px;padding-right:12px;display:flex;align-items:center;font-size:13px;color:var(--text-primary);"><span style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ row.colValue }}</span></div>
               </sc-for>
             </div>
           </div>
@@ -914,7 +914,15 @@ function buildHomeGantt(projects) {
   const rows = perProject.map(({ p, stages }) => {
     const customStages = (p.state && p.state.customStages) || [];
     const offsets = stages.map(s => diffDays(s.start, rangeStart) / totalDays * 100);
-    offsets.push(diffDays(stages[stages.length - 1].end, rangeStart) / totalDays * 100);
+    // Each bar runs from its own start to its own end. Stages that overlap (concurrent ones) drop to another line in the same row.
+    const laneEnds = [], laneOf = {};
+    stages.map((s, i) => i).sort((a, b) => stages[a].start - stages[b].start || a - b).forEach(i => {
+      const t = stages[i].start.getTime();
+      let l = laneEnds.findIndex(e => t >= e);
+      if (l < 0) { l = laneEnds.length; laneEnds.push(0); }
+      laneEnds[l] = Math.max(stages[i].end.getTime(), t + 1); laneOf[i] = l;
+    });
+    const laneCount = Math.max(1, laneEnds.length);
     const segments = stages.map((s, i) => {
       const def = customStages.find(cs => cs.key === s.key) || {};
       const isLate = !LP_CALM && !s.complete && s.end < today;
@@ -924,9 +932,10 @@ function buildHomeGantt(projects) {
       return {
         key: s.key,
         dot: s.complete ? 'color-mix(in oklch, var(--status-success) 88%, black)' : isLate ? 'var(--status-danger)' : (i % 2 ? 'var(--water-blue)' : 'color-mix(in oklch, var(--water-blue) 78%, black)'),
+        top: (10 + laneOf[i] * 30) + 'px', ownerTop: (22 + laneOf[i] * 30) + 'px',
         hasOwner: true, ownerInitial: oname ? oname.trim().charAt(0).toUpperCase() : '?', ownerTitle: (def.label || s.key) + (oname ? ' owner: ' + oname : ': no owner yet'), ownerLeft: 'max(0px, calc(' + offsets[i].toFixed(3) + '% - 13px))',
         leftPct: offsets[i].toFixed(3) + '%',
-        widthPct: Math.max(0, offsets[i + 1] - offsets[i]).toFixed(3) + '%',
+        widthPct: Math.max(0, diffDays(s.end, s.start) / totalDays * 100).toFixed(3) + '%',
         color: s.complete ? 'color-mix(in oklch, var(--status-success) 45%, white)' : isLate ? 'color-mix(in oklch, var(--status-danger) 40%, white)' : chunkColor(i),
         title: (def.label || s.key) + ': ' + dateLabel(s.start) + ' \u2013 ' + dateLabel(s.end) + (isLate ? ' (late)' : ''),
       };
@@ -937,7 +946,7 @@ function buildHomeGantt(projects) {
     const ni = ci < 0 ? -1 : stages.findIndex((st, k) => k > ci && !st.complete);
     const nextStage = ci < 0 ? 'None' : ni >= 0 ? lbl(stages[ni]) : (/^launch$/i.test(curStage) ? 'None' : 'Launch');
     const owner = lpOwnerName(p);
-    return { id: p.id, name: p.name, stageOwners: segments.filter(x => x.hasOwner).map(x => ({ left: x.ownerLeft, initial: x.ownerInitial, title: x.ownerTitle, color: x.dot })), curStage, nextStage, ownerInitial: owner ? owner.charAt(0).toUpperCase() : '?', ownerTitle: owner ? 'Owner: ' + owner : 'No owner yet', launchDateLabel: p._pushedBy ? fmtDate(p._launchDate) + ' \u2691' : dateLabel(stages[stages.length - 1].end), segments, onOpen: () => { window.location.href = 'planner.html?project=' + encodeURIComponent(p.id); }, onEditStages: (e) => { e.stopPropagation(); window.location.href = 'planner.html?project=' + encodeURIComponent(p.id) + '#stage-editor'; } };
+    return { id: p.id, name: p.name, rowH: (laneCount * 24 + (laneCount - 1) * 6) + 'px', stageOwners: segments.filter(x => x.hasOwner).map(x => ({ top: x.ownerTop, left: x.ownerLeft, initial: x.ownerInitial, title: x.ownerTitle, color: x.dot })), curStage, nextStage, ownerInitial: owner ? owner.charAt(0).toUpperCase() : '?', ownerTitle: owner ? 'Owner: ' + owner : 'No owner yet', launchDateLabel: p._pushedBy ? fmtDate(p._launchDate) + ' \u2691' : dateLabel(stages[stages.length - 1].end), segments, onOpen: () => { window.location.href = 'planner.html?project=' + encodeURIComponent(p.id); }, onEditStages: (e) => { e.stopPropagation(); window.location.href = 'planner.html?project=' + encodeURIComponent(p.id) + '#stage-editor'; } };
   });
   const ticks = [];
   let cursor = new Date(rangeStart.getFullYear(), rangeStart.getMonth(), 1);
