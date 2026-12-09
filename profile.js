@@ -480,7 +480,10 @@
       var lefts = []; var walk = function (p) { Array.prototype.forEach.call(p.children, function (c) { if (getComputedStyle(c).display === 'contents') walk(c); else lefts.push(c.getBoundingClientRect().left); }); }; walk(e.g);
       var maxLeft = Math.max.apply(null, lefts);
       var allLast = tracks.length > 1 && e.cells.every(function (c) { return c.getBoundingClientRect().left >= maxLeft - 2; });
-      if (allLast) { e.cells.forEach(function (c) { set(c, 'display', 'none'); }); set(e.g, 'gridTemplateColumns', tracks.slice(0, -1).join(' ')); set(e.g, 'minWidth', '0'); }
+      if (allLast) { e.cells.forEach(function (c) { set(c, 'display', 'none'); }); var kept = tracks.slice(0, -1);
+        // Share the freed space across the remaining columns so the table still reaches the right edge.
+        if (kept.every(function (t) { return /^[\d.]+px$/.test(t); })) kept = kept.map(function (t) { return 'minmax(0, ' + parseFloat(t) + 'fr)'; });
+        set(e.g, 'gridTemplateColumns', kept.join(' ')); set(e.g, 'minWidth', '0'); }
       else e.cells.forEach(function (c) { set(c, 'visibility', 'hidden'); });
     });
     Array.prototype.forEach.call(root.querySelectorAll('*'), function (n) {

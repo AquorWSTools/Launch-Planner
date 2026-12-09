@@ -478,7 +478,7 @@
         <div id="lp-tl-export" style="background:var(--surface-page);">
         <sc-if value="{{ tlExporting }}" hint-placeholder-val="{{ false }}">
           <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding-bottom:14px;margin-bottom:12px;border-bottom:2px solid var(--text-primary);">
-            <span style="font-family:var(--font-display);font-weight:700;font-size:26px;color:var(--text-primary);">Project Timeline</span>
+            <span style="font-family:var(--font-display);font-weight:700;font-size:26px;color:var(--text-primary);">Visual Overview {{ ganttData.yearLabel }}</span>
             <span style="font-size:15px;font-weight:600;color:var(--text-secondary);">{{ tlExportDate }}</span>
           </div>
         </sc-if>
@@ -1360,11 +1360,14 @@ class Component extends DCLogic {
         el.style.width = (el.offsetWidth + extra + 48) + 'px';
         el.style.padding = '24px';
         if (sc) sc.style.overflow = 'visible';
+        // The last-column picker is a control on screen; in the picture it reads as a plain column heading.
+        const pick = el.querySelector('select'); const pickPrev = pick ? pick.getAttribute('style') : null;
+        if (pick) { pick.style.border = 'none'; pick.style.background = 'transparent'; pick.style.appearance = 'none'; pick.style.webkitAppearance = 'none'; pick.style.padding = '0 4px'; pick.style.color = 'var(--text-secondary)'; }
         await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-        const url = await this.visPng(el);
+        let url; try { url = await this.visPng(el); } finally { if (pick && pickPrev != null) pick.setAttribute('style', pickPrev); }
         const href = URL.createObjectURL(await (await fetch(url)).blob());
         const t = new Date(); const stamp = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
-        const a = document.createElement('a'); a.href = href; a.download = 'Project Timeline ' + stamp + '.png'; document.body.appendChild(a); a.click(); a.remove();
+        const a = document.createElement('a'); a.href = href; a.download = 'Visual Overview ' + stamp + '.png'; document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(href), 4000);
       } catch (e) { console.error(e); err = 'Couldn\'t create the image.'; }
       if (el && prev) { el.style.width = prev.w; el.style.padding = prev.p; if (sc) sc.style.overflow = prev.so; }
@@ -1654,7 +1657,9 @@ class Component extends DCLogic {
               const launchIso = p._launchDate || (stages.length ? localISO(stages[stages.length - 1].end) : '');
               const dl = launchIso ? diffDays(new Date(launchIso + 'T00:00:00'), today) : null;
               const ci = cur ? stages.indexOf(cur) : -1;
-              const nx = ci >= 0 ? stages.slice(ci + 1).find(x => !x.complete) : null;
+              // A stage already running alongside the current one (a concurrent stage) is in progress, not "next".
+              const alongside = (x) => !!cur && x !== cur && !x.complete && x.start <= today && x.start < cur.end;
+              const nx = ci >= 0 ? (stages.slice(ci + 1).find(x => !x.complete && !alongside(x)) || null) : null;
               return { key: p.id, name: p.name,
                 next: nx ? lab(nx) : stages.length ? 'Launch' : '-',
                 nextWhen: nx ? (nx.start < today ? 'Was due ' : 'Starts ') + nx.start.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : launchIso ? fmtDate(launchIso) : '',
@@ -1664,7 +1669,7 @@ class Component extends DCLogic {
                 segs: stages.map((x, i) => {
                   const len = Math.max(1, diffDays(x.end, x.start) + 1);
                   const f = x.complete ? 100 : today < x.start ? 0 : Math.min(100, Math.round((diffDays(today, x.start) + 1) / len * 100));
-                  const isCur = i === ci;
+                  const isCur = i === ci || alongside(x);
                   return { key: x.key + i, grow: String(len), len, f, fill: f + '%', track: isCur ? '#A8D4EA' : 'var(--neutral-300)' };
                 }) };
             });
@@ -1747,6 +1752,7 @@ class Component extends DCLogic {
         const g = buildHomeGantt(activeProjects);
         const col = st.tlCol === 'current' || st.tlCol === 'next' ? st.tlCol : 'launch';
         g.rows.forEach(r => { r.colValue = col === 'current' ? r.curStage : col === 'next' ? r.nextStage : r.launchDateLabel; });
+        if (st.tlExporting) g.legend = (g.legend || []).map(l => ({ ...l, label: String(l.label).replace(/\. Hover a bar to see the stage name$/, '') })); // nothing to hover in a picture
         return { rows: g.rows, hasRows: g.rows.length > 0, noRows: g.rows.length === 0, ticks: g.ticks, months: g.months || [], yearLabel: g.yearLabel || '', col, onColChange: (e) => { const v = e.target.value; try { localStorage.setItem('lp-tl-col', v); } catch (_) {} this.setState({ tlCol: v }); }, chartWidth: g.chartWidth ? g.chartWidth + 'px' : '500px', nameColWidth: (g.nameColWidth || 220) + 'px', todayLeft: g.todayLeft, hasToday: !!g.todayLeft, legend: g.legend || [] };
       })(),
       searchQuery: st.searchQuery || '', onSearchChange: (e) => this.setState({ searchQuery: e.target.value }),

@@ -458,12 +458,14 @@ class Component extends DCLogic {
       const lab = (s) => (defs.find(d => d.key === s.key) || {}).label || s.key;
       const cur = stages.find(s => !s.complete && s.start <= today) || stages.find(s => !s.complete) || null;
       const ci = cur ? stages.indexOf(cur) : -1;
-      const nx = ci >= 0 ? stages.slice(ci + 1).find(s => !s.complete) : null;
+      // A stage already running alongside the current one (a concurrent stage) is in progress, not "next".
+      const alongside = (s) => !!cur && s !== cur && !s.complete && s.start <= today && s.start < cur.end;
+      const nx = ci >= 0 ? (stages.slice(ci + 1).find(s => !s.complete && !alongside(s)) || null) : null;
       const dl = x.launch ? diffDays(new Date(x.launch + 'T00:00:00'), today) : null;
       const segs = stages.map((s, i) => {
         const len = Math.max(1, diffDays(s.end, s.start) + 1);
         const f = s.complete ? 100 : today < s.start ? 0 : Math.min(100, Math.round((diffDays(today, s.start) + 1) / len * 100));
-        return { key: s.key + i, grow: String(len), len, f, fill: f + '%', track: i === ci ? '#A8D4EA' : 'var(--neutral-300)' };
+        return { key: s.key + i, grow: String(len), len, f, fill: f + '%', track: i === ci || alongside(s) ? '#A8D4EA' : 'var(--neutral-300)' };
       });
       const tot = segs.reduce((a, g) => a + g.len, 0) || 1;
       return { key: x.p.id, name: x.p.name, segs,

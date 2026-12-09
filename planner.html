@@ -4125,6 +4125,12 @@ class Component extends DCLogic {
     const head = document.getElementById('lp-projected-tl-head');
     const card = head && head.parentElement;
     if (!card) return '';
+    // The shared card exporter removes the Action column cleanly. Leaving cells out with a plain filter shifts every later cell of the table.
+    if (window.lpCardCanvas) {
+      let cv = await window.lpCardCanvas(card);
+      if (pixelRatio < 2) { const sm = document.createElement('canvas'); sm.width = Math.round(cv.width * pixelRatio / 2); sm.height = Math.round(cv.height * pixelRatio / 2); const cx = sm.getContext('2d'); cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, sm.width, sm.height); cx.drawImage(cv, 0, 0, sm.width, sm.height); cv = sm; }
+      return kind === 'jpeg' ? cv.toDataURL('image/jpeg', 0.9) : cv.toDataURL('image/png');
+    }
     const opts = { pixelRatio, backgroundColor: '#ffffff', filter: n => !(n.dataset && n.dataset.pngSkip) };
     return kind === 'jpeg' ? window.htmlToImage.toJpeg(card, { ...opts, quality: 0.9 }) : window.htmlToImage.toPng(card, opts);
   };
