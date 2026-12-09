@@ -1506,15 +1506,12 @@
             <div draggable="{{ row.draggable }}" onDragStart="{{ row.onDragStart }}" onDragOver="{{ row.onDragOver }}" onDrop="{{ row.onDrop }}" onDragEnd="{{ row.onDragEnd }}" style="border:1px solid {{ row.cardBorder }};opacity:{{ row.cardOpacity }};border-radius:var(--radius-md);padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--surface-page);">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
                 <div onMouseDown="{{ row.onArm }}" onMouseUp="{{ row.onDisarm }}" title="Drag to reorder" style="width:20px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:grab;color:var(--text-secondary);"><svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor"><circle cx="2" cy="2" r="1.5"></circle><circle cx="8" cy="2" r="1.5"></circle><circle cx="2" cy="8" r="1.5"></circle><circle cx="8" cy="8" r="1.5"></circle><circle cx="2" cy="14" r="1.5"></circle><circle cx="8" cy="14" r="1.5"></circle></svg></div>
-                <sc-if value="{{ row.notNew }}" hint-placeholder-val="{{ true }}">
-                  <div style="flex:1;min-width:0;font-size:14px;font-weight:700;color:var(--text-primary);">{{ row.label }}</div>
-                </sc-if>
-                <sc-if value="{{ row.isNew }}" hint-placeholder-val="{{ false }}">
-                  <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;">
-                    <input type="text" value="{{ row.label }}" onChange="{{ row.onLabelChange }}" placeholder="Stage name" style="flex:1;min-width:0;box-sizing:border-box;font-family:var(--font-body);font-size:14px;font-weight:700;padding:6px 10px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);outline:none;">
+                <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;">
+                  <input type="text" value="{{ row.label }}" onChange="{{ row.onLabelChange }}" placeholder="Stage name" aria-label="Stage name" style="flex:1;min-width:0;box-sizing:border-box;font-family:var(--font-body);font-size:14px;font-weight:700;padding:6px 10px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);background:var(--surface-page);outline:none;">
+                  <sc-if value="{{ row.isNew }}" hint-placeholder-val="{{ false }}">
                     <span style="font-size:12px;font-weight:600;color:var(--status-success);background:#e6f4ea;padding:2px 8px;border-radius:var(--radius-sm);white-space:nowrap;">New</span>
-                  </div>
-                </sc-if>
+                  </sc-if>
+                </div>
                 <sc-if value="{{ row.canRemove }}" hint-placeholder-val="{{ true }}">
                   <button onClick="{{ row.onRemove }}" title="Delete stage" aria-label="Delete stage" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:none;border:none;border-radius:var(--radius-sm);padding:0;color:var(--status-danger);cursor:pointer;" style-hover="background:#fdecea;"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"></path></svg></button>
                 </sc-if>
@@ -4495,7 +4492,7 @@ class Component extends DCLogic {
         diffs.push({ stageLabel: s.label, oldStart: fmtISO(old.start), oldEnd: fmtISO(old.end), newStart: fmtISO(s.start), newEnd: fmtISO(s.end) });
       }
     });
-    const newCustomStages = (st.calcStages || st.customStages).filter(s => !removeKeys.includes(s.key)).map(s => { const c = { ...s }; if (c.isNew && !c.label.trim()) c.label = 'New Stage'; delete c.isNew; return c; });
+    const newCustomStages = (st.calcStages || st.customStages).filter(s => !removeKeys.includes(s.key)).map(s => { const c = { ...s }; if (!(c.label || '').trim()) c.label = c.isNew ? 'New Stage' : ((st.customStages.find(o => o.key === c.key) || {}).label || 'Stage'); else c.label = c.label.trim(); delete c.isNew; return c; }); // a name left blank keeps the stage's previous name
     removeKeys.forEach(k => {
       const old = oldStages.find(s => s.key === k);
       if (old) diffs.push({ stageLabel: old.label, removed: true, oldStart: fmtISO(old.start), oldEnd: fmtISO(old.end), newStart: '', newEnd: '' });
