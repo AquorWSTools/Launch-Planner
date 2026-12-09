@@ -1228,37 +1228,38 @@
             </div>
           </sc-if>
           <sc-if value="{{ progSingle }}" hint-placeholder-val="{{ true }}">
-          <div style="position:relative;padding-top:14px;display:flex;flex-direction:column;gap:10px;">
-            <sc-for list="{{ tlBarLanes }}" as="lane" hint-placeholder-count="1">
-              <div>
-                <div style="position:relative;height:14px;">
-                  <sc-for list="{{ lane.segs }}" as="seg" hint-placeholder-count="6">
-                    <div title="{{ seg.title }}" style="position:absolute;top:0;height:100%;left:{{ seg.left }};width:{{ seg.width }};min-width:6px;padding-right:3px;box-sizing:border-box;">
-                      <div style="height:100%;box-sizing:border-box;background:{{ seg.trackColor }};box-shadow:{{ seg.outline }};border-radius:3px;overflow:hidden;">
-                        <div style="height:100%;width:{{ seg.fillWidth }};background:{{ seg.fillColor }};"></div>
-                      </div>
+          <div style="position:relative;padding-top:14px;">
+            <div style="display:flex;gap:3px;height:14px;">
+              <sc-for list="{{ tlBarSegs }}" as="seg" hint-placeholder-count="6">
+                <div title="{{ seg.title }}" style="flex-grow:{{ seg.grow }};flex-basis:0;min-width:6px;height:100%;position:relative;">
+                  <div style="height:100%;box-sizing:border-box;background:{{ seg.trackColor }};box-shadow:{{ seg.outline }};border-radius:3px;overflow:hidden;position:relative;">
+                    <div style="height:100%;width:{{ seg.fillWidth }};background:{{ seg.fillColor }};"></div>
+                    <sc-for list="{{ seg.holidays }}" as="hb" hint-placeholder-count="0">
+                      <div title="{{ hb.title }}" style="position:absolute;top:0;bottom:0;left:{{ hb.left }};width:{{ hb.width }};min-width:3px;background:repeating-linear-gradient(135deg, rgba(70,80,92,0.75) 0 3px, rgba(70,80,92,0.35) 3px 6px);"></div>
+                    </sc-for>
+                  </div>
+                  <sc-if value="{{ seg.hasToday }}" hint-placeholder-val="{{ false }}">
+                    <div style="position:absolute;top:-14px;height:32px;left:{{ seg.todayLeft }};width:0;display:flex;flex-direction:column;align-items:center;pointer-events:none;z-index:1;">
+                      <span style="font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-primary);line-height:12px;white-space:nowrap;">Today</span>
+                      <div style="flex:1;width:2px;background:var(--text-primary);border-radius:1px;"></div>
                     </div>
-                  </sc-for>
-                  <sc-for list="{{ tlBarHolidays }}" as="hb" hint-placeholder-count="0">
-                    <div title="{{ hb.title }}" style="position:absolute;top:-2px;height:18px;left:{{ hb.left }};width:{{ hb.width }};min-width:3px;background:repeating-linear-gradient(135deg, rgba(70,80,92,0.75) 0 3px, rgba(70,80,92,0.35) 3px 6px);border-radius:2px;"></div>
-                  </sc-for>
+                  </sc-if>
                 </div>
-                <div style="position:relative;height:30px;margin-top:8px;">
-                  <sc-for list="{{ lane.segs }}" as="seg" hint-placeholder-count="6">
-                    <div title="{{ seg.title }}" style="position:absolute;top:0;left:{{ seg.left }};width:{{ seg.width }};min-width:6px;overflow:hidden;display:flex;flex-direction:column;gap:2px;padding-right:3px;box-sizing:border-box;">
-                      <span style="font-size:12px;font-weight:600;color:{{ seg.labelColor }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ seg.label }}</span>
-                      <span style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ seg.dateLabel }}</span>
-                    </div>
-                  </sc-for>
+              </sc-for>
+            </div>
+            <div style="display:flex;gap:3px;margin-top:8px;">
+              <sc-for list="{{ tlBarSegs }}" as="seg" hint-placeholder-count="6">
+                <div title="{{ seg.title }}" style="flex-grow:{{ seg.grow }};flex-basis:0;min-width:6px;overflow:hidden;display:flex;flex-direction:column;gap:2px;">
+                  <div style="display:flex;align-items:center;gap:4px;min-width:0;">
+                    <sc-if value="{{ seg.isConc }}" hint-placeholder-val="{{ false }}">
+                      <svg title="Concurrent" width="11" height="9" viewBox="0 0 11 9" fill="none" stroke="var(--water-blue)" stroke-width="2" stroke-linecap="round" style="flex-shrink:0;"><title>Concurrent: runs alongside the plan</title><path d="M1 2h7M3 7h7"></path></svg>
+                    </sc-if>
+                    <span style="font-size:12px;font-weight:600;color:{{ seg.labelColor }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ seg.label }}</span>
+                  </div>
+                  <span style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ seg.dateLabel }}</span>
                 </div>
-              </div>
-            </sc-for>
-            <sc-if value="{{ tlBarShowToday }}" hint-placeholder-val="{{ false }}">
-              <div style="position:absolute;top:0;bottom:{{ tlBarTodayBottom }};left:{{ tlBarTodayLeft }};width:0;display:flex;flex-direction:column;align-items:center;pointer-events:none;">
-                <span style="font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-primary);line-height:12px;white-space:nowrap;">Today</span>
-                <div style="flex:1;width:2px;background:var(--text-primary);border-radius:1px;"></div>
-              </div>
-            </sc-if>
+              </sc-for>
+            </div>
           </div>
           </sc-if>
         </div>
@@ -4819,7 +4820,12 @@ class Component extends DCLogic {
         const late = !LP_CALM && !done && s.end < today;
         const status = done ? 'Complete' : late ? 'Late' : fill > 0 ? 'In progress' : 'Upcoming';
         return {
-          key: s.key + '-' + i, label: s.label, grow: String(days), t0: s.start.getTime(), t1: s.end.getTime(),
+          key: s.key + '-' + i, label: s.label, grow: String(days), t0: s.start.getTime(), t1: s.end.getTime(), done, isConc: !!s.concurrent,
+          // One line, each stage sized by its length. The Today marker is drawn inside every stage that is under way,
+          // at how far through that stage today falls, so concurrent stages each show their own.
+          hasToday: !done && now >= s.start.getTime() && now <= s.end.getTime(),
+          todayLeft: (Math.max(0, Math.min(1, (now - s.start.getTime()) / Math.max(1, s.end.getTime() - s.start.getTime()))) * 100).toFixed(2) + '%',
+          holidays: s.end > s.start ? holidayBands(hol, s.start.getTime(), s.end.getTime() - s.start.getTime()).filter(h => parseFloat(h.left) < 100 && parseFloat(h.left) + parseFloat(h.width) > 0) : [],
           // Placed by its real dates, so the Today line sits where today actually is.
           left: 'min(' + ((s.start.getTime() - t0) / span * 100).toFixed(2) + '%, calc(100% - 6px))',
           width: ((s.end.getTime() - s.start.getTime()) / span * 100).toFixed(2) + '%',
@@ -4829,7 +4835,7 @@ class Component extends DCLogic {
           trackColor: done ? 'var(--water-blue)' : 'var(--neutral-300)',
           outline: !done && fill > 0 ? 'inset 0 0 0 2px ' + (late ? 'var(--status-danger)' : 'var(--water-blue)') : 'none',
           dateLabel: fmtDate(s.start),
-          title: s.label + ' · ' + fmtDate(s.start) + ' – ' + fmtDate(s.end) + ' · ' + status,
+          title: s.label + ' · ' + fmtDate(s.start) + ' – ' + fmtDate(s.end) + ' · ' + status + (s.concurrent ? ' · Concurrent' : ''),
           labelColor: done ? 'var(--text-secondary)' : late ? 'var(--status-danger)' : 'var(--text-primary)',
         };
       });
@@ -4840,6 +4846,8 @@ class Component extends DCLogic {
         if (!lane) { lane = { key: 'lane-' + lanes.length, end: 0, segs: [] }; lanes.push(lane); }
         lane.segs.push(g); lane.end = Math.max(g.t1, g.t0 + 1);
       });
+      // Today falls between stages (nothing is under way): mark the start of the next stage still to come.
+      if (now >= t0 && now <= t1 && !segs.some(g => g.hasToday)) { const nxt = segs.filter(g => !g.done && g.t0 >= now).sort((a, b) => a.t0 - b.t0)[0]; if (nxt) { nxt.hasToday = true; nxt.todayLeft = '0%'; } }
       const gSpan = Math.max(1, t1 - t0 + 86400000);
       const ganttRows = src.map((s, i) => {
         const done = !!st.stageComplete[s.key] || this.isStageDone(s.key);
@@ -4873,11 +4881,11 @@ class Component extends DCLogic {
       };
     };
     const tlSrc = !tlViewingPast
-        ? stagesComputed.map(s => ({ key: s.key, label: s.label, start: s.start, end: s.end }))
+        ? stagesComputed.map(s => ({ key: s.key, label: s.label, start: s.start, end: s.end, concurrent: !!s.concurrent }))
         : Object.keys(tlSel.snap).map(l => ({ key: (plannedStages.find(p => p.label === l) || {}).key || l, label: l, start: new Date(tlSel.snap[l].start + 'T00:00:00'), end: new Date(tlSel.snap[l].end + 'T00:00:00') })).sort((a, b) => a.start - b.start);
     const tlBar = mkBar(tlSrc, st.holidays);
     const progAlt = (st.altTimelines || []).find(a => a.id === st.progressSource);
-    const altSrc = progAlt ? progAlt.stages.map(x => ({ key: x.key, label: x.label, start: new Date(x.start + 'T00:00:00'), end: new Date(x.end + 'T00:00:00') })) : [];
+    const altSrc = progAlt ? progAlt.stages.map(x => ({ key: x.key, label: x.label, start: new Date(x.start + 'T00:00:00'), end: new Date(x.end + 'T00:00:00'), concurrent: !!x.concurrent })) : [];
     const progBar = progAlt ? mkBar(altSrc, progAlt.holidays || st.holidays) : tlBar;
     const progCompare = !!progAlt && !!st.progCompare && tlSrc.length > 0 && altSrc.length > 0;
     const cmp = (() => {
