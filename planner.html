@@ -5538,7 +5538,7 @@ class Component extends DCLogic {
           // Concurrent means the stage after this one does not wait for it.
           showConc: idx < chain.length - 1, isConc: !!s.concurrent, isManual: !!(st.calcStartOverrides || {})[s.key], noop: () => {},
           ...(() => { const amt = (Object.keys(st.calcAmounts).length ? st.calcAmounts : st.amounts)[s.key]; const single = Number(amt) === 0; return {
-            isSingle: single, showLength: !single && !(st.calcStartOverrides || {})[s.key],
+            isSingle: single, showLength: !single, // the length boxes stay with a picked start date: End = that Start + the length
           }; })(),
           onToggleManual: () => this.setState(x => { const o = { ...(x.calcStartOverrides || {}) }; if (o[s.key]) delete o[s.key]; else o[s.key] = fmtISO(s.start); return { calcStartOverrides: o }; }),
           onToggleConc: () => this.setState(x => { const o = { ...(x.calcConcurrent || x.stageConcurrent || {}) }; if (o[s.key]) delete o[s.key]; else o[s.key] = true; return { calcConcurrent: o }; }),
