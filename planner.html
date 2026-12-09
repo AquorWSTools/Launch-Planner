@@ -4320,6 +4320,10 @@ class Component extends DCLogic {
     });
     st.customStages.forEach(c => { if (!keys.includes(c.key)) calcRemoved[c.key] = true; });
     const calcConcurrent = {}; alt.stages.forEach(s => { if (s.concurrent) calcConcurrent[s.key] = true; });
+    if (!pinAll && alt.plan && alt.plan.amounts && keys.every(k => alt.plan.amounts[k] != null)) {
+      Object.keys(calcAmounts).forEach(k => delete calcAmounts[k]); Object.keys(calcUnits).forEach(k => delete calcUnits[k]); Object.keys(calcStartOverrides).forEach(k => delete calcStartOverrides[k]);
+      keys.forEach(k => { calcAmounts[k] = alt.plan.amounts[k]; calcUnits[k] = (alt.plan.units || {})[k] || 'days'; if ((alt.plan.starts || {})[k]) calcStartOverrides[k] = alt.plan.starts[k]; });
+    }
     // Editing an alternative offers it the company holidays it has not been given yet, the same way Edit Timeline does
     // for the main plan. Stage lengths above were measured on the alternative's own calendar, so the new days off push dates out.
     const offered = pinAll ? null : withTeamHolidays({ holidays: altHol, teamHolidaysSeen: alt.teamHolidaysSeen || [] });
@@ -4340,6 +4344,16 @@ class Component extends DCLogic {
       else { const root = document.scrollingElement || document.documentElement; root.scrollTo({ top: root.scrollTop + el.getBoundingClientRect().top - 96, behavior: 'smooth' }); }
     });
   };
+  // The plan behind an alternative: each stage's length (with its unit) and any pinned start. Kept with the alternative so
+  // opening its editor shows exactly what was saved. Rebuilding the plan from the saved dates alone can move dates by a day.
+  altPlanFromCalc() {
+    const st = this.state;
+    const keep = (st.calcStages || st.customStages).filter(s => !(st.calcRemoved || {})[s.key]).map(s => s.key);
+    const A = Object.keys(st.calcAmounts).length ? st.calcAmounts : st.amounts, U = Object.keys(st.calcUnits).length ? st.calcUnits : st.units;
+    const amounts = {}, units = {}, starts = {};
+    keep.forEach(k => { amounts[k] = A[k] == null ? 0 : A[k]; units[k] = U[k] || 'days'; if ((st.calcStartOverrides || {})[k]) starts[k] = st.calcStartOverrides[k]; });
+    return { amounts, units, starts };
+  }
   altStagesFromCalc() {
     const st = this.state;
     const chain = this.getCalcChain(this.computeStages());
@@ -4354,7 +4368,7 @@ class Component extends DCLogic {
     const name = (st.altEditName || '').trim();
     if (!name || !st.altEditId) return;
     const { subs, stages } = this.altStagesFromCalc();
-    const patch = { name, notes: (st.altEditNotes || '').trim(), calcSubstages: JSON.parse(JSON.stringify(subs)), holidays: st.calcHolidays || st.holidays || [], skipWeekends: st.calcSkipWeekends == null ? !!st.skipWeekends : !!st.calcSkipWeekends, teamHolidaysSeen: teamHolidayKeys(), updatedAt: new Date().toISOString(), stages };
+    const patch = { plan: this.altPlanFromCalc(), name, notes: (st.altEditNotes || '').trim(), calcSubstages: JSON.parse(JSON.stringify(subs)), holidays: st.calcHolidays || st.holidays || [], skipWeekends: st.calcSkipWeekends == null ? !!st.skipWeekends : !!st.calcSkipWeekends, teamHolidaysSeen: teamHolidayKeys(), updatedAt: new Date().toISOString(), stages };
     this.setState(x => ({ altTimelines: (x.altTimelines || []).map(a => a.id === st.altEditId ? { ...a, ...patch } : a), altEditId: null, calcExitConfirmOpen: false, calculatorOpen: false, calcHolidays: null, calcSkipWeekends: null, calcStages: null, calcSubstages: null, calcRemoved: {}, calcStartOverrides: {}, calcConcurrent: null }), () => this.persistProject());
   };
   onCalcDragArm = (key) => this.setState({ calcDragArmed: key });
@@ -4471,8 +4485,16 @@ class Component extends DCLogic {
     const st = this.state;
     const name = (st.altNameDraft || '').trim();
     if (!name) return;
+    // Started from outside the editor: load the current timeline's plan first, the same way Edit Timeline does,
+    // so the new alternative starts as an exact copy of it.
+    if (!st.calculatorOpen && !this._altSeeded) {
+      this._altSeeded = true;
+      this.setState(x => ({ ...this.calcSeed(), calcConcurrent: null, calcRemoved: {}, calcStages: x.customStages.map(c => ({ ...c })), calcSubstages: JSON.parse(JSON.stringify(x.substages || {})), calcHolidays: null, calcSkipWeekends: null }), this.onAltNameConfirm);
+      return;
+    }
+    this._altSeeded = false;
     const { subs, stages } = this.altStagesFromCalc();
-    const alt = { id: 'alt_' + Date.now().toString(36), name, notes: (st.altNotesDraft || '').trim(), calcSubstages: JSON.parse(JSON.stringify(subs)), holidays: st.calcHolidays || st.holidays || [], skipWeekends: st.calcSkipWeekends == null ? !!st.skipWeekends : !!st.calcSkipWeekends, teamHolidaysSeen: st.calcHolidays ? teamHolidayKeys() : (st.teamHolidaysSeen || []), createdAt: new Date().toISOString(), stages };
+    const alt = { plan: this.altPlanFromCalc(), id: 'alt_' + Date.now().toString(36), name, notes: (st.altNotesDraft || '').trim(), calcSubstages: JSON.parse(JSON.stringify(subs)), holidays: st.calcHolidays || st.holidays || [], skipWeekends: st.calcSkipWeekends == null ? !!st.skipWeekends : !!st.calcSkipWeekends, teamHolidaysSeen: st.calcHolidays ? teamHolidayKeys() : (st.teamHolidaysSeen || []), createdAt: new Date().toISOString(), stages };
     this.setState(x => ({ altTimelines: [...(x.altTimelines || []), alt], altEditId: null, altNameOpen: false, altNameDraft: '', altNotesDraft: '', calcExitConfirmOpen: false, calculatorOpen: false, calcStages: null, calcSubstages: null, calcRemoved: {}, calcStartOverrides: {}, calcConcurrent: null }), () => { this.persistProject(); if (st.altNewOutside && !st.calculatorOpen) this.onEditAlt(alt.id); });
   };
   onAltOfficialCancel = () => this.setState({ altOfficialId: null });
