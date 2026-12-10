@@ -1518,21 +1518,25 @@
               </div>
               <sc-if value="{{ row.showLength }}" hint-placeholder-val="{{ true }}">
               <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-                <input type="number" min="1" value="{{ row.amount }}" onChange="{{ row.onAmountChange }}" style="width:60px;box-sizing:border-box;font-family:var(--font-body);font-size:13px;padding:8px 10px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);outline:none;">
+                <input type="number" min="1" aria-label="Length" value="{{ row.amount }}" onChange="{{ row.onAmountChange }}" style="width:60px;box-sizing:border-box;font-family:var(--font-body);font-size:13px;padding:8px 10px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);outline:none;">
                 <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Select" options="{{ unitOptions }}" value="{{ row.unit }}" onChange="{{ row.onUnitChange }}" hint-size="90px,40px"></x-import>
               </div>
               </sc-if>
               <sc-if value="{{ row.isSingle }}" hint-placeholder-val="{{ false }}">
                 <div style="font-size:13px;color:var(--text-secondary);">1 day. The start and end are the same date.</div>
               </sc-if>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <div role="group" aria-label="Which date to set first" style="display:inline-flex;align-self:flex-start;border:1px solid var(--neutral-300);border-radius:var(--radius-sm);overflow:hidden;">
+                <button type="button" aria-pressed="{{ row.fromStartPressed }}" onClick="{{ row.onSetFromStart }}" title="Pick the start date first. The end is worked out from the length, or you can pick it." style="border:none;padding:6px 12px;font-size:13px;font-weight:600;font-family:var(--font-body);cursor:pointer;background:{{ row.fromStartBg }};color:{{ row.fromStartColor }};">Set From Start</button>
+                <button type="button" aria-pressed="{{ row.fromEndPressed }}" onClick="{{ row.onSetFromEnd }}" title="Pick the end date first. The start is worked out from the length, or you can pick it." style="border:none;border-left:1px solid var(--neutral-300);padding:6px 12px;font-size:13px;font-weight:600;font-family:var(--font-body);cursor:pointer;background:{{ row.fromEndBg }};color:{{ row.fromEndColor }};">Set From End</button>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;flex-direction:{{ row.dateDir }};">
                 <label style="flex:1;min-width:130px;display:flex;flex-direction:column;gap:4px;">
-                  <span style="font-size:12px;color:var(--text-secondary);">Start</span>
-                  <input type="date" value="{{ row.startValue }}" onChange="{{ row.onStartChange }}" style="box-sizing:border-box;font-family:var(--font-body);font-size:13px;padding:8px 10px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);outline:none;">
+                  <span style="font-size:12px;color:var(--text-secondary);">{{ row.startLabel }}</span>
+                  <input type="date" aria-label="Start" value="{{ row.startValue }}" onChange="{{ row.onStartChange }}" style="box-sizing:border-box;font-family:var(--font-body);font-size:13px;padding:8px 10px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);outline:none;">
                 </label>
                 <label style="flex:1;min-width:130px;display:flex;flex-direction:column;gap:4px;">
-                  <span style="font-size:12px;color:var(--text-secondary);">End</span>
-                  <input type="date" value="{{ row.endValue }}" onChange="{{ row.onEndChange }}" style="box-sizing:border-box;font-family:var(--font-body);font-size:13px;padding:8px 10px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);outline:none;">
+                  <span style="font-size:12px;color:var(--text-secondary);">{{ row.endLabel }}</span>
+                  <input type="date" aria-label="End" value="{{ row.endValue }}" onChange="{{ row.onEndChange }}" style="box-sizing:border-box;font-family:var(--font-body);font-size:13px;padding:8px 10px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);outline:none;">
                 </label>
               </div>
               <div style="display:flex;gap:20px;flex-wrap:wrap;">
@@ -2635,7 +2639,7 @@ class Component extends DCLogic {
     calculatorOpen: false,
     calcAmounts: {},
     calcUnits: {},
-    calcStartOverrides: {},
+    calcStartOverrides: {}, calcEndExact: {}, calcBackward: {},
     stageConcurrent: {},
     calcConcurrent: null,
     calcRemoved: {},
@@ -3059,7 +3063,10 @@ class Component extends DCLogic {
   }
   mainCal(st = this.state) { return makeCal(st.holidays, st.skipWeekends); }
   calcCal(st = this.state) { return makeCal(st.calcHolidays || st.holidays, st.calcSkipWeekends == null ? st.skipWeekends : st.calcSkipWeekends); }
-  buildChain(amounts, units, overrides, mode, projectStartStr, stageDefs, subs = this.state.substages, cal = this.mainCal(), conc = this.state.stageConcurrent || {}) {
+  buildChain(amounts, units, overrides, mode, projectStartStr, stageDefs, subs = this.state.substages, cal = this.mainCal(), conc = this.state.stageConcurrent || {}, pins = null) {
+    // pins (the Edit Timeline draft only): dates a person picked are kept exactly, even on a weekend or holiday.
+    //   pins.ends[key]  = a picked end date.  pins.back[key] = the stage is worked backwards from its end date.
+    const dOf = (iso) => new Date(iso + 'T00:00:00');
     // A concurrent stage runs alongside the plan: the stage after it does not wait for it to finish.
     let cursor = new Date(projectStartStr + 'T00:00:00');
     return stageDefs.map(def => {
@@ -3073,12 +3080,15 @@ class Component extends DCLogic {
       if (mode === 'end' && override) {
         end = new Date(override + 'T00:00:00');
         start = workSub(end, days, cal);
+      } else if (mode === 'start' && pins && pins.back[def.key] && pins.ends[def.key]) {
+        end = dOf(pins.ends[def.key]);
+        start = override && dOf(override) <= end ? dOf(override) : workSub(end, days, cal);
       } else if (mode === 'start' && override) {
-        start = nextWorkDay(new Date(override + 'T00:00:00'), cal);
-        end = workAdd(start, days, cal);
+        start = pins ? dOf(override) : nextWorkDay(dOf(override), cal);
+        end = pins && pins.ends[def.key] && dOf(pins.ends[def.key]) >= start ? dOf(pins.ends[def.key]) : workAdd(start, days, cal);
       } else {
         start = nextWorkDay(new Date(cursor), cal);
-        end = workAdd(start, days, cal);
+        end = pins && pins.ends[def.key] && dOf(pins.ends[def.key]) >= start ? dOf(pins.ends[def.key]) : workAdd(start, days, cal);
       }
       if (!conc[def.key]) cursor = end;
       return { ...def, amount, unit, start, end, extendedBySubs: subDays > ownDays, ownDays, subDays, concurrent: !!conc[def.key] };
@@ -4293,11 +4303,12 @@ class Component extends DCLogic {
     const j = (x) => JSON.stringify(x || {});
     const pick = (obj, keys) => { const o = {}; keys.forEach(k => { if (obj && obj[k] !== undefined) o[k] = obj[k]; }); return o; };
     const keys = st.customStages.map(s => s.key);
-    const seed = this._calcSeed || { calcAmounts: st.amounts, calcUnits: st.units, calcStartOverrides: {} };
+    const seed = this._calcSeed || { calcAmounts: st.amounts, calcUnits: st.units, calcStartOverrides: {}, calcEndExact: {}, calcBackward: {} };
     const filled = (o) => { const r = {}; Object.keys(o || {}).sort().forEach(k => { if (o[k]) r[k] = o[k]; }); return r; };
     if (j(pick({ ...st.amounts, ...st.calcAmounts }, keys)) !== j(pick(seed.calcAmounts, keys))) return true;
     if (j(pick({ ...st.units, ...st.calcUnits }, keys)) !== j(pick(seed.calcUnits, keys))) return true;
     if (j(filled(st.calcStartOverrides)) !== j(filled(seed.calcStartOverrides))) return true;
+    if (j(filled(st.calcEndExact)) !== j(filled(seed.calcEndExact)) || j(filled(st.calcBackward)) !== j(filled(seed.calcBackward))) return true;
     if (st.calcConcurrent && !st.altEditId && j(filled(st.calcConcurrent)) !== j(filled(st.stageConcurrent))) return true;
     if (Object.keys(st.calcRemoved || {}).some(k => st.calcRemoved[k])) return true;
     if (st.calcStages && j(st.calcStages.map(s => [s.key, s.label])) !== j(st.customStages.map(s => [s.key, s.label]))) return true;
@@ -4322,13 +4333,13 @@ class Component extends DCLogic {
   onCancelEditHoliday = () => this.setState({ holidayEditId: null, holidayDraftDate: '', holidayDraftEnd: '', holidayDraftName: '' });
   onRemoveHoliday = (id) => this.setState(st => ({ ...(st.holidayEditId === id ? { holidayEditId: null, holidayDraftDate: '', holidayDraftEnd: '', holidayDraftName: '' } : {}), calcHolidays: (st.calcHolidays || st.holidays || []).filter(x => (x.date + (x.end ? '_' + x.end : '')) !== id) }));
   onCloseCalculator = () => { if (this.isCalcDirty()) this.setState({ calcExitConfirmOpen: true }); else this.setState({ calculatorOpen: false, altEditId: null, calcOwners: null, ownerDrafts: {} }); };
-  altEditSnap() { const st = this.state; return JSON.stringify([st.calcAmounts, st.calcUnits, st.calcStartOverrides, st.calcConcurrent, st.calcRemoved, st.calcStages, st.calcSubstages, st.calcHolidays, st.calcSkipWeekends, st.altEditName, st.altEditNotes]); }
+  altEditSnap() { const st = this.state; return JSON.stringify([st.calcAmounts, st.calcUnits, st.calcStartOverrides, st.calcEndExact, st.calcBackward, st.calcConcurrent, st.calcRemoved, st.calcStages, st.calcSubstages, st.calcHolidays, st.calcSkipWeekends, st.altEditName, st.altEditNotes]); }
   altCalcState(alt, pinAll = true) {
     const st = this.state;
     let cursor = pinAll ? null : new Date(fmtISO(this.computeStages()[0].start) + 'T00:00:00');
     const keys = alt.stages.map(s => s.key);
     const calcStages = alt.stages.map(s => { const ex = st.customStages.find(c => c.key === s.key); return ex ? { ...ex, label: s.label } : { key: s.key, label: s.label }; });
-    const calcAmounts = {}, calcUnits = {}, calcStartOverrides = {}, calcRemoved = {};
+    const calcAmounts = {}, calcUnits = {}, calcStartOverrides = {}, calcRemoved = {}, calcEndExact = {}, calcBackward = {};
     const altHol = alt.holidays || st.holidays || [], altSkip = alt.skipWeekends == null ? !!st.skipWeekends : !!alt.skipWeekends;
     const altCal = makeCal(altHol, altSkip);
     alt.stages.forEach(s => {
@@ -4341,12 +4352,12 @@ class Component extends DCLogic {
     const calcConcurrent = {}; alt.stages.forEach(s => { if (s.concurrent) calcConcurrent[s.key] = true; });
     if (!pinAll && alt.plan && alt.plan.amounts && keys.every(k => alt.plan.amounts[k] != null)) {
       Object.keys(calcAmounts).forEach(k => delete calcAmounts[k]); Object.keys(calcUnits).forEach(k => delete calcUnits[k]); Object.keys(calcStartOverrides).forEach(k => delete calcStartOverrides[k]);
-      keys.forEach(k => { calcAmounts[k] = alt.plan.amounts[k]; calcUnits[k] = (alt.plan.units || {})[k] || 'days'; if ((alt.plan.starts || {})[k]) calcStartOverrides[k] = alt.plan.starts[k]; });
+      keys.forEach(k => { calcAmounts[k] = alt.plan.amounts[k]; calcUnits[k] = (alt.plan.units || {})[k] || 'days'; if ((alt.plan.starts || {})[k]) calcStartOverrides[k] = alt.plan.starts[k]; if ((alt.plan.ends || {})[k]) calcEndExact[k] = alt.plan.ends[k]; if ((alt.plan.back || {})[k]) calcBackward[k] = true; });
     }
     // Editing an alternative offers it the company holidays it has not been given yet, the same way Edit Timeline does
     // for the main plan. Stage lengths above were measured on the alternative's own calendar, so the new days off push dates out.
     const offered = pinAll ? null : withTeamHolidays({ holidays: altHol, teamHolidaysSeen: alt.teamHolidaysSeen || [] });
-    return { calcStages, calcAmounts, calcUnits, calcStartOverrides, calcRemoved, calcConcurrent, calcHolidays: offered || altHol, calcSkipWeekends: altSkip,
+    return { calcStages, calcAmounts, calcUnits, calcStartOverrides, calcEndExact, calcBackward, calcRemoved, calcConcurrent, calcHolidays: offered || altHol, calcSkipWeekends: altSkip,
       calcSubstages: alt.calcSubstages ? JSON.parse(JSON.stringify(alt.calcSubstages)) : JSON.parse(JSON.stringify(st.substages || {})) };
   }
   onEditAlt = (id) => {
@@ -4369,9 +4380,9 @@ class Component extends DCLogic {
     const st = this.state;
     const keep = (st.calcStages || st.customStages).filter(s => !(st.calcRemoved || {})[s.key]).map(s => s.key);
     const A = Object.keys(st.calcAmounts).length ? st.calcAmounts : st.amounts, U = Object.keys(st.calcUnits).length ? st.calcUnits : st.units;
-    const amounts = {}, units = {}, starts = {};
-    keep.forEach(k => { amounts[k] = A[k] == null ? 0 : A[k]; units[k] = U[k] || 'days'; if ((st.calcStartOverrides || {})[k]) starts[k] = st.calcStartOverrides[k]; });
-    return { amounts, units, starts };
+    const amounts = {}, units = {}, starts = {}, ends = {}, back = {};
+    keep.forEach(k => { amounts[k] = A[k] == null ? 0 : A[k]; units[k] = U[k] || 'days'; if ((st.calcStartOverrides || {})[k]) starts[k] = st.calcStartOverrides[k]; if ((st.calcEndExact || {})[k]) ends[k] = st.calcEndExact[k]; if ((st.calcBackward || {})[k]) back[k] = true; });
+    return { amounts, units, starts, ends, back };
   }
   // One saved version of an alternative: everything needed to show it again or put it back.
   altSnapshot(a) {
@@ -4410,7 +4421,7 @@ class Component extends DCLogic {
       if (sig(a.stages) === sig(stages)) return { ...a, ...patch };
       return { ...a, ...patch, versions: [...(a.versions || []), this.altSnapshot(a)].slice(-25) };
     };
-    this.setState(x => ({ altTimelines: (x.altTimelines || []).map(a => a.id === st.altEditId ? withVersion(a) : a), altVersionIdx: { ...(x.altVersionIdx || {}), [st.altEditId]: null }, altEditId: null, calcExitConfirmOpen: false, calculatorOpen: false, calcHolidays: null, calcSkipWeekends: null, calcStages: null, calcSubstages: null, calcRemoved: {}, calcStartOverrides: {}, calcConcurrent: null }), () => this.persistProject());
+    this.setState(x => ({ altTimelines: (x.altTimelines || []).map(a => a.id === st.altEditId ? withVersion(a) : a), altVersionIdx: { ...(x.altVersionIdx || {}), [st.altEditId]: null }, altEditId: null, calcExitConfirmOpen: false, calculatorOpen: false, calcHolidays: null, calcSkipWeekends: null, calcStages: null, calcSubstages: null, calcRemoved: {}, calcStartOverrides: {}, calcEndExact: {}, calcBackward: {}, calcConcurrent: null }), () => this.persistProject());
   };
   onCalcDragArm = (key) => this.setState({ calcDragArmed: key });
   onCalcDragStart = (key, e) => { if (e && e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', key); } catch (err) {} } this.setState({ calcDragKey: key }); };
@@ -4436,7 +4447,7 @@ class Component extends DCLogic {
     this.onCloseCalculator();
   };
   onCalcExitKeepEditing = () => this.setState({ calcExitConfirmOpen: false });
-  onCalcExitDiscard = () => this.setState({ calcOwners: null, ownerDrafts: {}, altEditId: null, calcHolidays: null, calcSkipWeekends: null, calcExitConfirmOpen: false, calculatorOpen: false, calcStages: null, calcSubstages: null, calcRemoved: {}, calcStartOverrides: {}, calcConcurrent: null });
+  onCalcExitDiscard = () => this.setState({ calcOwners: null, ownerDrafts: {}, altEditId: null, calcHolidays: null, calcSkipWeekends: null, calcExitConfirmOpen: false, calculatorOpen: false, calcStages: null, calcSubstages: null, calcRemoved: {}, calcStartOverrides: {}, calcEndExact: {}, calcBackward: {}, calcConcurrent: null });
   onResetCalculator = () => { const ea = this.state.altEditId && (this.state.altTimelines || []).find(a => a.id === this.state.altEditId); if (ea) return this.setState({ ...this.altCalcState(ea, false), altEditName: ea.name, altEditNotes: ea.notes || '' }); this.setState(st => ({ calcHolidays: withTeamHolidays(st), calcSkipWeekends: null, ...(this._calcSeed = this.calcSeed()), calcConcurrent: null, calcOwners: { ...(st.stageOwners || {}) }, ownerDrafts: {}, calcRemoved: {}, calcStages: st.customStages.map(s => ({ ...s })), calcSubstages: JSON.parse(JSON.stringify(st.substages || {})) })); };
   onCalcAmountChange = (key, val) => { const n = Math.max(1, parseInt(val, 10) || 1); this.setState(st => ({ calcAmounts: { ...st.calcAmounts, [key]: n } })); };
   onCalcUnitChange = (key, val) => this.setState(st => ({ calcUnits: { ...st.calcUnits, [key]: val } }));
@@ -4450,16 +4461,19 @@ class Component extends DCLogic {
   calcSeed() {
     const st = this.state; const cal = this.mainCal();
     const planned = this.computeStages(false);
-    const calcAmounts = { ...st.amounts }, calcUnits = { ...st.units }, calcStartOverrides = {};
+    const calcAmounts = { ...st.amounts }, calcUnits = { ...st.units }, calcStartOverrides = {}, calcEndExact = {}, calcBackward = {};
     planned.forEach((s, i) => {
       const ov = st.stageDateOverrides[s.key];
       if (!ov) return;
       const days = Math.max(0, workDiff(s.end, s.start, cal));
+      // A saved end date that the length alone would not land on (it sits on a day off) is kept as picked.
+      if (ov.backward || fmtISO(workAdd(s.start, days, cal)) !== fmtISO(s.end)) calcEndExact[s.key] = fmtISO(s.end);
+      if (ov.backward) { calcBackward[s.key] = true; calcStartOverrides[s.key] = fmtISO(s.start); }
       const need = Math.max(unitDays(st.amounts[s.key], st.units[s.key], cal), subDaysFor(st.substages, s.key, cal));
       if (days !== need) { calcAmounts[s.key] = days; calcUnits[s.key] = 'days'; }
       const pv = prevSeqStage(planned, i); if (i > 0 && (ov.pinned || fmtISO(s.start) !== fmtISO(pv ? nextWorkDay(pv.end, cal) : planned[0].start))) calcStartOverrides[s.key] = fmtISO(s.start);
     });
-    return { calcAmounts, calcUnits, calcStartOverrides };
+    return { calcAmounts, calcUnits, calcStartOverrides, calcEndExact, calcBackward };
   }
   getCalcChain(stagesComputed, withActuals = true) {
     const st = this.state;
@@ -4467,8 +4481,8 @@ class Component extends DCLogic {
     const calcUnits = Object.keys(st.calcUnits).length ? st.calcUnits : st.units;
     const anchorStart = fmtISO(this.computeStages(false)[0].start);
     const defs = (st.calcStages || st.customStages).filter(s => !(st.calcRemoved || {})[s.key]);
-    const planned = this.buildChain(calcAmounts, calcUnits, st.calcStartOverrides, 'start', anchorStart, defs, st.calcSubstages || st.substages, this.calcCal(), st.calcConcurrent || st.stageConcurrent || {})
-      .map(s => (st.calcStartOverrides || {})[s.key] ? { ...s, pinnedStart: true } : s);
+    const planned = this.buildChain(calcAmounts, calcUnits, st.calcStartOverrides, 'start', anchorStart, defs, st.calcSubstages || st.substages, this.calcCal(), st.calcConcurrent || st.stageConcurrent || {}, { ends: st.calcEndExact || {}, back: st.calcBackward || {} })
+      .map(s => (st.calcStartOverrides || {})[s.key] || (st.calcBackward || {})[s.key] ? { ...s, pinnedStart: true } : s);
     if (!withActuals) return planned;
     return this.applyActuals(planned).map((s, i) => ({ ...s, amount: planned[i].amount, unit: planned[i].unit }));
   }
@@ -4483,7 +4497,7 @@ class Component extends DCLogic {
     const removeKeys = Object.keys(st.calcRemoved || {}).filter(k => st.calcRemoved[k] && st.customStages.some(s => s.key === k));
     const newDateOverrides = { ...st.stageDateOverrides };
     removeKeys.forEach(k => { delete newDateOverrides[k]; delete newAmounts[k]; delete newUnits[k]; });
-    this.getCalcChain(oldStages, false).forEach(s => { newDateOverrides[s.key] = { start: fmtISO(s.start), end: fmtISO(s.end), durationDays: diffDays(s.end, s.start), fromCalc: true, ...(s.pinnedStart ? { pinned: true } : {}) }; });
+    this.getCalcChain(oldStages, false).forEach(s => { newDateOverrides[s.key] = { start: fmtISO(s.start), end: fmtISO(s.end), durationDays: diffDays(s.end, s.start), fromCalc: true, ...(s.pinnedStart ? { pinned: true } : {}), ...((st.calcBackward || {})[s.key] ? { backward: true } : {}) }; });
     const diffs = [];
     newStages.forEach(s => {
       const old = oldStages.find(o => o.key === s.key);
@@ -4536,7 +4550,7 @@ class Component extends DCLogic {
     this._altSeeded = false;
     const { subs, stages } = this.altStagesFromCalc();
     const alt = { plan: this.altPlanFromCalc(), id: 'alt_' + Date.now().toString(36), name, notes: (st.altNotesDraft || '').trim(), calcSubstages: JSON.parse(JSON.stringify(subs)), holidays: st.calcHolidays || st.holidays || [], skipWeekends: st.calcSkipWeekends == null ? !!st.skipWeekends : !!st.calcSkipWeekends, teamHolidaysSeen: st.calcHolidays ? teamHolidayKeys() : (st.teamHolidaysSeen || []), createdAt: new Date().toISOString(), stages };
-    this.setState(x => ({ altTimelines: [...(x.altTimelines || []), alt], altEditId: null, altNameOpen: false, altNameDraft: '', altNotesDraft: '', calcExitConfirmOpen: false, calculatorOpen: false, calcStages: null, calcSubstages: null, calcRemoved: {}, calcStartOverrides: {}, calcConcurrent: null }), () => { this.persistProject(); if (st.altNewOutside && !st.calculatorOpen) this.onEditAlt(alt.id); });
+    this.setState(x => ({ altTimelines: [...(x.altTimelines || []), alt], altEditId: null, altNameOpen: false, altNameDraft: '', altNotesDraft: '', calcExitConfirmOpen: false, calculatorOpen: false, calcStages: null, calcSubstages: null, calcRemoved: {}, calcStartOverrides: {}, calcEndExact: {}, calcBackward: {}, calcConcurrent: null }), () => { this.persistProject(); if (st.altNewOutside && !st.calculatorOpen) this.onEditAlt(alt.id); });
   };
   onAltOfficialCancel = () => this.setState({ altOfficialId: null });
   onAltOfficialConfirm = () => {
@@ -5641,24 +5655,48 @@ class Component extends DCLogic {
           key: s.key, label: s.label, startValue: fmtISO(s.start), endValue: fmtISO(s.end),
           // Two on/off options at the bottom of the card. Manual Date Input keeps the stage on its dates (a set start);
           // Concurrent means the stage after this one does not wait for it.
-          showConc: idx < chain.length - 1, isConc: !!s.concurrent, isManual: !!(st.calcStartOverrides || {})[s.key], noop: () => {},
-          ...(() => { const amt = (Object.keys(st.calcAmounts).length ? st.calcAmounts : st.amounts)[s.key]; const single = Number(amt) === 0; return {
-            isSingle: single, showLength: !single, // the length boxes stay with a picked start date: End = that Start + the length
-          }; })(),
-          onToggleManual: () => this.setState(x => { const o = { ...(x.calcStartOverrides || {}) }; if (o[s.key]) delete o[s.key]; else o[s.key] = fmtISO(s.start); return { calcStartOverrides: o }; }),
+          showConc: idx < chain.length - 1, isConc: !!s.concurrent, isManual: !!(st.calcStartOverrides || {})[s.key] || !!(st.calcBackward || {})[s.key], isBack: !!(st.calcBackward || {})[s.key], noop: () => {},
+          isSingle: fmtISO(s.start) === fmtISO(s.end), showLength: true,
+          dateDir: (st.calcBackward || {})[s.key] ? 'row-reverse' : 'row', startLabel: 'Start', endLabel: 'End',
+          onToggleManual: () => this.setState(x => { const o = { ...(x.calcStartOverrides || {}) }, e = { ...(x.calcEndExact || {}) }, b = { ...(x.calcBackward || {}) };
+            if (o[s.key] || b[s.key]) { delete o[s.key]; delete e[s.key]; delete b[s.key]; } else o[s.key] = fmtISO(s.start);
+            return { calcStartOverrides: o, calcEndExact: e, calcBackward: b }; }),
+          // Work Backwards: the end date is the fixed point. Start = End minus the length, or pick the start by hand.
+          ...(() => { const b = !!(st.calcBackward || {})[s.key]; const on = { bg: 'var(--water-blue)', c: '#fff' }, off = { bg: 'var(--surface-page)', c: 'var(--text-primary)' };
+            return { fromStartPressed: b ? 'false' : 'true', fromEndPressed: b ? 'true' : 'false', fromStartBg: (b ? off : on).bg, fromStartColor: (b ? off : on).c, fromEndBg: (b ? on : off).bg, fromEndColor: (b ? on : off).c,
+              onSetFromStart: () => { if (b) this.setState(x => { const m = { ...(x.calcBackward || {}) }; delete m[s.key]; return { calcBackward: m, calcStartOverrides: { ...(x.calcStartOverrides || {}), [s.key]: fmtISO(s.start) }, calcEndExact: { ...(x.calcEndExact || {}), [s.key]: fmtISO(s.end) } }; }); },
+              onSetFromEnd: () => { if (!b) this.setState(x => ({ calcBackward: { ...(x.calcBackward || {}), [s.key]: true }, calcStartOverrides: { ...(x.calcStartOverrides || {}), [s.key]: fmtISO(s.start) }, calcEndExact: { ...(x.calcEndExact || {}), [s.key]: fmtISO(s.end) } })); },
+            }; })(),
+          onToggleBack: () => this.setState(x => { const o = { ...(x.calcStartOverrides || {}) }, e = { ...(x.calcEndExact || {}) }, b = { ...(x.calcBackward || {}) };
+            if (b[s.key]) delete b[s.key]; else b[s.key] = true;
+            o[s.key] = fmtISO(s.start); e[s.key] = fmtISO(s.end); // nothing moves when the option is switched
+            return { calcStartOverrides: o, calcEndExact: e, calcBackward: b }; }),
           onToggleConc: () => this.setState(x => { const o = { ...(x.calcConcurrent || x.stageConcurrent || {}) }; if (o[s.key]) delete o[s.key]; else o[s.key] = true; return { calcConcurrent: o }; }),
           ...(() => { const pk = this.ownerPicker(s.key); return { showOwner: !st.altEditId, ownerText: pk.text, ...this.ownerFeedbackAs('owner', pk.text), ownerOnChange: pk.onChange, ownerOnBlur: pk.onBlur, ownerOnKeyDown: pk.onKeyDown }; })(),
           amount: String(s.amount), unit: s.unit,
-          // With Manual Date Input on, Start and End are set independently: moving the start leaves the end where it is.
-          onStartChange: (e) => {
-            const v = e.target.value;
-            if (!v || !(st.calcStartOverrides || {})[s.key]) return this.onCalcStartChange(s.key, v);
-            const days = Math.max(0, workDiff(s.end, nextWorkDay(new Date(v + 'T00:00:00'), calcCal), calcCal));
-            this.setState(x => ({ calcStartOverrides: { ...(x.calcStartOverrides || {}), [s.key]: v }, calcAmounts: { ...x.calcAmounts, [s.key]: days }, calcUnits: { ...x.calcUnits, [s.key]: 'days' } }));
-          },
-          onEndChange: (e) => this.onCalcEndChange(s.key, s.start, e.target.value),
-          onAmountChange: (e) => this.onCalcAmountChange(s.key, e.target.value),
-          onUnitChange: (e) => this.onCalcUnitChange(s.key, e.target.value),
+          // Forwards (the default): pick the Start first; End = Start + the length, or pick the End by hand.
+          // Work Backwards: pick the End first; Start = End minus the length, or pick the Start by hand.
+          // A picked date is kept exactly as picked, even on a weekend or holiday.
+          ...(() => {
+            const k = s.key, back = !!(st.calcBackward || {})[k];
+            const drop = (m, key) => { const o = { ...(m || {}) }; delete o[key]; return o; };
+            const span = (a, b) => Math.max(0, workDiff(new Date(b + 'T00:00:00'), new Date(a + 'T00:00:00'), calcCal));
+            const pickAnchor = (v) => { if (!v) return; this.setState(x => back
+              ? { calcEndExact: { ...(x.calcEndExact || {}), [k]: v }, calcStartOverrides: drop(x.calcStartOverrides, k) }
+              : { calcStartOverrides: { ...(x.calcStartOverrides || {}), [k]: v }, calcEndExact: drop(x.calcEndExact, k) }); };
+            const pickOther = (v) => { if (!v) return; this.setState(x => {
+              if (back) { const end = fmtISO(s.end), sv = v > end ? end : v; return { calcStartOverrides: { ...(x.calcStartOverrides || {}), [k]: sv }, calcAmounts: { ...x.calcAmounts, [k]: span(sv, end) }, calcUnits: { ...x.calcUnits, [k]: 'days' } }; }
+              const start = fmtISO(s.start), ev = v < start ? start : v;
+              return { calcEndExact: { ...(x.calcEndExact || {}), [k]: ev }, calcAmounts: { ...x.calcAmounts, [k]: span(start, ev) }, calcUnits: { ...x.calcUnits, [k]: 'days' } }; }); };
+            // Typing a length recalculates the other date from the anchor, so a hand-picked one is let go.
+            const unpinOther = (x) => back ? { calcStartOverrides: drop(x.calcStartOverrides, k) } : { calcEndExact: drop(x.calcEndExact, k) };
+            return {
+              onStartChange: (e) => back ? pickOther(e.target.value) : pickAnchor(e.target.value),
+              onEndChange: (e) => back ? pickAnchor(e.target.value) : pickOther(e.target.value),
+              onAmountChange: (e) => { const n = Math.max(1, parseInt(e.target.value, 10) || 1); this.setState(x => ({ calcAmounts: { ...x.calcAmounts, [k]: n }, ...unpinOther(x) })); },
+              onUnitChange: (e) => { const v = e.target.value; this.setState(x => ({ calcUnits: { ...x.calcUnits, [k]: v }, ...unpinOther(x) })); },
+            };
+          })(),
         }));
       })(),
       onToggleTimelineMenu: this.onToggleTimelineMenu,
