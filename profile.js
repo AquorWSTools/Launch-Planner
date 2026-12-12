@@ -343,6 +343,19 @@
     setTimeout(function () { msg.focus(); }, 0);
   };
 
+  // Dropdowns: one look everywhere. The browser's own arrow sits tight against the edge, so it is replaced by a
+  // drawn chevron set in from the right. A select marked data-noarrow (used while a picture is exported) is left plain.
+  (function () {
+    var chev = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%239AA0A6' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.75 6 6.25l4.5-4.5'/%3E%3C/svg%3E\")";
+    var css = document.createElement('style');
+    css.textContent = 'select:not([data-noarrow]){-webkit-appearance:none !important;-moz-appearance:none !important;appearance:none !important;'
+      + 'background-image:' + chev + ' !important;background-repeat:no-repeat !important;background-position:right 14px center !important;background-size:12px 8px !important;'
+      + 'padding-right:38px !important;border-radius:var(--radius-md);text-overflow:ellipsis;}'
+      + 'select:not([data-noarrow]):focus-visible{outline:none;border-color:var(--water-blue) !important;box-shadow:var(--focus-ring);}'
+      + 'select:not([data-noarrow]):disabled{opacity:0.6;cursor:not-allowed;}';
+    document.head.appendChild(css);
+  })();
+
   // Three-dot export menus (<details class="lp-more">): same look everywhere, closed again after a choice
   // or a click elsewhere.
   (function () {

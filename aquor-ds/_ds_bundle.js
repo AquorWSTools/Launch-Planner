@@ -681,17 +681,7 @@ function Select({
   }, options.map(o => /*#__PURE__*/React.createElement("option", {
     key: o.value,
     value: o.value
-  }, o.label))), /*#__PURE__*/React.createElement("span", {
-    style: {
-      position: 'absolute',
-      right: 16,
-      top: '50%',
-      transform: 'translateY(-50%)',
-      pointerEvents: 'none',
-      color: 'var(--text-secondary)',
-      fontSize: 12
-    }
-  }, "\u25BE")));
+  }, o.label)))));
 }
 Object.assign(__ds_scope, { Select });
 })(); } catch (e) { __ds_ns.__errors.push({ path: "components/forms/Select.jsx", error: String((e && e.message) || e) }); }

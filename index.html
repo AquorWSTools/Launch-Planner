@@ -1362,9 +1362,9 @@ class Component extends DCLogic {
         if (sc) sc.style.overflow = 'visible';
         // The last-column picker is a control on screen; in the picture it reads as a plain column heading.
         const pick = el.querySelector('select'); const pickPrev = pick ? pick.getAttribute('style') : null;
-        if (pick) { pick.style.border = 'none'; pick.style.background = 'transparent'; pick.style.appearance = 'none'; pick.style.webkitAppearance = 'none'; pick.style.padding = '0 4px'; pick.style.color = 'var(--text-secondary)'; }
+        if (pick) { pick.setAttribute('data-noarrow', '1'); pick.style.border = 'none'; pick.style.background = 'transparent'; pick.style.appearance = 'none'; pick.style.webkitAppearance = 'none'; pick.style.padding = '0 4px'; pick.style.color = 'var(--text-secondary)'; }
         await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-        let url; try { url = await this.visPng(el); } finally { if (pick && pickPrev != null) pick.setAttribute('style', pickPrev); }
+        let url; try { url = await this.visPng(el); } finally { if (pick) pick.removeAttribute('data-noarrow'); if (pick && pickPrev != null) pick.setAttribute('style', pickPrev); }
         const href = URL.createObjectURL(await (await fetch(url)).blob());
         const t = new Date(); const stamp = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
         const a = document.createElement('a'); a.href = href; a.download = 'Visual Overview ' + stamp + '.png'; document.body.appendChild(a); a.click(); a.remove();
