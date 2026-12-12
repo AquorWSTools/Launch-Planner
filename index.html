@@ -226,7 +226,7 @@
                     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;min-width:0;"><strong style="font-weight:700;">{{ hd.name }}</strong><span>{{ hd.label }}</span></div>
                     <div style="display:flex;gap:14px;">
                       <button onClick="{{ hd.onEdit }}" style="background:none;border:none;padding:0;font-size:13px;font-weight:600;font-family:var(--font-body);color:var(--text-link);cursor:pointer;">Edit</button>
-                      <button onClick="{{ hd.onRemove }}" style="background:none;border:none;padding:0;font-size:13px;font-weight:600;font-family:var(--font-body);color:var(--status-danger);cursor:pointer;">Delete</button>
+                      <button type="button" onClick="{{ hd.onRemove }}" title="Delete holiday" aria-label="Delete holiday" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:none;border:none;border-radius:var(--radius-sm);padding:0;color:var(--status-danger);cursor:pointer;" style-hover="background:#fdecea;"><svg class="lp-trash" width="16" height="17" viewBox="0 0 400 420" fill="currentColor" aria-hidden="true"><path d="M92 156h216l-16 214a24 24 0 0 1-24 22H132a24 24 0 0 1-24-22z"></path><g class="lp-trash-lid"><path d="M166 62h68a14 14 0 0 1 14 14v14h60a14 14 0 0 1 14 14v12a14 14 0 0 1-14 14H92a14 14 0 0 1-14-14v-12a14 14 0 0 1 14-14h60V76a14 14 0 0 1 14-14z"></path></g></svg></button>
                     </div>
                   </div>
                 </sc-for>
@@ -249,7 +249,7 @@
                     <option value="months">months</option>
                   </select>
                   <sc-if value="{{ ns.canRemove }}" hint-placeholder-val="{{ true }}">
-                    <button onClick="{{ ns.onRemove }}" title="Remove stage" aria-label="Remove stage" style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:none;border:none;border-radius:var(--radius-sm);padding:0;color:var(--status-danger);cursor:pointer;" style-hover="background:#fdecea;"><svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"></path></svg></button>
+                    <button onClick="{{ ns.onRemove }}" title="Remove stage" aria-label="Remove stage" style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:none;border:none;border-radius:var(--radius-sm);padding:0;color:var(--status-danger);cursor:pointer;" style-hover="background:#fdecea;"><svg class="lp-trash" width="16" height="17" viewBox="0 0 400 420" fill="currentColor" aria-hidden="true"><path d="M92 156h216l-16 214a24 24 0 0 1-24 22H132a24 24 0 0 1-24-22z"></path><g class="lp-trash-lid"><path d="M166 62h68a14 14 0 0 1 14 14v14h60a14 14 0 0 1 14 14v12a14 14 0 0 1-14 14H92a14 14 0 0 1-14-14v-12a14 14 0 0 1 14-14h60V76a14 14 0 0 1 14-14z"></path></g></svg></button>
                   </sc-if>
                 </div>
                 <sc-if value="{{ ns.hasHoliday }}" hint-placeholder-val="{{ false }}">

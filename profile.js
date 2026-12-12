@@ -81,6 +81,13 @@
             this._unsub = db.watchProfiles((list) => {
               var map = {}; list.forEach(function (p) { map[String(p.id).toLowerCase()] = p; });
               window.LP_PROFILES = map;
+              // First sign-in: leave a small record so the rest of the tool knows this person has an account
+              // (owner lists only offer people who do). Done once; nothing is sent to anyone.
+              var me = String(user.email || '').toLowerCase();
+              if (me && !map[me] && !this._joined && db.saveProfile) {
+                this._joined = true;
+                db.saveProfile(me, { joinedAt: new Date().toISOString() }).catch(function (err) { console.warn('Could not record first sign-in', err); });
+              }
               window.dispatchEvent(new CustomEvent('lp-profiles'));
               this.render();
             }, function (err) { console.warn('Profiles could not be loaded', err); });
@@ -342,6 +349,80 @@
     };
     setTimeout(function () { msg.focus(); }, 0);
   };
+
+  // Hover descriptions: a small dark box with a pointer, shown under (or above) any button after a short pause.
+  // The words come from the button's title, else its aria-label, else its own text. The browser's plain
+  // yellow tooltip is switched off for those elements so only one description shows.
+  (function () {
+    if (window.matchMedia && window.matchMedia('(hover: none)').matches) return; // touch screens have no hover
+    var css = document.createElement('style');
+    css.textContent = '#lp-tip{position:fixed;z-index:2147483000;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .12s ease;'
+      + 'background:#1E2228;color:#fff;font-family:var(--font-body);font-size:13px;font-weight:500;line-height:1.35;padding:6px 10px;border-radius:6px;'
+      + 'max-width:260px;white-space:normal;text-align:left;box-shadow:0 4px 14px rgba(0,0,0,0.22);}'
+      + '#lp-tip.on{opacity:1;}'
+      + '#lp-tip i{position:absolute;width:10px;height:10px;background:#1E2228;transform:rotate(45deg);border-radius:2px;}';
+    document.head.appendChild(css);
+    var tip = null, arrow = null, cur = null, timer = 0;
+    var SEL = 'button,[role="button"],summary,[title],[data-lp-tip]';
+    function words(el) {
+      if (el.hasAttribute('data-lp-notip')) return ''; // rows inside a menu that already say what they are
+      var t = el.getAttribute('title');
+      if (t) { // take over from the browser's own tooltip, keeping the name for screen readers
+        el.setAttribute('data-lp-tip', t); el.removeAttribute('title');
+        if (!el.getAttribute('aria-label') && !(el.textContent || '').trim()) el.setAttribute('aria-label', t);
+      }
+      t = el.getAttribute('data-lp-tip') || el.getAttribute('aria-label') || '';
+      if (!t && (/^(BUTTON|SUMMARY)$/.test(el.tagName) || el.getAttribute('role') === 'button')) {
+        // No description written for this button: fall back to its own label. Menu rows that already
+        // carry a sentence of explanation are skipped, since repeating them adds nothing.
+        t = (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
+        if (t.length > 40) t = '';
+      }
+      return t.length > 140 ? '' : t;
+    }
+    function hide() { clearTimeout(timer); cur = null; if (tip) tip.className = ''; }
+    function show(el, text) {
+      if (!document.body.contains(el)) return;
+      if (!tip) { tip = document.createElement('div'); tip.id = 'lp-tip'; tip.setAttribute('role', 'tooltip'); tip.setAttribute('data-png-skip', '1'); arrow = document.createElement('i'); document.body.appendChild(tip); }
+      tip.textContent = text; tip.appendChild(arrow);
+      var r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, vw = document.documentElement.clientWidth, vh = window.innerHeight;
+      var below = r.bottom + 10 + h <= vh - 4 || r.top - 10 - h < 4;
+      var cx = r.left + r.width / 2;
+      var left = Math.max(8, Math.min(vw - w - 8, cx - w / 2));
+      var top = below ? r.bottom + 10 : r.top - 10 - h;
+      tip.style.transform = 'translate(' + Math.round(left) + 'px,' + Math.round(top) + 'px)';
+      arrow.style.left = Math.max(8, Math.min(w - 18, cx - left - 5)) + 'px';
+      arrow.style.top = below ? '-4px' : ''; arrow.style.bottom = below ? '' : '-4px';
+      tip.className = 'on';
+    }
+    function target(e) { var t = e.target; return t && t.closest ? t.closest(SEL) : null; }
+    function enter(e, wait) {
+      var el = target(e);
+      if (!el || el === cur) return;
+      hide(); if (el.id === 'lp-tip') return;
+      var text = words(el); if (!text) return;
+      cur = el; timer = setTimeout(function () { if (cur === el) show(el, text); }, wait);
+    }
+    document.addEventListener('mouseover', function (e) { enter(e, 350); }, true);
+    document.addEventListener('mouseout', function (e) { if (cur && (!e.relatedTarget || !cur.contains(e.relatedTarget))) hide(); }, true);
+    document.addEventListener('focusin', function (e) { var t = e.target; if (t && t.matches && t.matches(':focus-visible')) enter(e, 150); }, true);
+    document.addEventListener('focusout', hide, true);
+    document.addEventListener('mousedown', hide, true);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); }, true);
+    window.addEventListener('scroll', hide, true);
+    window.addEventListener('resize', hide);
+  })();
+
+  // Trash can delete icon: the lid lifts and tips when its button is hovered or focused.
+  (function () {
+    var css = document.createElement('style');
+    css.textContent = '.lp-trash{overflow:visible;flex-shrink:0;color:var(--text-secondary);transition:color .15s ease;}'
+      + 'button:hover .lp-trash,button:focus-visible .lp-trash{color:var(--status-danger);}'
+      + '.lp-trash-lid{transform-box:fill-box;transform-origin:100% 100%;transition:transform .2s cubic-bezier(.3,1.4,.5,1);}'
+      + 'button:hover .lp-trash-lid,button:focus-visible .lp-trash-lid{transform:translateY(-30px) rotate(15deg);}'
+      + '@media (prefers-reduced-motion: reduce){.lp-trash-lid{transition:none;}}';
+    document.head.appendChild(css);
+  })();
 
   // Dropdowns: one look everywhere. The browser's own arrow sits tight against the edge, so it is replaced by a
   // drawn chevron set in from the right. A select marked data-noarrow (used while a picture is exported) is left plain.

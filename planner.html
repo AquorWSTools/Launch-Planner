@@ -386,7 +386,7 @@
           <span style="display:inline-flex;align-items:center;justify-content:center;min-width:34px;padding:0 5px;box-sizing:border-box;height:20px;border-radius:4px;background:{{ f.kindBg }};color:{{ f.kindFg }};font-size:10px;font-weight:700;letter-spacing:0.04em;flex-shrink:0;">{{ f.kindShort }}</span>
           <a href="{{ f.url }}" target="_blank" rel="noopener" title="Open in Google Drive" style="flex:1;min-width:0;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none;">{{ f.name }} ↗</a>
           <span style="font-size:12px;color:var(--text-secondary);white-space:nowrap;">{{ f.addedLabel }}</span>
-          <button data-png-skip="1" onClick="{{ f.onPreview }}" title="Preview this file" aria-label="Preview file" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);color:var(--text-secondary);cursor:pointer;" style-hover="background:var(--surface-sunken);color:var(--water-blue);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button><button data-png-skip="1" onClick="{{ f.onSlack }}" title="Send this file to a teammate in Slack" aria-label="Send in Slack" style="width:28px;height:28px;flex-shrink:0;display:{{ f.slackDisplay }};align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);color:var(--text-secondary);cursor:pointer;" style-hover="background:var(--surface-sunken);color:var(--water-blue);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></button><button onClick="{{ f.onRemove }}" title="Disconnect file" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);font-size:18px;line-height:1;color:var(--text-secondary);cursor:pointer;font-family:var(--font-body);" style-hover="background:#fdecea;color:var(--status-danger);">×</button>
+          <button data-png-skip="1" onClick="{{ f.onPreview }}" title="Preview this file" aria-label="Preview file" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);color:var(--text-secondary);cursor:pointer;" style-hover="background:var(--surface-sunken);color:var(--water-blue);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button><button data-png-skip="1" onClick="{{ f.onSlack }}" title="Send this file to a teammate in Slack" aria-label="Send in Slack" style="width:28px;height:28px;flex-shrink:0;display:{{ f.slackDisplay }};align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);color:var(--text-secondary);cursor:pointer;" style-hover="background:var(--surface-sunken);color:var(--water-blue);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></button><button onClick="{{ f.onRemove }}" title="Disconnect file" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);font-size:18px;line-height:1;color:var(--text-secondary);cursor:pointer;font-family:var(--font-body);" style-hover="background:#fdecea;color:var(--status-danger);"><svg class="lp-trash" width="16" height="17" viewBox="0 0 400 420" fill="currentColor" aria-hidden="true"><path d="M92 156h216l-16 214a24 24 0 0 1-24 22H132a24 24 0 0 1-24-22z"></path><g class="lp-trash-lid"><path d="M166 62h68a14 14 0 0 1 14 14v14h60a14 14 0 0 1 14 14v12a14 14 0 0 1-14 14H92a14 14 0 0 1-14-14v-12a14 14 0 0 1 14-14h60V76a14 14 0 0 1 14-14z"></path></g></svg></button>
         </div>
       </sc-for>
     </div>
@@ -474,7 +474,7 @@
           <span style="display:inline-flex;align-items:center;justify-content:center;min-width:34px;padding:0 5px;box-sizing:border-box;height:20px;border-radius:4px;background:{{ f.kindBg }};color:{{ f.kindFg }};font-size:10px;font-weight:700;letter-spacing:0.04em;flex-shrink:0;">{{ f.kindShort }}</span>
           <a href="{{ f.url }}" target="_blank" rel="noopener" title="Open in Google Drive" style="flex:1;min-width:0;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none;">{{ f.name }} ↗</a>
           <span style="font-size:12px;color:var(--text-secondary);white-space:nowrap;">{{ f.addedLabel }}</span>
-          <button data-png-skip="1" onClick="{{ f.onPreview }}" title="Preview this file" aria-label="Preview file" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);color:var(--text-secondary);cursor:pointer;" style-hover="background:var(--surface-sunken);color:var(--water-blue);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button><button data-png-skip="1" onClick="{{ f.onSlack }}" title="Send this file to a teammate in Slack" aria-label="Send in Slack" style="width:28px;height:28px;flex-shrink:0;display:{{ f.slackDisplay }};align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);color:var(--text-secondary);cursor:pointer;" style-hover="background:var(--surface-sunken);color:var(--water-blue);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></button><button onClick="{{ f.onRemove }}" title="Disconnect file" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);font-size:18px;line-height:1;color:var(--text-secondary);cursor:pointer;font-family:var(--font-body);" style-hover="background:#fdecea;color:var(--status-danger);">×</button>
+          <button data-png-skip="1" onClick="{{ f.onPreview }}" title="Preview this file" aria-label="Preview file" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);color:var(--text-secondary);cursor:pointer;" style-hover="background:var(--surface-sunken);color:var(--water-blue);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button><button data-png-skip="1" onClick="{{ f.onSlack }}" title="Send this file to a teammate in Slack" aria-label="Send in Slack" style="width:28px;height:28px;flex-shrink:0;display:{{ f.slackDisplay }};align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);color:var(--text-secondary);cursor:pointer;" style-hover="background:var(--surface-sunken);color:var(--water-blue);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></button><button onClick="{{ f.onRemove }}" title="Disconnect file" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);font-size:18px;line-height:1;color:var(--text-secondary);cursor:pointer;font-family:var(--font-body);" style-hover="background:#fdecea;color:var(--status-danger);"><svg class="lp-trash" width="16" height="17" viewBox="0 0 400 420" fill="currentColor" aria-hidden="true"><path d="M92 156h216l-16 214a24 24 0 0 1-24 22H132a24 24 0 0 1-24-22z"></path><g class="lp-trash-lid"><path d="M166 62h68a14 14 0 0 1 14 14v14h60a14 14 0 0 1 14 14v12a14 14 0 0 1-14 14H92a14 14 0 0 1-14-14v-12a14 14 0 0 1 14-14h60V76a14 14 0 0 1 14-14z"></path></g></svg></button>
         </div>
       </sc-for>
     </div>
@@ -495,7 +495,7 @@
             <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;"><div style="display:flex;flex-direction:column;gap:2px;"><div style="font-size:13px;font-weight:600;color:var(--text-primary);">Manufacturers</div></div><button onClick="{{ onAddOtherMfr }}" style="display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--border-default);background:var(--surface-page);border-radius:var(--radius-sm);font-size:13px;font-weight:600;font-family:var(--font-body);color:var(--text-primary);cursor:pointer;white-space:nowrap;" style-hover="background:var(--surface-sunken);border-color:var(--neutral-600);">+ Add new</button></div>
             <sc-if value="{{ otherMfrRowsEmpty }}" hint-placeholder-val="{{ true }}"><div style="font-size:13px;color:var(--text-secondary);padding:12px 14px;border:1px dashed var(--neutral-300);border-radius:var(--radius-md);">No manufacturers yet.</div></sc-if>
             <sc-for list="{{ otherMfrRows }}" as="row" hint-placeholder-count="0">
-              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><input value="{{ row.name }}" onChange="{{ row.on_name }}" placeholder="Manufacturer name" aria-label="Manufacturer name" style="width:100%;box-sizing:border-box;font-family:var(--font-body);font-size:15px;padding:10px 12px;border-radius:var(--radius-md);border:1px solid var(--neutral-300);background:#fff;color:var(--text-primary);outline:none;flex:1 1 180px;min-width:0;" style-focus="border-color:var(--water-blue);box-shadow:var(--focus-ring);"><input value="{{ row.work }}" onChange="{{ row.on_work }}" placeholder="Description, e.g. main assembly, packaging inserts" aria-label="Description" style="width:100%;box-sizing:border-box;font-family:var(--font-body);font-size:15px;padding:10px 12px;border-radius:var(--radius-md);border:1px solid var(--neutral-300);background:#fff;color:var(--text-primary);outline:none;flex:2 1 260px;min-width:0;" style-focus="border-color:var(--water-blue);box-shadow:var(--focus-ring);"><button onClick="{{ row.onRemove }}" title="Remove" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);font-size:18px;line-height:1;color:var(--text-secondary);cursor:pointer;font-family:var(--font-body);" style-hover="background:#fdecea;color:var(--status-danger);">×</button></div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><input value="{{ row.name }}" onChange="{{ row.on_name }}" placeholder="Manufacturer name" aria-label="Manufacturer name" style="width:100%;box-sizing:border-box;font-family:var(--font-body);font-size:15px;padding:10px 12px;border-radius:var(--radius-md);border:1px solid var(--neutral-300);background:#fff;color:var(--text-primary);outline:none;flex:1 1 180px;min-width:0;" style-focus="border-color:var(--water-blue);box-shadow:var(--focus-ring);"><input value="{{ row.work }}" onChange="{{ row.on_work }}" placeholder="Description, e.g. main assembly, packaging inserts" aria-label="Description" style="width:100%;box-sizing:border-box;font-family:var(--font-body);font-size:15px;padding:10px 12px;border-radius:var(--radius-md);border:1px solid var(--neutral-300);background:#fff;color:var(--text-primary);outline:none;flex:2 1 260px;min-width:0;" style-focus="border-color:var(--water-blue);box-shadow:var(--focus-ring);"><button onClick="{{ row.onRemove }}" title="Remove" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);font-size:18px;line-height:1;color:var(--text-secondary);cursor:pointer;font-family:var(--font-body);" style-hover="background:#fdecea;color:var(--status-danger);"><svg class="lp-trash" width="16" height="17" viewBox="0 0 400 420" fill="currentColor" aria-hidden="true"><path d="M92 156h216l-16 214a24 24 0 0 1-24 22H132a24 24 0 0 1-24-22z"></path><g class="lp-trash-lid"><path d="M166 62h68a14 14 0 0 1 14 14v14h60a14 14 0 0 1 14 14v12a14 14 0 0 1-14 14H92a14 14 0 0 1-14-14v-12a14 14 0 0 1 14-14h60V76a14 14 0 0 1 14-14z"></path></g></svg></button></div>
             </sc-for>
           </div>
         </div>
@@ -552,7 +552,7 @@
           <span style="display:inline-flex;align-items:center;justify-content:center;min-width:34px;padding:0 5px;box-sizing:border-box;height:20px;border-radius:4px;background:{{ f.kindBg }};color:{{ f.kindFg }};font-size:10px;font-weight:700;letter-spacing:0.04em;flex-shrink:0;">{{ f.kindShort }}</span>
           <a href="{{ f.url }}" target="_blank" rel="noopener" title="Open in Google Drive" style="flex:1;min-width:0;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none;">{{ f.name }} ↗</a>
           <span style="font-size:12px;color:var(--text-secondary);white-space:nowrap;">{{ f.addedLabel }}</span>
-          <button data-png-skip="1" onClick="{{ f.onPreview }}" title="Preview this file" aria-label="Preview file" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);color:var(--text-secondary);cursor:pointer;" style-hover="background:var(--surface-sunken);color:var(--water-blue);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button><button data-png-skip="1" onClick="{{ f.onSlack }}" title="Send this file to a teammate in Slack" aria-label="Send in Slack" style="width:28px;height:28px;flex-shrink:0;display:{{ f.slackDisplay }};align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);color:var(--text-secondary);cursor:pointer;" style-hover="background:var(--surface-sunken);color:var(--water-blue);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></button><button onClick="{{ f.onRemove }}" title="Disconnect file" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);font-size:18px;line-height:1;color:var(--text-secondary);cursor:pointer;font-family:var(--font-body);" style-hover="background:#fdecea;color:var(--status-danger);">×</button>
+          <button data-png-skip="1" onClick="{{ f.onPreview }}" title="Preview this file" aria-label="Preview file" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);color:var(--text-secondary);cursor:pointer;" style-hover="background:var(--surface-sunken);color:var(--water-blue);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button><button data-png-skip="1" onClick="{{ f.onSlack }}" title="Send this file to a teammate in Slack" aria-label="Send in Slack" style="width:28px;height:28px;flex-shrink:0;display:{{ f.slackDisplay }};align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);color:var(--text-secondary);cursor:pointer;" style-hover="background:var(--surface-sunken);color:var(--water-blue);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></button><button onClick="{{ f.onRemove }}" title="Disconnect file" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);font-size:18px;line-height:1;color:var(--text-secondary);cursor:pointer;font-family:var(--font-body);" style-hover="background:#fdecea;color:var(--status-danger);"><svg class="lp-trash" width="16" height="17" viewBox="0 0 400 420" fill="currentColor" aria-hidden="true"><path d="M92 156h216l-16 214a24 24 0 0 1-24 22H132a24 24 0 0 1-24-22z"></path><g class="lp-trash-lid"><path d="M166 62h68a14 14 0 0 1 14 14v14h60a14 14 0 0 1 14 14v12a14 14 0 0 1-14 14H92a14 14 0 0 1-14-14v-12a14 14 0 0 1 14-14h60V76a14 14 0 0 1 14-14z"></path></g></svg></button>
         </div>
       </sc-for>
     </div>
@@ -613,7 +613,7 @@
           <span style="display:inline-flex;align-items:center;justify-content:center;min-width:34px;padding:0 5px;box-sizing:border-box;height:20px;border-radius:4px;background:{{ f.kindBg }};color:{{ f.kindFg }};font-size:10px;font-weight:700;letter-spacing:0.04em;flex-shrink:0;">{{ f.kindShort }}</span>
           <a href="{{ f.url }}" target="_blank" rel="noopener" title="Open in Google Drive" style="flex:1;min-width:0;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none;">{{ f.name }} ↗</a>
           <span style="font-size:12px;color:var(--text-secondary);white-space:nowrap;">{{ f.addedLabel }}</span>
-          <button data-png-skip="1" onClick="{{ f.onPreview }}" title="Preview this file" aria-label="Preview file" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);color:var(--text-secondary);cursor:pointer;" style-hover="background:var(--surface-sunken);color:var(--water-blue);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button><button data-png-skip="1" onClick="{{ f.onSlack }}" title="Send this file to a teammate in Slack" aria-label="Send in Slack" style="width:28px;height:28px;flex-shrink:0;display:{{ f.slackDisplay }};align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);color:var(--text-secondary);cursor:pointer;" style-hover="background:var(--surface-sunken);color:var(--water-blue);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></button><button onClick="{{ f.onRemove }}" title="Disconnect file" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);font-size:18px;line-height:1;color:var(--text-secondary);cursor:pointer;font-family:var(--font-body);" style-hover="background:#fdecea;color:var(--status-danger);">×</button>
+          <button data-png-skip="1" onClick="{{ f.onPreview }}" title="Preview this file" aria-label="Preview file" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);color:var(--text-secondary);cursor:pointer;" style-hover="background:var(--surface-sunken);color:var(--water-blue);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button><button data-png-skip="1" onClick="{{ f.onSlack }}" title="Send this file to a teammate in Slack" aria-label="Send in Slack" style="width:28px;height:28px;flex-shrink:0;display:{{ f.slackDisplay }};align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);color:var(--text-secondary);cursor:pointer;" style-hover="background:var(--surface-sunken);color:var(--water-blue);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></button><button onClick="{{ f.onRemove }}" title="Disconnect file" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);font-size:18px;line-height:1;color:var(--text-secondary);cursor:pointer;font-family:var(--font-body);" style-hover="background:#fdecea;color:var(--status-danger);"><svg class="lp-trash" width="16" height="17" viewBox="0 0 400 420" fill="currentColor" aria-hidden="true"><path d="M92 156h216l-16 214a24 24 0 0 1-24 22H132a24 24 0 0 1-24-22z"></path><g class="lp-trash-lid"><path d="M166 62h68a14 14 0 0 1 14 14v14h60a14 14 0 0 1 14 14v12a14 14 0 0 1-14 14H92a14 14 0 0 1-14-14v-12a14 14 0 0 1 14-14h60V76a14 14 0 0 1 14-14z"></path></g></svg></button>
         </div>
       </sc-for>
     </div>
@@ -675,7 +675,7 @@
           <span style="display:inline-flex;align-items:center;justify-content:center;min-width:34px;padding:0 5px;box-sizing:border-box;height:20px;border-radius:4px;background:{{ f.kindBg }};color:{{ f.kindFg }};font-size:10px;font-weight:700;letter-spacing:0.04em;flex-shrink:0;">{{ f.kindShort }}</span>
           <a href="{{ f.url }}" target="_blank" rel="noopener" title="Open in Google Drive" style="flex:1;min-width:0;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none;">{{ f.name }} ↗</a>
           <span style="font-size:12px;color:var(--text-secondary);white-space:nowrap;">{{ f.addedLabel }}</span>
-          <button data-png-skip="1" onClick="{{ f.onPreview }}" title="Preview this file" aria-label="Preview file" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);color:var(--text-secondary);cursor:pointer;" style-hover="background:var(--surface-sunken);color:var(--water-blue);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button><button data-png-skip="1" onClick="{{ f.onSlack }}" title="Send this file to a teammate in Slack" aria-label="Send in Slack" style="width:28px;height:28px;flex-shrink:0;display:{{ f.slackDisplay }};align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);color:var(--text-secondary);cursor:pointer;" style-hover="background:var(--surface-sunken);color:var(--water-blue);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></button><button onClick="{{ f.onRemove }}" title="Disconnect file" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);font-size:18px;line-height:1;color:var(--text-secondary);cursor:pointer;font-family:var(--font-body);" style-hover="background:#fdecea;color:var(--status-danger);">×</button>
+          <button data-png-skip="1" onClick="{{ f.onPreview }}" title="Preview this file" aria-label="Preview file" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);color:var(--text-secondary);cursor:pointer;" style-hover="background:var(--surface-sunken);color:var(--water-blue);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button><button data-png-skip="1" onClick="{{ f.onSlack }}" title="Send this file to a teammate in Slack" aria-label="Send in Slack" style="width:28px;height:28px;flex-shrink:0;display:{{ f.slackDisplay }};align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);color:var(--text-secondary);cursor:pointer;" style-hover="background:var(--surface-sunken);color:var(--water-blue);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></button><button onClick="{{ f.onRemove }}" title="Disconnect file" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);font-size:18px;line-height:1;color:var(--text-secondary);cursor:pointer;font-family:var(--font-body);" style-hover="background:#fdecea;color:var(--status-danger);"><svg class="lp-trash" width="16" height="17" viewBox="0 0 400 420" fill="currentColor" aria-hidden="true"><path d="M92 156h216l-16 214a24 24 0 0 1-24 22H132a24 24 0 0 1-24-22z"></path><g class="lp-trash-lid"><path d="M166 62h68a14 14 0 0 1 14 14v14h60a14 14 0 0 1 14 14v12a14 14 0 0 1-14 14H92a14 14 0 0 1-14-14v-12a14 14 0 0 1 14-14h60V76a14 14 0 0 1 14-14z"></path></g></svg></button>
         </div>
       </sc-for>
     </div>
@@ -747,7 +747,7 @@
                     </div>
                     <span style="font-size:12px;color:var(--text-secondary);white-space:nowrap;">{{ f.addedLabel }}</span>
                     <button onClick="{{ f.onEdit }}" style="height:28px;padding:0 10px;border:none;background:none;border-radius:var(--radius-sm);font-size:13px;font-weight:600;color:var(--text-link);cursor:pointer;font-family:var(--font-body);white-space:nowrap;flex-shrink:0;" style-hover="background:#fff;">Name &amp; tags</button>
-                    <button data-png-skip="1" onClick="{{ f.onPreview }}" title="Preview this file" aria-label="Preview file" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);color:var(--text-secondary);cursor:pointer;" style-hover="background:var(--surface-sunken);color:var(--water-blue);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button><button data-png-skip="1" onClick="{{ f.onSlack }}" title="Send this file to a teammate in Slack" aria-label="Send in Slack" style="width:28px;height:28px;flex-shrink:0;display:{{ f.slackDisplay }};align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);color:var(--text-secondary);cursor:pointer;" style-hover="background:var(--surface-sunken);color:var(--water-blue);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></button><button onClick="{{ f.onRemove }}" title="Disconnect file" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);font-size:18px;line-height:1;color:var(--text-secondary);cursor:pointer;font-family:var(--font-body);" style-hover="background:#fdecea;color:var(--status-danger);">×</button>
+                    <button data-png-skip="1" onClick="{{ f.onPreview }}" title="Preview this file" aria-label="Preview file" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);color:var(--text-secondary);cursor:pointer;" style-hover="background:var(--surface-sunken);color:var(--water-blue);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button><button data-png-skip="1" onClick="{{ f.onSlack }}" title="Send this file to a teammate in Slack" aria-label="Send in Slack" style="width:28px;height:28px;flex-shrink:0;display:{{ f.slackDisplay }};align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);color:var(--text-secondary);cursor:pointer;" style-hover="background:var(--surface-sunken);color:var(--water-blue);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></button><button onClick="{{ f.onRemove }}" title="Disconnect file" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;background:none;border-radius:var(--radius-sm);font-size:18px;line-height:1;color:var(--text-secondary);cursor:pointer;font-family:var(--font-body);" style-hover="background:#fdecea;color:var(--status-danger);"><svg class="lp-trash" width="16" height="17" viewBox="0 0 400 420" fill="currentColor" aria-hidden="true"><path d="M92 156h216l-16 214a24 24 0 0 1-24 22H132a24 24 0 0 1-24-22z"></path><g class="lp-trash-lid"><path d="M166 62h68a14 14 0 0 1 14 14v14h60a14 14 0 0 1 14 14v12a14 14 0 0 1-14 14H92a14 14 0 0 1-14-14v-12a14 14 0 0 1 14-14h60V76a14 14 0 0 1 14-14z"></path></g></svg></button>
                   </sc-if>
                 </div>
               </sc-for>
@@ -860,7 +860,7 @@
                 <input type="text" value="{{ t.text }}" onChange="{{ t.onText }}" aria-label="Task" style="flex:1 1 260px;min-width:0;box-sizing:border-box;font-family:var(--font-body);font-size:14px;padding:7px 9px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);background:var(--surface-page);outline:none;color:{{ t.textColor }};text-decoration:{{ t.deco }};">
                 <input type="text" value="{{ t.ownerText }}" onChange="{{ t.onOwnerChange }}" onBlur="{{ t.onOwnerBlur }}" placeholder="Stage owner" aria-label="Task owner" title="Type @name to give this task to someone else" autocomplete="off" spellcheck="false" style="flex:0 1 130px;min-width:100px;box-sizing:border-box;font-family:var(--font-body);font-size:14px;padding:7px 9px;border-radius:var(--radius-sm);border:1px solid {{ t.ownerBorder }};color:var(--text-primary);background:var(--surface-page);outline:none;">
                 <input type="date" value="{{ t.due }}" onChange="{{ t.onDue }}" aria-label="Due date" title="Due date" style="flex:0 0 auto;box-sizing:border-box;font-family:var(--font-body);font-size:14px;padding:7px 9px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);background:var(--surface-page);outline:none;">
-                <button onClick="{{ t.onDelete }}" title="Remove task" aria-label="Remove task" style="background:none;border:none;padding:0 4px;font-size:20px;line-height:1;color:var(--text-secondary);cursor:pointer;" style-hover="color:var(--status-danger);">×</button>
+                <button onClick="{{ t.onDelete }}" title="Remove task" aria-label="Remove task" style="display:inline-flex;align-items:center;justify-content:center;background:none;border:none;padding:0 4px;font-size:20px;line-height:1;color:var(--text-secondary);cursor:pointer;" style-hover="color:var(--status-danger);"><svg class="lp-trash" width="16" height="17" viewBox="0 0 400 420" fill="currentColor" aria-hidden="true"><path d="M92 156h216l-16 214a24 24 0 0 1-24 22H132a24 24 0 0 1-24-22z"></path><g class="lp-trash-lid"><path d="M166 62h68a14 14 0 0 1 14 14v14h60a14 14 0 0 1 14 14v12a14 14 0 0 1-14 14H92a14 14 0 0 1-14-14v-12a14 14 0 0 1 14-14h60V76a14 14 0 0 1 14-14z"></path></g></svg></button>
                 <sc-if value="{{ t.ownerHint }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:600;line-height:1.3;color:{{ t.ownerHintColor }};flex-basis:100%;text-align:right;padding-right:34px;">{{ t.ownerHint }}</span></sc-if>
               </div>
             </sc-for>
@@ -1413,7 +1413,7 @@
               <sc-if value="{{ row.notesOpen }}" hint-placeholder-val="{{ false }}">
                 <div data-png-skip="1" style="grid-column:1 / -1;padding:12px 14px 14px 38px;border-bottom:1px solid var(--border-default);background:var(--surface-sunken);display:flex;flex-direction:column;gap:6px;">
                   <sc-for list="{{ row.notesList }}" as="nt" hint-placeholder-count="1">
-                    <div style="display:flex;align-items:baseline;gap:8px;font-size:13px;color:var(--text-primary);"><span style="color:var(--text-secondary);white-space:nowrap;">{{ nt.dateLabel }}</span><span style="flex:1;min-width:0;overflow-wrap:anywhere;">{{ nt.text }}</span><button onClick="{{ nt.onDelete }}" title="Delete note" aria-label="Delete note" style="background:none;border:none;padding:0 4px;font-size:16px;line-height:1;color:var(--text-secondary);cursor:pointer;" style-hover="color:var(--status-danger);">×</button></div>
+                    <div style="display:flex;align-items:baseline;gap:8px;font-size:13px;color:var(--text-primary);"><span style="color:var(--text-secondary);white-space:nowrap;">{{ nt.dateLabel }}</span><span style="flex:1;min-width:0;overflow-wrap:anywhere;">{{ nt.text }}</span><button onClick="{{ nt.onDelete }}" title="Delete note" aria-label="Delete note" style="display:inline-flex;align-items:center;justify-content:center;background:none;border:none;padding:0 4px;font-size:16px;line-height:1;color:var(--text-secondary);cursor:pointer;" style-hover="color:var(--status-danger);"><svg class="lp-trash" width="16" height="17" viewBox="0 0 400 420" fill="currentColor" aria-hidden="true"><path d="M92 156h216l-16 214a24 24 0 0 1-24 22H132a24 24 0 0 1-24-22z"></path><g class="lp-trash-lid"><path d="M166 62h68a14 14 0 0 1 14 14v14h60a14 14 0 0 1 14 14v12a14 14 0 0 1-14 14H92a14 14 0 0 1-14-14v-12a14 14 0 0 1 14-14h60V76a14 14 0 0 1 14-14z"></path></g></svg></button></div>
                   </sc-for>
                   <div style="display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap;">
                     <input type="text" value="{{ row.noteDraftTl }}" onChange="{{ row.onNoteDraftTl }}" onKeyDown="{{ row.onNoteKeyTl }}" placeholder="Add a progress or delay note" aria-label="New note" style="flex:1 1 240px;min-width:0;box-sizing:border-box;height:28px;padding:0 9px;border:1px solid var(--neutral-300);border-radius:var(--radius-sm);background:var(--surface-page);font-family:var(--font-body);font-size:13px;color:var(--text-primary);outline:none;">
@@ -1494,7 +1494,7 @@
                   <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;min-width:0;"><strong style="font-weight:700;">{{ hd.name }}</strong><span>{{ hd.label }}</span></div>
                   <div style="display:flex;gap:14px;">
                     <button onClick="{{ hd.onEdit }}" style="background:none;border:none;padding:0;font-size:13px;font-weight:600;font-family:var(--font-body);color:var(--text-link);cursor:pointer;">Edit</button>
-                    <button onClick="{{ hd.onRemove }}" style="background:none;border:none;padding:0;font-size:13px;font-weight:600;font-family:var(--font-body);color:var(--status-danger);cursor:pointer;">Delete</button>
+                    <button type="button" onClick="{{ hd.onRemove }}" title="Delete holiday" aria-label="Delete holiday" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:none;border:none;border-radius:var(--radius-sm);padding:0;color:var(--status-danger);cursor:pointer;" style-hover="background:#fdecea;"><svg class="lp-trash" width="16" height="17" viewBox="0 0 400 420" fill="currentColor" aria-hidden="true"><path d="M92 156h216l-16 214a24 24 0 0 1-24 22H132a24 24 0 0 1-24-22z"></path><g class="lp-trash-lid"><path d="M166 62h68a14 14 0 0 1 14 14v14h60a14 14 0 0 1 14 14v12a14 14 0 0 1-14 14H92a14 14 0 0 1-14-14v-12a14 14 0 0 1 14-14h60V76a14 14 0 0 1 14-14z"></path></g></svg></button>
                   </div>
                 </div>
               </sc-for>
@@ -1507,84 +1507,184 @@
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
                 <div onMouseDown="{{ row.onArm }}" onMouseUp="{{ row.onDisarm }}" title="Drag to reorder" style="width:20px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:grab;color:var(--text-secondary);"><svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor"><circle cx="2" cy="2" r="1.5"></circle><circle cx="8" cy="2" r="1.5"></circle><circle cx="2" cy="8" r="1.5"></circle><circle cx="8" cy="8" r="1.5"></circle><circle cx="2" cy="14" r="1.5"></circle><circle cx="8" cy="14" r="1.5"></circle></svg></div>
                 <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;">
+                  <sc-if value="{{ row.showOwner }}" hint-placeholder-val="{{ true }}">
+                    <span style="position:relative;display:flex;flex-shrink:0;">
+                    <button type="button" onClick="{{ row.onOwnerToggle }}" title="{{ row.ownerTip }}" aria-label="{{ row.ownerTip }}" aria-haspopup="menu" aria-expanded="{{ row.ownerOpenAttr }}" style="width:30px;height:30px;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden;border-radius:50%;border:{{ row.ownerRing }};background:{{ row.ownerBg }};color:{{ row.ownerFg }};font-family:var(--font-body);font-size:{{ row.ownerMarkSize }};font-weight:700;line-height:1;cursor:pointer;" style-hover="border-color:var(--water-blue);box-shadow:var(--focus-ring);">
+                      <sc-if value="{{ row.ownerPhoto }}" hint-placeholder-val="{{ false }}"><img src="{{ row.ownerPhoto }}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;"></sc-if>
+                      <sc-if value="{{ row.ownerInitials }}" hint-placeholder-val="{{ false }}"><span>{{ row.ownerMark }}</span></sc-if><sc-if value="{{ row.ownerNone }}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="8" cy="5.6" r="2.9"></circle><path d="M2.6 14.2c.5-3 2.7-4.6 5.4-4.6s4.9 1.600 5.400 4.600z"></path></svg></sc-if>
+                    </button>
+                      <sc-if value="{{ row.ownerOpen }}" hint-placeholder-val="{{ false }}">
+                        <div onClick="{{ row.onOwnerClose }}" style="position:fixed;inset:0;z-index:40;"></div>
+                        <div role="menu" aria-label="Assign an owner" style="position:absolute;z-index:41;top:calc(100% + 10px);left:-6px;min-width:190px;background:#1E2228;color:#fff;border-radius:8px;padding:6px;box-shadow:0 6px 20px rgba(0,0,0,0.28);">
+                          <span style="position:absolute;top:-4px;left:16px;width:10px;height:10px;background:#1E2228;transform:rotate(45deg);border-radius:2px;"></span>
+                          <div style="position:relative;font-size:11px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;color:rgba(255,255,255,0.6);padding:4px 8px 6px;">Owner</div>
+                          <div style="position:relative;max-height:232px;overflow-y:auto;">
+                          <sc-for list="{{ row.ownerChoices }}" as="oc" hint-placeholder-count="3">
+                            <button type="button" role="menuitemradio" aria-checked="{{ oc.checked }}" data-lp-notip="1" onClick="{{ oc.onPick }}" style="position:relative;display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:6px 8px;border:none;border-radius:6px;background:{{ oc.bg }};color:#fff;font-family:var(--font-body);font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;" style-hover="background:rgba(255,255,255,0.14);">
+                              <span style="width:22px;height:22px;flex-shrink:0;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:50%;border:{{ oc.ring }};background:{{ oc.dot }};font-size:10px;font-weight:700;line-height:1;">
+                                <sc-if value="{{ oc.photo }}" hint-placeholder-val="{{ false }}"><img src="{{ oc.photo }}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;"></sc-if>
+                                <sc-if value="{{ oc.initials }}" hint-placeholder-val="{{ true }}"><span>{{ oc.mark }}</span></sc-if><sc-if value="{{ oc.none }}" hint-placeholder-val="{{ false }}"><svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="8" cy="5.6" r="2.9"></circle><path d="M2.6 14.2c.5-3 2.7-4.6 5.4-4.6s4.9 1.600 5.400 4.600z"></path></svg></sc-if>
+                              </span>
+                              <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;">{{ oc.name }}</span>
+                              <sc-if value="{{ oc.isChecked }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5l2.5 2.5L10 3.5"></path></svg></sc-if>
+                            </button>
+                          </sc-for>
+                          </div>
+                        </div>
+                      </sc-if>
+                    </span>
+                  </sc-if>
                   <input type="text" value="{{ row.label }}" onChange="{{ row.onLabelChange }}" placeholder="Stage name" aria-label="Stage name" style="flex:1;min-width:0;box-sizing:border-box;font-family:var(--font-body);font-size:14px;font-weight:700;padding:6px 10px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);background:var(--surface-page);outline:none;">
                   <sc-if value="{{ row.isNew }}" hint-placeholder-val="{{ false }}">
                     <span style="font-size:12px;font-weight:600;color:var(--status-success);background:#e6f4ea;padding:2px 8px;border-radius:var(--radius-sm);white-space:nowrap;">New</span>
                   </sc-if>
                 </div>
                 <sc-if value="{{ row.canRemove }}" hint-placeholder-val="{{ true }}">
-                  <button onClick="{{ row.onRemove }}" title="Delete stage" aria-label="Delete stage" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:none;border:none;border-radius:var(--radius-sm);padding:0;color:var(--status-danger);cursor:pointer;" style-hover="background:#fdecea;"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"></path></svg></button>
+                  <button onClick="{{ row.onRemove }}" title="Delete stage" aria-label="Delete stage" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:none;border:none;border-radius:var(--radius-sm);padding:0;color:var(--status-danger);cursor:pointer;" style-hover="background:#fdecea;"><svg class="lp-trash" width="16" height="17" viewBox="0 0 400 420" fill="currentColor" aria-hidden="true"><path d="M92 156h216l-16 214a24 24 0 0 1-24 22H132a24 24 0 0 1-24-22z"></path><g class="lp-trash-lid"><path d="M166 62h68a14 14 0 0 1 14 14v14h60a14 14 0 0 1 14 14v12a14 14 0 0 1-14 14H92a14 14 0 0 1-14-14v-12a14 14 0 0 1 14-14h60V76a14 14 0 0 1 14-14z"></path></g></svg></button>
                 </sc-if>
               </div>
-              <sc-if value="{{ row.showLength }}" hint-placeholder-val="{{ true }}">
-              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-                <input type="number" min="1" aria-label="Length" value="{{ row.amount }}" onChange="{{ row.onAmountChange }}" style="width:60px;box-sizing:border-box;font-family:var(--font-body);font-size:13px;padding:8px 10px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);outline:none;">
-                <x-import component-from-global-scope="AquorDesignSystem_fb15e1.Select" options="{{ unitOptions }}" value="{{ row.unit }}" onChange="{{ row.onUnitChange }}" hint-size="90px,40px"></x-import>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+                <div style="flex:1;min-width:130px;display:flex;flex-direction:column;gap:4px;">
+                  <div style="display:flex;align-items:center;gap:4px;height:22px;">
+                    <span style="font-size:12px;color:var(--text-secondary);">Start</span>
+                    <sc-if value="{{ row.hasDuration }}" hint-placeholder-val="{{ true }}">
+                    <button type="button" aria-pressed="{{ row.startLockPressed }}" aria-label="{{ row.startLockTitle }}" title="{{ row.startLockTitle }}" onClick="{{ row.onStartLock }}" style="width:22px;height:22px;display:flex;align-items:center;justify-content:center;padding:0;border:none;border-radius:var(--radius-sm);background:{{ row.startLockBg }};color:{{ row.startLockColor }};cursor:pointer;" style-hover="background:var(--surface-sunken);">
+                      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.25" width="10" height="6.75" rx="1.5"></rect><path d="{{ row.startLockPath }}"></path></svg>
+                    </button>
+                    </sc-if>
+                  </div>
+                  <input type="date" aria-label="Start" value="{{ row.startValue }}" onChange="{{ row.onStartChange }}" style="box-sizing:border-box;width:100%;font-family:var(--font-body);font-size:13px;padding:8px 10px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);outline:none;">
+                </div>
+                <div style="flex:1;min-width:130px;display:flex;flex-direction:column;gap:4px;">
+                  <div style="display:flex;align-items:center;gap:4px;height:22px;">
+                    <span style="font-size:12px;color:var(--text-secondary);">End</span>
+                    <sc-if value="{{ row.hasDuration }}" hint-placeholder-val="{{ true }}">
+                    <button type="button" aria-pressed="{{ row.endLockPressed }}" aria-label="{{ row.endLockTitle }}" title="{{ row.endLockTitle }}" onClick="{{ row.onEndLock }}" style="width:22px;height:22px;display:flex;align-items:center;justify-content:center;padding:0;border:none;border-radius:var(--radius-sm);background:{{ row.endLockBg }};color:{{ row.endLockColor }};cursor:pointer;" style-hover="background:var(--surface-sunken);">
+                      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.25" width="10" height="6.75" rx="1.5"></rect><path d="{{ row.endLockPath }}"></path></svg>
+                    </button>
+                    </sc-if>
+                  </div>
+                  <input type="date" aria-label="End" value="{{ row.endValue }}" onChange="{{ row.onEndChange }}" style="box-sizing:border-box;width:100%;font-family:var(--font-body);font-size:13px;padding:8px 10px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);outline:none;">
+                </div>
+              </div>
+              <sc-if value="{{ row.noRules }}" hint-placeholder-val="{{ true }}">
+                <button type="button" onClick="{{ row.onAddRules }}" title="Add rules for this stage, such as overlapping the next stage or ignoring holidays." style="height:38px;border:1px dashed var(--neutral-300);border-radius:var(--radius-sm);background:var(--surface-page);display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:600;font-family:var(--font-body);color:var(--text-secondary);cursor:pointer;" style-hover="border-color:var(--water-blue);color:var(--water-blue);background:var(--surface-sunken);">+ Add rules</button>
+              </sc-if>
+              <sc-if value="{{ row.hasRules }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;flex-direction:column;gap:8px;padding:10px;background:var(--surface-sunken);border:1px solid var(--neutral-300);border-radius:var(--radius-md);">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                    <span style="font-size:12px;font-weight:600;color:var(--text-secondary);">Rules</span>
+                    <button type="button" onClick="{{ row.onRemoveRules }}" title="Remove the rules. The stage goes back to running in order and counting holidays." aria-label="Remove the rules" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:none;border:none;border-radius:var(--radius-sm);padding:0;color:var(--status-danger);cursor:pointer;" style-hover="background:#fdecea;"><svg class="lp-trash" width="16" height="17" viewBox="0 0 400 420" fill="currentColor" aria-hidden="true"><path d="M92 156h216l-16 214a24 24 0 0 1-24 22H132a24 24 0 0 1-24-22z"></path><g class="lp-trash-lid"><path d="M166 62h68a14 14 0 0 1 14 14v14h60a14 14 0 0 1 14 14v12a14 14 0 0 1-14 14H92a14 14 0 0 1-14-14v-12a14 14 0 0 1 14-14h60V76a14 14 0 0 1 14-14z"></path></g></svg></button>
+                  </div>
+                  <div style="display:flex;gap:20px;row-gap:8px;flex-wrap:wrap;">
+                    <sc-if value="{{ row.showConc }}" hint-placeholder-val="{{ true }}">
+                      <label title="Runs alongside the plan. The stage after this one does not wait for it to end." style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-primary);cursor:pointer;"><input type="radio" checked="{{ row.isConc }}" onClick="{{ row.onToggleConc }}" onChange="{{ row.noop }}" style="margin:0;accent-color:var(--water-blue);cursor:pointer;"><span>Overlapping stage</span></label>
+                    </sc-if>
+                    <label title="Count holidays as normal days for this stage, so they do not push its dates out." style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-primary);cursor:pointer;"><input type="radio" checked="{{ row.noHol }}" onClick="{{ row.onToggleNoHol }}" onChange="{{ row.noop }}" style="margin:0;accent-color:var(--water-blue);cursor:pointer;"><span>Ignore holidays</span></label>
+                  </div>
+                </div>
+              </sc-if>
+              <sc-if value="{{ row.noDuration }}" hint-placeholder-val="{{ false }}">
+                <button type="button" onClick="{{ row.onAddDuration }}" title="Add a length in days, weeks, or months. One date is then worked out from the other." style="height:38px;border:1px dashed var(--neutral-300);border-radius:var(--radius-sm);background:var(--surface-page);display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:600;font-family:var(--font-body);color:var(--text-secondary);cursor:pointer;" style-hover="border-color:var(--water-blue);color:var(--water-blue);background:var(--surface-sunken);">+ Add duration</button>
+              </sc-if>
+              <sc-if value="{{ row.hasDuration }}" hint-placeholder-val="{{ true }}">
+              <div style="display:flex;flex-direction:column;gap:8px;padding:10px;background:var(--surface-sunken);border:1px solid var(--neutral-300);border-radius:var(--radius-md);">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                  <span style="font-size:12px;font-weight:600;color:var(--text-secondary);">Duration</span>
+                  <button type="button" onClick="{{ row.onRemoveDuration }}" title="Remove the duration. The stage then runs from the Start you pick to the End you pick." aria-label="Remove the duration" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:none;border:none;border-radius:var(--radius-sm);padding:0;color:var(--status-danger);cursor:pointer;" style-hover="background:#fdecea;"><svg class="lp-trash" width="16" height="17" viewBox="0 0 400 420" fill="currentColor" aria-hidden="true"><path d="M92 156h216l-16 214a24 24 0 0 1-24 22H132a24 24 0 0 1-24-22z"></path><g class="lp-trash-lid"><path d="M166 62h68a14 14 0 0 1 14 14v14h60a14 14 0 0 1 14 14v12a14 14 0 0 1-14 14H92a14 14 0 0 1-14-14v-12a14 14 0 0 1 14-14h60V76a14 14 0 0 1 14-14z"></path></g></svg></button>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;">
+                  <input type="number" min="1" aria-label="Length" value="{{ row.amount }}" onChange="{{ row.onAmountChange }}" style="width:76px;flex-shrink:0;box-sizing:border-box;height:38px;font-family:var(--font-body);font-size:14px;line-height:20px;padding:0 10px;border-radius:var(--radius-md);border:1px solid var(--neutral-300);color:var(--text-primary);background:var(--surface-page);outline:none;">
+                  <select aria-label="Unit" value="{{ row.unit }}" onChange="{{ row.onUnitChange }}" style="flex:1;min-width:0;cursor:pointer;box-sizing:border-box;height:38px;font-family:var(--font-body);font-size:14px;line-height:20px;padding:0 10px;border-radius:var(--radius-md);border:1px solid var(--neutral-300);color:var(--text-primary);background:var(--surface-page);outline:none;">
+                    <option value="days">days</option>
+                    <option value="weeks">weeks</option>
+                    <option value="months">months</option>
+                  </select>
+                </div>
               </div>
               </sc-if>
               <sc-if value="{{ row.isSingle }}" hint-placeholder-val="{{ false }}">
                 <div style="font-size:13px;color:var(--text-secondary);">1 day. The start and end are the same date.</div>
               </sc-if>
-              <div role="group" aria-label="Which date to set first" style="display:inline-flex;align-self:flex-start;border:1px solid var(--neutral-300);border-radius:var(--radius-sm);overflow:hidden;">
-                <button type="button" aria-pressed="{{ row.fromStartPressed }}" onClick="{{ row.onSetFromStart }}" title="Pick the start date first. The end is worked out from the length, or you can pick it." style="border:none;padding:6px 12px;font-size:13px;font-weight:600;font-family:var(--font-body);cursor:pointer;background:{{ row.fromStartBg }};color:{{ row.fromStartColor }};">Set From Start</button>
-                <button type="button" aria-pressed="{{ row.fromEndPressed }}" onClick="{{ row.onSetFromEnd }}" title="Pick the end date first. The start is worked out from the length, or you can pick it." style="border:none;border-left:1px solid var(--neutral-300);padding:6px 12px;font-size:13px;font-weight:600;font-family:var(--font-body);cursor:pointer;background:{{ row.fromEndBg }};color:{{ row.fromEndColor }};">Set From End</button>
-              </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;flex-direction:{{ row.dateDir }};">
-                <label style="flex:1;min-width:130px;display:flex;flex-direction:column;gap:4px;">
-                  <span style="font-size:12px;color:var(--text-secondary);">{{ row.startLabel }}</span>
-                  <input type="date" aria-label="Start" value="{{ row.startValue }}" onChange="{{ row.onStartChange }}" style="box-sizing:border-box;font-family:var(--font-body);font-size:13px;padding:8px 10px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);outline:none;">
-                </label>
-                <label style="flex:1;min-width:130px;display:flex;flex-direction:column;gap:4px;">
-                  <span style="font-size:12px;color:var(--text-secondary);">{{ row.endLabel }}</span>
-                  <input type="date" aria-label="End" value="{{ row.endValue }}" onChange="{{ row.onEndChange }}" style="box-sizing:border-box;font-family:var(--font-body);font-size:13px;padding:8px 10px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);outline:none;">
-                </label>
-              </div>
-              <div style="display:flex;gap:20px;flex-wrap:wrap;">
-                <sc-if value="{{ row.showConc }}" hint-placeholder-val="{{ true }}">
-                  <label title="Runs alongside the plan. The stage after this one does not wait for it to end." style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-primary);cursor:pointer;"><input type="radio" checked="{{ row.isConc }}" onClick="{{ row.onToggleConc }}" onChange="{{ row.noop }}" style="margin:0;accent-color:var(--water-blue);cursor:pointer;"><span>Concurrent</span></label>
-                </sc-if>
-                <label title="Keep this stage on the start and end dates you pick, even if earlier stages change." style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-primary);cursor:pointer;"><input type="radio" checked="{{ row.isManual }}" onClick="{{ row.onToggleManual }}" onChange="{{ row.noop }}" style="margin:0;accent-color:var(--water-blue);cursor:pointer;"><span>Manual Date Input</span></label>
-              </div>
-              <sc-if value="{{ row.showOwner }}" hint-placeholder-val="{{ true }}">
-                <label style="display:flex;flex-direction:column;gap:4px;">
-                  <span style="font-size:12px;color:var(--text-secondary);">Owner</span>
-                  <input type="text" value="{{ row.ownerText }}" onChange="{{ row.ownerOnChange }}" onBlur="{{ row.ownerOnBlur }}" onKeyDown="{{ row.ownerOnKeyDown }}" placeholder="Assign Owner" aria-label="Stage owner" autocomplete="off" spellcheck="false" style="box-sizing:border-box;font-family:var(--font-body);font-size:13px;padding:8px 10px;border-radius:var(--radius-sm);border:1px solid {{ row.ownerBorder }};color:var(--text-primary);outline:none;" style-focus="border-color:var(--water-blue);box-shadow:var(--focus-ring);"><sc-if value="{{ row.ownerHint }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:600;line-height:1.3;color:{{ row.ownerHintColor }};">{{ row.ownerHint }}</span></sc-if>
-                </label>
-              </sc-if>
               <sc-if value="{{ row.hasHoliday }}" hint-placeholder-val="{{ false }}">
                 <span style="font-size:12px;font-weight:600;color:#8A5300;background:#FFF3D6;border:1px solid #F2D08A;padding:3px 8px;border-radius:var(--radius-sm);align-self:flex-start;">{{ row.holidayNote }}</span>
               </sc-if>
               <sc-if value="{{ row.hasSubs }}" hint-placeholder-val="{{ false }}">
-                <div style="display:flex;flex-direction:column;gap:8px;padding:10px;background:var(--surface-sunken);border-radius:var(--radius-sm);">
-                  <div style="font-size:12px;font-weight:600;color:var(--text-secondary);">Sub-stages and tasks · run in order unless you set a start date</div>
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                  <div style="font-size:13px;font-weight:700;color:var(--text-primary);margin-top:4px;">Sub-stages</div>
                   <sc-for list="{{ row.subs }}" as="sub" hint-placeholder-count="1">
-                    <div style="display:flex;flex-direction:column;gap:4px;">
-                      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-                        <input type="text" value="{{ sub.label }}" onChange="{{ sub.onLabelChange }}" placeholder="Sub-stage or task name" style="flex:1;min-width:120px;box-sizing:border-box;font-family:var(--font-body);font-size:13px;padding:6px 8px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);background:var(--surface-page);outline:none;">
-                        <input type="number" min="1" value="{{ sub.amount }}" onChange="{{ sub.onAmountChange }}" style="width:56px;box-sizing:border-box;font-family:var(--font-body);font-size:13px;padding:6px 8px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);background:var(--surface-page);outline:none;">
-                        <select value="{{ sub.unit }}" onChange="{{ sub.onUnitChange }}" style="box-sizing:border-box;font-family:var(--font-body);font-size:13px;padding:6px 8px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);background:var(--surface-page);cursor:pointer;">
-                          <option value="days">days</option>
-                          <option value="weeks">weeks</option>
-                          <option value="months">months</option>
-                        </select>
-                        <button onClick="{{ sub.onRemove }}" style="background:none;border:none;padding:0;font-size:13px;font-family:var(--font-body);color:var(--status-danger);cursor:pointer;">Remove</button>
+                    <div style="display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--neutral-300);border-radius:var(--radius-md);background:var(--surface-sunken);">
+                      <div style="display:flex;gap:8px;align-items:center;">
+                        <span style="position:relative;display:flex;flex-shrink:0;">
+                        <button type="button" onClick="{{ sub.onOwnerToggle }}" title="{{ sub.ownerTip }}" aria-label="{{ sub.ownerTip }}" aria-haspopup="menu" aria-expanded="{{ sub.ownerOpenAttr }}" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden;border-radius:50%;border:{{ sub.ownerRing }};background:{{ sub.ownerBg }};color:{{ sub.ownerFg }};font-family:var(--font-body);font-size:{{ sub.ownerMarkSize }};font-weight:700;line-height:1;cursor:pointer;" style-hover="border-color:var(--water-blue);box-shadow:var(--focus-ring);">
+                          <sc-if value="{{ sub.ownerPhoto }}" hint-placeholder-val="{{ false }}"><img src="{{ sub.ownerPhoto }}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;"></sc-if>
+                          <sc-if value="{{ sub.ownerInitials }}" hint-placeholder-val="{{ false }}"><span>{{ sub.ownerMark }}</span></sc-if><sc-if value="{{ sub.ownerNone }}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="8" cy="5.6" r="2.9"></circle><path d="M2.6 14.2c.5-3 2.7-4.6 5.4-4.6s4.9 1.600 5.400 4.600z"></path></svg></sc-if>
+                        </button>
+                          <sc-if value="{{ sub.ownerOpen }}" hint-placeholder-val="{{ false }}">
+                            <div onClick="{{ sub.onOwnerClose }}" style="position:fixed;inset:0;z-index:40;"></div>
+                            <div role="menu" aria-label="Assign an owner" style="position:absolute;z-index:41;top:calc(100% + 10px);left:-6px;min-width:190px;background:#1E2228;color:#fff;border-radius:8px;padding:6px;box-shadow:0 6px 20px rgba(0,0,0,0.28);">
+                              <span style="position:absolute;top:-4px;left:16px;width:10px;height:10px;background:#1E2228;transform:rotate(45deg);border-radius:2px;"></span>
+                              <div style="position:relative;font-size:11px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;color:rgba(255,255,255,0.6);padding:4px 8px 6px;">Owner</div>
+                              <div style="position:relative;max-height:232px;overflow-y:auto;">
+                              <sc-for list="{{ sub.ownerChoices }}" as="oc" hint-placeholder-count="3">
+                                <button type="button" role="menuitemradio" aria-checked="{{ oc.checked }}" data-lp-notip="1" onClick="{{ oc.onPick }}" style="position:relative;display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:6px 8px;border:none;border-radius:6px;background:{{ oc.bg }};color:#fff;font-family:var(--font-body);font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;" style-hover="background:rgba(255,255,255,0.14);">
+                                  <span style="width:22px;height:22px;flex-shrink:0;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:50%;border:{{ oc.ring }};background:{{ oc.dot }};font-size:10px;font-weight:700;line-height:1;">
+                                    <sc-if value="{{ oc.photo }}" hint-placeholder-val="{{ false }}"><img src="{{ oc.photo }}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;"></sc-if>
+                                    <sc-if value="{{ oc.initials }}" hint-placeholder-val="{{ true }}"><span>{{ oc.mark }}</span></sc-if><sc-if value="{{ oc.none }}" hint-placeholder-val="{{ false }}"><svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="8" cy="5.6" r="2.9"></circle><path d="M2.6 14.2c.5-3 2.7-4.6 5.4-4.6s4.9 1.600 5.400 4.600z"></path></svg></sc-if>
+                                  </span>
+                                  <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;">{{ oc.name }}</span>
+                                  <sc-if value="{{ oc.isChecked }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5l2.5 2.5L10 3.5"></path></svg></sc-if>
+                                </button>
+                              </sc-for>
+                              </div>
+                            </div>
+                          </sc-if>
+                        </span>
+                        <input type="text" value="{{ sub.label }}" onChange="{{ sub.onLabelChange }}" placeholder="Sub-stage name" aria-label="Sub-stage name" style="flex:1;min-width:0;font-weight:600;box-sizing:border-box;font-family:var(--font-body);font-size:13px;padding:8px 10px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);background:var(--surface-page);outline:none;">
+                        <button type="button" onClick="{{ sub.onRemove }}" title="Remove sub-stage" aria-label="Remove sub-stage" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:none;border:none;border-radius:var(--radius-sm);padding:0;color:var(--status-danger);cursor:pointer;" style-hover="background:#fdecea;"><svg class="lp-trash" width="16" height="17" viewBox="0 0 400 420" fill="currentColor" aria-hidden="true"><path d="M92 156h216l-16 214a24 24 0 0 1-24 22H132a24 24 0 0 1-24-22z"></path><g class="lp-trash-lid"><path d="M166 62h68a14 14 0 0 1 14 14v14h60a14 14 0 0 1 14 14v12a14 14 0 0 1-14 14H92a14 14 0 0 1-14-14v-12a14 14 0 0 1 14-14h60V76a14 14 0 0 1 14-14z"></path></g></svg></button>
                       </div>
-                      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end;">
-                        <label style="flex:1;min-width:120px;display:flex;flex-direction:column;gap:2px;">
-                          <span style="font-size:11px;color:var(--text-secondary);">Start</span>
-                          <input type="date" value="{{ sub.startValue }}" onChange="{{ sub.onStartChange }}" style="box-sizing:border-box;font-family:var(--font-body);font-size:13px;padding:6px 8px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);background:var(--surface-page);outline:none;">
-                        </label>
-                        <label style="flex:1;min-width:120px;display:flex;flex-direction:column;gap:2px;">
-                          <span style="font-size:11px;color:var(--text-secondary);">End</span>
-                          <input type="date" value="{{ sub.endValue }}" onChange="{{ sub.onEndChange }}" style="box-sizing:border-box;font-family:var(--font-body);font-size:13px;padding:6px 8px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);background:var(--surface-page);outline:none;">
-                        </label>
-                        <label style="flex:1;min-width:120px;display:flex;flex-direction:column;gap:2px;">
-                          <span style="font-size:11px;color:var(--text-secondary);">Owner</span>
-                          <input type="text" value="{{ sub.ownerText }}" onChange="{{ sub.onOwnerChange }}" onBlur="{{ sub.onOwnerBlur }}" placeholder="Assign Owner" aria-label="Sub-stage or task owner" autocomplete="off" spellcheck="false" style="box-sizing:border-box;font-family:var(--font-body);font-size:13px;padding:6px 8px;border-radius:var(--radius-sm);border:1px solid {{ sub.ownerBorder }};color:var(--text-primary);background:var(--surface-page);outline:none;width:100%;"><sc-if value="{{ sub.ownerHint }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:600;line-height:1.3;color:{{ sub.ownerHintColor }};">{{ sub.ownerHint }}</span></sc-if>
-                        </label>
+                      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <div style="flex:1;min-width:120px;display:flex;flex-direction:column;gap:4px;">
+                          <div style="display:flex;align-items:center;gap:4px;height:22px;">
+                            <span style="font-size:12px;color:var(--text-secondary);">Start</span>
+                            <sc-if value="{{ sub.hasDuration }}" hint-placeholder-val="{{ true }}">
+                              <button type="button" aria-pressed="{{ sub.startLockPressed }}" aria-label="{{ sub.startLockTitle }}" title="{{ sub.startLockTitle }}" onClick="{{ sub.onStartLock }}" style="width:22px;height:22px;display:flex;align-items:center;justify-content:center;padding:0;border:none;border-radius:var(--radius-sm);background:{{ sub.startLockBg }};color:{{ sub.startLockColor }};cursor:pointer;" style-hover="background:var(--surface-sunken);">
+                                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.25" width="10" height="6.75" rx="1.5"></rect><path d="{{ sub.startLockPath }}"></path></svg>
+                              </button>
+                            </sc-if>
+                          </div>
+                          <input type="date" aria-label="Sub-stage start" value="{{ sub.startValue }}" onChange="{{ sub.onStartChange }}" style="width:100%;box-sizing:border-box;font-family:var(--font-body);font-size:13px;padding:8px 10px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);background:var(--surface-page);outline:none;">
+                        </div>
+                        <div style="flex:1;min-width:120px;display:flex;flex-direction:column;gap:4px;">
+                          <div style="display:flex;align-items:center;gap:4px;height:22px;">
+                            <span style="font-size:12px;color:var(--text-secondary);">End</span>
+                            <sc-if value="{{ sub.hasDuration }}" hint-placeholder-val="{{ true }}">
+                              <button type="button" aria-pressed="{{ sub.endLockPressed }}" aria-label="{{ sub.endLockTitle }}" title="{{ sub.endLockTitle }}" onClick="{{ sub.onEndLock }}" style="width:22px;height:22px;display:flex;align-items:center;justify-content:center;padding:0;border:none;border-radius:var(--radius-sm);background:{{ sub.endLockBg }};color:{{ sub.endLockColor }};cursor:pointer;" style-hover="background:var(--surface-sunken);">
+                                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.25" width="10" height="6.75" rx="1.5"></rect><path d="{{ sub.endLockPath }}"></path></svg>
+                              </button>
+                            </sc-if>
+                          </div>
+                          <input type="date" aria-label="Sub-stage end" value="{{ sub.endValue }}" onChange="{{ sub.onEndChange }}" style="width:100%;box-sizing:border-box;font-family:var(--font-body);font-size:13px;padding:8px 10px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);background:var(--surface-page);outline:none;">
+                        </div>
                       </div>
-                      <sc-if value="{{ sub.hasOffset }}" hint-placeholder-val="{{ false }}">
-                        <button onClick="{{ sub.onClearStart }}" style="align-self:flex-start;background:none;border:none;padding:0;font-size:12px;font-family:var(--font-body);color:var(--text-link);cursor:pointer;">Start after previous sub-stage</button>
+                      <sc-if value="{{ sub.noDuration }}" hint-placeholder-val="{{ false }}">
+                        <button type="button" onClick="{{ sub.onAddDuration }}" title="Add a length in days, weeks, or months. One date is then worked out from the other." style="height:36px;border:1px dashed var(--neutral-300);border-radius:var(--radius-sm);background:var(--surface-page);display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:600;font-family:var(--font-body);color:var(--text-secondary);cursor:pointer;" style-hover="border-color:var(--water-blue);color:var(--water-blue);background:var(--surface-sunken);">+ Add duration</button>
+                      </sc-if>
+                      <sc-if value="{{ sub.hasDuration }}" hint-placeholder-val="{{ true }}">
+                        <div style="display:flex;flex-direction:column;gap:6px;padding:8px 10px 10px;background:var(--surface-page);border:1px solid var(--neutral-300);border-radius:var(--radius-md);">
+                          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                            <span style="font-size:12px;font-weight:600;color:var(--text-secondary);">Duration</span>
+                            <button type="button" onClick="{{ sub.onRemoveDuration }}" title="Remove the duration. The sub-stage then runs from the Start you pick to the End you pick." aria-label="Remove the sub-stage duration" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:none;border:none;border-radius:var(--radius-sm);padding:0;color:var(--status-danger);cursor:pointer;" style-hover="background:#fdecea;"><svg class="lp-trash" width="16" height="17" viewBox="0 0 400 420" fill="currentColor" aria-hidden="true"><path d="M92 156h216l-16 214a24 24 0 0 1-24 22H132a24 24 0 0 1-24-22z"></path><g class="lp-trash-lid"><path d="M166 62h68a14 14 0 0 1 14 14v14h60a14 14 0 0 1 14 14v12a14 14 0 0 1-14 14H92a14 14 0 0 1-14-14v-12a14 14 0 0 1 14-14h60V76a14 14 0 0 1 14-14z"></path></g></svg></button>
+                          </div>
+                          <div style="display:flex;gap:8px;align-items:center;">
+                            <input type="number" min="1" aria-label="Sub-stage length" value="{{ sub.amount }}" onChange="{{ sub.onAmountChange }}" style="width:72px;flex-shrink:0;box-sizing:border-box;height:36px;font-family:var(--font-body);font-size:13px;line-height:20px;padding:0 10px;border-radius:var(--radius-md);border:1px solid var(--neutral-300);color:var(--text-primary);background:var(--surface-page);outline:none;">
+                            <select aria-label="Sub-stage unit" value="{{ sub.unit }}" onChange="{{ sub.onUnitChange }}" style="flex:1;min-width:0;cursor:pointer;box-sizing:border-box;height:36px;font-family:var(--font-body);font-size:13px;line-height:20px;padding:0 10px;border-radius:var(--radius-md);border:1px solid var(--neutral-300);color:var(--text-primary);background:var(--surface-page);outline:none;">
+                              <option value="days">days</option>
+                              <option value="weeks">weeks</option>
+                              <option value="months">months</option>
+                            </select>
+                          </div>
+                        </div>
                       </sc-if>
                     </div>
                   </sc-for>
@@ -1593,9 +1693,7 @@
                   </sc-if>
                 </div>
               </sc-if>
-              <div style="display:flex;gap:16px;flex-wrap:wrap;">
-                <button onClick="{{ row.onAddSub }}" style="background:none;border:none;padding:0;font-size:13px;font-family:var(--font-body);color:var(--text-link);cursor:pointer;">+ Add sub-stage or task</button>
-              </div>
+              <button type="button" onClick="{{ row.onAddSub }}" style="min-height:44px;border:1px dashed var(--neutral-300);border-radius:var(--radius-md);padding:10px;background:var(--surface-page);display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:600;font-family:var(--font-body);color:var(--text-secondary);cursor:pointer;" style-hover="border-color:var(--water-blue);color:var(--water-blue);background:var(--surface-sunken);">+ Add sub-stage</button>
             </div>
           </sc-for>
           <button onClick="{{ onCalcAddStageEnd }}" style="min-height:140px;border:1px dashed var(--neutral-300);border-radius:var(--radius-md);padding:12px;background:var(--surface-page);display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:600;font-family:var(--font-body);color:var(--text-secondary);cursor:pointer;" style-hover="border-color:var(--water-blue);color:var(--water-blue);background:var(--surface-sunken);">+ Add stage</button>
@@ -1681,7 +1779,7 @@
                     </div>
                   </sc-if>
                 </div>
-                <button onClick="{{ alt.onDelete }}" title="Delete this alternative timeline" aria-label="Delete this alternative timeline" style="width:32px;height:32px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--status-danger);background:var(--surface-page);border-radius:var(--radius-sm);font-size:18px;line-height:1;color:var(--status-danger);cursor:pointer;padding:0;" style-hover="background:var(--status-danger);color:#fff;">×</button>
+                <button onClick="{{ alt.onDelete }}" title="Delete this alternative timeline" aria-label="Delete this alternative timeline" style="width:32px;height:32px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--neutral-300);background:var(--surface-page);border-radius:var(--radius-sm);font-size:18px;line-height:1;color:var(--status-danger);cursor:pointer;padding:0;" style-hover="background:#fdecea;border-color:var(--status-danger);"><svg class="lp-trash" width="16" height="17" viewBox="0 0 400 420" fill="currentColor" aria-hidden="true"><path d="M92 156h216l-16 214a24 24 0 0 1-24 22H132a24 24 0 0 1-24-22z"></path><g class="lp-trash-lid"><path d="M166 62h68a14 14 0 0 1 14 14v14h60a14 14 0 0 1 14 14v12a14 14 0 0 1-14 14H92a14 14 0 0 1-14-14v-12a14 14 0 0 1 14-14h60V76a14 14 0 0 1 14-14z"></path></g></svg></button>
               </div>
             </div>
           </div>
@@ -1952,7 +2050,7 @@
             <div style="font-size:13px;color:var(--text-secondary);">{{ stage.rangeLabel }}</div>
             <div style="display:flex;gap:8px;">
               <sc-if value="{{ stage.canRemove }}" hint-placeholder-val="{{ true }}">
-                <button onClick="{{ stage.onRemove }}" style="border:1px solid var(--border-default);background:var(--surface-page);border-radius:var(--radius-sm);padding:8px 12px;font-size:13px;font-family:var(--font-body);cursor:pointer;color:var(--status-danger);align-self:center;white-space:nowrap;">Remove</button>
+                <button type="button" onClick="{{ stage.onRemove }}" title="Remove stage" aria-label="Remove stage" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:none;border:none;border-radius:var(--radius-sm);padding:0;color:var(--status-danger);cursor:pointer;" style-hover="background:#fdecea;"><svg class="lp-trash" width="16" height="17" viewBox="0 0 400 420" fill="currentColor" aria-hidden="true"><path d="M92 156h216l-16 214a24 24 0 0 1-24 22H132a24 24 0 0 1-24-22z"></path><g class="lp-trash-lid"><path d="M166 62h68a14 14 0 0 1 14 14v14h60a14 14 0 0 1 14 14v12a14 14 0 0 1-14 14H92a14 14 0 0 1-14-14v-12a14 14 0 0 1 14-14h60V76a14 14 0 0 1 14-14z"></path></g></svg></button>
               </sc-if>
             </div>
           </div>
@@ -2129,7 +2227,7 @@
                     <div style="display:flex;gap:8px;font-size:13px;align-items:flex-start;">
                       <span style="color:var(--text-secondary);flex-shrink:0;white-space:nowrap;">{{ note.dateLabel }}</span>
                       <span style="color:var(--text-primary);flex:1;min-width:0;">{{ note.text }}</span>
-                      <button onClick="{{ note.onDelete }}" title="Delete note" aria-label="Delete note" style="flex-shrink:0;border:none;background:none;color:var(--status-danger);cursor:pointer;font-size:16px;line-height:1;padding:0 4px;">×</button>
+                      <button onClick="{{ note.onDelete }}" title="Delete note" aria-label="Delete note" style="display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;border:none;background:none;color:var(--status-danger);cursor:pointer;font-size:16px;line-height:1;padding:0 4px;"><svg class="lp-trash" width="16" height="17" viewBox="0 0 400 420" fill="currentColor" aria-hidden="true"><path d="M92 156h216l-16 214a24 24 0 0 1-24 22H132a24 24 0 0 1-24-22z"></path><g class="lp-trash-lid"><path d="M166 62h68a14 14 0 0 1 14 14v14h60a14 14 0 0 1 14 14v12a14 14 0 0 1-14 14H92a14 14 0 0 1-14-14v-12a14 14 0 0 1 14-14h60V76a14 14 0 0 1 14-14z"></path></g></svg></button>
                     </div>
                   </sc-for>
                   <sc-if value="{{ row.hasOlderNotes }}" hint-placeholder-val="{{ false }}">
@@ -2140,7 +2238,7 @@
                           <div style="display:flex;gap:8px;font-size:13px;align-items:flex-start;">
                       <span style="color:var(--text-secondary);flex-shrink:0;white-space:nowrap;">{{ note.dateLabel }}</span>
                       <span style="color:var(--text-primary);flex:1;min-width:0;">{{ note.text }}</span>
-                      <button onClick="{{ note.onDelete }}" title="Delete note" aria-label="Delete note" style="flex-shrink:0;border:none;background:none;color:var(--status-danger);cursor:pointer;font-size:16px;line-height:1;padding:0 4px;">×</button>
+                      <button onClick="{{ note.onDelete }}" title="Delete note" aria-label="Delete note" style="display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;border:none;background:none;color:var(--status-danger);cursor:pointer;font-size:16px;line-height:1;padding:0 4px;"><svg class="lp-trash" width="16" height="17" viewBox="0 0 400 420" fill="currentColor" aria-hidden="true"><path d="M92 156h216l-16 214a24 24 0 0 1-24 22H132a24 24 0 0 1-24-22z"></path><g class="lp-trash-lid"><path d="M166 62h68a14 14 0 0 1 14 14v14h60a14 14 0 0 1 14 14v12a14 14 0 0 1-14 14H92a14 14 0 0 1-14-14v-12a14 14 0 0 1 14-14h60V76a14 14 0 0 1 14-14z"></path></g></svg></button>
                     </div>
                         </sc-for>
                       </div>
@@ -2316,11 +2414,12 @@ function taskPeopleKeys(task, ownerKey, secondaryAssignees, removedAssignees) {
 
 function subSpans(list, cal) {
   let c = 0;
-  return (list || []).map(x => { const d = unitDays(x.amount, x.unit, cal); const s = x.offset != null ? Math.max(0, x.offset) : c; const e = s + d; c = e; return { x, s, e, d }; });
+  // A sub-stage follows the one before it, unless its start is locked (offset) or its end is locked (endOffset, worked backwards).
+  return (list || []).map(x => { const d = unitDays(x.amount, x.unit, cal); const s = x.endOffset != null ? Math.max(0, x.endOffset - d) : x.offset != null ? Math.max(0, x.offset) : c; const e = s + d; c = e; return { x, s, e, d }; });
 }
 function subDaysFor(subs, key, cal) { return subSpans((subs || {})[key], cal).reduce((m, p) => Math.max(m, p.e), 0); }
 function subRowsFor(subs, key, start, cal) {
-  return subSpans((subs || {})[key], cal).map(p => ({ ...p.x, start: workAdd(start, p.s, cal), end: workAdd(start, p.e, cal), days: p.d, hasOffset: p.x.offset != null }));
+  return subSpans((subs || {})[key], cal).map(p => ({ ...p.x, start: workAdd(start, p.s, cal), end: workAdd(start, p.e, cal), days: p.d, sOff: p.s, eOff: p.e, hasOffset: p.x.offset != null }));
 }
 function fmtDate(d) { return d ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '-'; }
 function fmtISO(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -2639,7 +2738,7 @@ class Component extends DCLogic {
     calculatorOpen: false,
     calcAmounts: {},
     calcUnits: {},
-    calcStartOverrides: {}, calcEndExact: {}, calcBackward: {},
+    calcStartOverrides: {}, calcEndExact: {}, calcBackward: {}, calcNoDuration: {}, calcNoHolidays: {},
     stageConcurrent: {},
     calcConcurrent: null,
     calcRemoved: {},
@@ -3030,6 +3129,21 @@ class Component extends DCLogic {
     if (pre) return { Hint: '✓ Matches ' + full(pre), HintColor: 'var(--status-success)', Border: 'var(--status-success)' };
     return { Hint: '✗ No teammate matches “' + t + '”', HintColor: 'var(--status-danger)', Border: 'var(--status-danger)' };
   }
+  // The round owner button and its drop-down list, for a sub-stage card. menuKey says which one is open.
+  ownerCircle(menuKey, who, setTo) {
+    const st = this.state, open = st.ownerMenu === menuKey;
+    const prof = (k) => window.lpProfile ? window.lpProfile(k) : null;
+    const ini = (k) => window.lpInitials ? window.lpInitials(TEAM[k].name, k) : TEAM[k].name[0];
+    const photo = (who && prof(who) && prof(who).photo) || '';
+    const ownerChoices = !open ? [] : [{ key: '', name: 'No owner', mark: '', photo: '', dot: 'transparent', ring: '1.5px dashed rgba(255,255,255,0.5)' }]
+      .concat(Object.keys(TEAM).filter(k => k === who || prof(k)).sort((x, y) => TEAM[x].name.localeCompare(TEAM[y].name)).map(k => ({ key: k, name: TEAM[k].name, mark: ini(k), photo: (prof(k) && prof(k).photo) || '', dot: 'var(--water-blue)', ring: 'none' })))
+      .map(c => { const on = (who || '') === c.key; return { ...c, initials: !!c.key && !c.photo, none: !c.key, isChecked: on, checked: on ? 'true' : 'false', bg: on ? 'rgba(255,255,255,0.1)' : 'transparent', onPick: () => { setTo(c.key); this.setState({ ownerMenu: null }); } }; });
+    return { showOwner: !st.altEditId, ownerOpen: open, ownerOpenAttr: open ? 'true' : 'false', ownerChoices,
+      onOwnerToggle: () => this.setState({ ownerMenu: open ? null : menuKey }), onOwnerClose: () => this.setState({ ownerMenu: null }),
+      ownerTip: who ? 'Owner: ' + TEAM[who].name + '. Click to change.' : 'No owner yet. Click to assign one.',
+      ownerPhoto: photo, ownerInitials: !!who && !photo, ownerNone: !who, ownerMark: who ? ini(who) : '', ownerMarkSize: '11px',
+      ownerRing: who ? '1px solid transparent' : '1.5px dashed var(--neutral-300)', ownerBg: who ? 'var(--water-blue)' : 'var(--surface-page)', ownerFg: who ? '#fff' : 'var(--text-secondary)' };
+  }
   ownerFeedbackAs(prefix, text) { const f = this.ownerFeedback(text); return { [prefix + 'Hint']: f.Hint, [prefix + 'HintColor']: f.HintColor, [prefix + 'Border']: f.Border }; }
   // @name field. With a stage key it edits the Edit Timeline draft; with null, the project owner.
   ownerPicker(stageKey) {
@@ -3062,6 +3176,7 @@ class Component extends DCLogic {
     };
   }
   mainCal(st = this.state) { return makeCal(st.holidays, st.skipWeekends); }
+  calcCalNoHol(st = this.state) { return makeCal([], st.calcSkipWeekends == null ? st.skipWeekends : st.calcSkipWeekends); }
   calcCal(st = this.state) { return makeCal(st.calcHolidays || st.holidays, st.calcSkipWeekends == null ? st.skipWeekends : st.calcSkipWeekends); }
   buildChain(amounts, units, overrides, mode, projectStartStr, stageDefs, subs = this.state.substages, cal = this.mainCal(), conc = this.state.stageConcurrent || {}, pins = null) {
     // pins (the Edit Timeline draft only): dates a person picked are kept exactly, even on a weekend or holiday.
@@ -3070,25 +3185,27 @@ class Component extends DCLogic {
     // A concurrent stage runs alongside the plan: the stage after it does not wait for it to finish.
     let cursor = new Date(projectStartStr + 'T00:00:00');
     return stageDefs.map(def => {
+      // pins.noHol[key]: this stage ignores holidays (weekends still follow the project setting).
+      const calS = pins && pins.noHol && pins.noHol[def.key] ? pins.noHolCal : cal;
       const amount = amounts[def.key];
       const unit = units[def.key];
-      const ownDays = unitDays(amount, unit, cal);
-      const subDays = subDaysFor(subs, def.key, cal);
+      const ownDays = unitDays(amount, unit, calS);
+      const subDays = subDaysFor(subs, def.key, calS);
       const days = Math.max(ownDays, subDays);
       const override = overrides[def.key];
       let start, end;
       if (mode === 'end' && override) {
         end = new Date(override + 'T00:00:00');
-        start = workSub(end, days, cal);
+        start = workSub(end, days, calS);
       } else if (mode === 'start' && pins && pins.back[def.key] && pins.ends[def.key]) {
         end = dOf(pins.ends[def.key]);
-        start = override && dOf(override) <= end ? dOf(override) : workSub(end, days, cal);
+        start = override && dOf(override) <= end ? dOf(override) : workSub(end, days, calS);
       } else if (mode === 'start' && override) {
-        start = pins ? dOf(override) : nextWorkDay(dOf(override), cal);
-        end = pins && pins.ends[def.key] && dOf(pins.ends[def.key]) >= start ? dOf(pins.ends[def.key]) : workAdd(start, days, cal);
+        start = pins ? dOf(override) : nextWorkDay(dOf(override), calS);
+        end = pins && pins.ends[def.key] && dOf(pins.ends[def.key]) >= start ? dOf(pins.ends[def.key]) : workAdd(start, days, calS);
       } else {
-        start = nextWorkDay(new Date(cursor), cal);
-        end = pins && pins.ends[def.key] && dOf(pins.ends[def.key]) >= start ? dOf(pins.ends[def.key]) : workAdd(start, days, cal);
+        start = nextWorkDay(new Date(cursor), calS);
+        end = pins && pins.ends[def.key] && dOf(pins.ends[def.key]) >= start ? dOf(pins.ends[def.key]) : workAdd(start, days, calS);
       }
       if (!conc[def.key]) cursor = end;
       return { ...def, amount, unit, start, end, extendedBySubs: subDays > ownDays, ownDays, subDays, concurrent: !!conc[def.key] };
@@ -4261,7 +4378,7 @@ class Component extends DCLogic {
   onOpenCalculator = () => this.setState(st => ({ altEditId: null, calculatorOpen: true, calcHolidays: withTeamHolidays(st), calcSkipWeekends: null, holidayEditId: null, holidayDraftDate: '', holidayDraftEnd: '', holidayDraftName: '', ...(this._calcSeed = this.calcSeed()), calcConcurrent: null, calcOwners: { ...(st.stageOwners || {}) }, ownerDrafts: {}, calcRemoved: {}, calcStages: st.customStages.map(s => ({ ...s })), calcSubstages: JSON.parse(JSON.stringify(st.substages || {})) }));
   onCalcAddSub = (stageKey) => this.setState(st => {
     const subs = { ...(st.calcSubstages || {}) };
-    subs[stageKey] = [...(subs[stageKey] || []), { key: 'sub_' + Math.random().toString(36).slice(2, 8), label: 'New sub-stage or task', amount: 1, unit: 'weeks' }];
+    subs[stageKey] = [...(subs[stageKey] || []), { key: 'sub_' + Math.random().toString(36).slice(2, 8), label: 'New sub-stage', amount: 1, unit: 'weeks' }];
     return { calcSubstages: subs };
   });
   onCalcSubChange = (stageKey, subKey, patch) => this.setState(st => {
@@ -4303,12 +4420,12 @@ class Component extends DCLogic {
     const j = (x) => JSON.stringify(x || {});
     const pick = (obj, keys) => { const o = {}; keys.forEach(k => { if (obj && obj[k] !== undefined) o[k] = obj[k]; }); return o; };
     const keys = st.customStages.map(s => s.key);
-    const seed = this._calcSeed || { calcAmounts: st.amounts, calcUnits: st.units, calcStartOverrides: {}, calcEndExact: {}, calcBackward: {} };
+    const seed = this._calcSeed || { calcAmounts: st.amounts, calcUnits: st.units, calcStartOverrides: {}, calcEndExact: {}, calcBackward: {}, calcNoDuration: {}, calcNoHolidays: {} };
     const filled = (o) => { const r = {}; Object.keys(o || {}).sort().forEach(k => { if (o[k]) r[k] = o[k]; }); return r; };
     if (j(pick({ ...st.amounts, ...st.calcAmounts }, keys)) !== j(pick(seed.calcAmounts, keys))) return true;
     if (j(pick({ ...st.units, ...st.calcUnits }, keys)) !== j(pick(seed.calcUnits, keys))) return true;
     if (j(filled(st.calcStartOverrides)) !== j(filled(seed.calcStartOverrides))) return true;
-    if (j(filled(st.calcEndExact)) !== j(filled(seed.calcEndExact)) || j(filled(st.calcBackward)) !== j(filled(seed.calcBackward))) return true;
+    if (j(filled(st.calcEndExact)) !== j(filled(seed.calcEndExact)) || j(filled(st.calcBackward)) !== j(filled(seed.calcBackward)) || j(filled(st.calcNoDuration)) !== j(filled(seed.calcNoDuration)) || j(filled(st.calcNoHolidays)) !== j(filled(seed.calcNoHolidays))) return true;
     if (st.calcConcurrent && !st.altEditId && j(filled(st.calcConcurrent)) !== j(filled(st.stageConcurrent))) return true;
     if (Object.keys(st.calcRemoved || {}).some(k => st.calcRemoved[k])) return true;
     if (st.calcStages && j(st.calcStages.map(s => [s.key, s.label])) !== j(st.customStages.map(s => [s.key, s.label]))) return true;
@@ -4333,13 +4450,13 @@ class Component extends DCLogic {
   onCancelEditHoliday = () => this.setState({ holidayEditId: null, holidayDraftDate: '', holidayDraftEnd: '', holidayDraftName: '' });
   onRemoveHoliday = (id) => this.setState(st => ({ ...(st.holidayEditId === id ? { holidayEditId: null, holidayDraftDate: '', holidayDraftEnd: '', holidayDraftName: '' } : {}), calcHolidays: (st.calcHolidays || st.holidays || []).filter(x => (x.date + (x.end ? '_' + x.end : '')) !== id) }));
   onCloseCalculator = () => { if (this.isCalcDirty()) this.setState({ calcExitConfirmOpen: true }); else this.setState({ calculatorOpen: false, altEditId: null, calcOwners: null, ownerDrafts: {} }); };
-  altEditSnap() { const st = this.state; return JSON.stringify([st.calcAmounts, st.calcUnits, st.calcStartOverrides, st.calcEndExact, st.calcBackward, st.calcConcurrent, st.calcRemoved, st.calcStages, st.calcSubstages, st.calcHolidays, st.calcSkipWeekends, st.altEditName, st.altEditNotes]); }
+  altEditSnap() { const st = this.state; return JSON.stringify([st.calcAmounts, st.calcUnits, st.calcStartOverrides, st.calcEndExact, st.calcBackward, st.calcNoDuration, st.calcNoHolidays, st.calcConcurrent, st.calcRemoved, st.calcStages, st.calcSubstages, st.calcHolidays, st.calcSkipWeekends, st.altEditName, st.altEditNotes]); }
   altCalcState(alt, pinAll = true) {
     const st = this.state;
     let cursor = pinAll ? null : new Date(fmtISO(this.computeStages()[0].start) + 'T00:00:00');
     const keys = alt.stages.map(s => s.key);
     const calcStages = alt.stages.map(s => { const ex = st.customStages.find(c => c.key === s.key); return ex ? { ...ex, label: s.label } : { key: s.key, label: s.label }; });
-    const calcAmounts = {}, calcUnits = {}, calcStartOverrides = {}, calcRemoved = {}, calcEndExact = {}, calcBackward = {};
+    const calcAmounts = {}, calcUnits = {}, calcStartOverrides = {}, calcRemoved = {}, calcEndExact = {}, calcBackward = {}, calcNoDuration = {}, calcNoHolidays = {};
     const altHol = alt.holidays || st.holidays || [], altSkip = alt.skipWeekends == null ? !!st.skipWeekends : !!alt.skipWeekends;
     const altCal = makeCal(altHol, altSkip);
     alt.stages.forEach(s => {
@@ -4352,12 +4469,12 @@ class Component extends DCLogic {
     const calcConcurrent = {}; alt.stages.forEach(s => { if (s.concurrent) calcConcurrent[s.key] = true; });
     if (!pinAll && alt.plan && alt.plan.amounts && keys.every(k => alt.plan.amounts[k] != null)) {
       Object.keys(calcAmounts).forEach(k => delete calcAmounts[k]); Object.keys(calcUnits).forEach(k => delete calcUnits[k]); Object.keys(calcStartOverrides).forEach(k => delete calcStartOverrides[k]);
-      keys.forEach(k => { calcAmounts[k] = alt.plan.amounts[k]; calcUnits[k] = (alt.plan.units || {})[k] || 'days'; if ((alt.plan.starts || {})[k]) calcStartOverrides[k] = alt.plan.starts[k]; if ((alt.plan.ends || {})[k]) calcEndExact[k] = alt.plan.ends[k]; if ((alt.plan.back || {})[k]) calcBackward[k] = true; });
+      keys.forEach(k => { calcAmounts[k] = alt.plan.amounts[k]; calcUnits[k] = (alt.plan.units || {})[k] || 'days'; if ((alt.plan.starts || {})[k]) calcStartOverrides[k] = alt.plan.starts[k]; if ((alt.plan.ends || {})[k]) calcEndExact[k] = alt.plan.ends[k]; if ((alt.plan.back || {})[k]) calcBackward[k] = true; if ((alt.plan.nodur || {})[k]) calcNoDuration[k] = true; if ((alt.plan.nohol || {})[k]) calcNoHolidays[k] = true; });
     }
     // Editing an alternative offers it the company holidays it has not been given yet, the same way Edit Timeline does
     // for the main plan. Stage lengths above were measured on the alternative's own calendar, so the new days off push dates out.
     const offered = pinAll ? null : withTeamHolidays({ holidays: altHol, teamHolidaysSeen: alt.teamHolidaysSeen || [] });
-    return { calcStages, calcAmounts, calcUnits, calcStartOverrides, calcEndExact, calcBackward, calcRemoved, calcConcurrent, calcHolidays: offered || altHol, calcSkipWeekends: altSkip,
+    return { calcStages, calcAmounts, calcUnits, calcStartOverrides, calcEndExact, calcBackward, calcNoDuration, calcNoHolidays, calcRemoved, calcConcurrent, calcHolidays: offered || altHol, calcSkipWeekends: altSkip,
       calcSubstages: alt.calcSubstages ? JSON.parse(JSON.stringify(alt.calcSubstages)) : JSON.parse(JSON.stringify(st.substages || {})) };
   }
   onEditAlt = (id) => {
@@ -4380,9 +4497,9 @@ class Component extends DCLogic {
     const st = this.state;
     const keep = (st.calcStages || st.customStages).filter(s => !(st.calcRemoved || {})[s.key]).map(s => s.key);
     const A = Object.keys(st.calcAmounts).length ? st.calcAmounts : st.amounts, U = Object.keys(st.calcUnits).length ? st.calcUnits : st.units;
-    const amounts = {}, units = {}, starts = {}, ends = {}, back = {};
-    keep.forEach(k => { amounts[k] = A[k] == null ? 0 : A[k]; units[k] = U[k] || 'days'; if ((st.calcStartOverrides || {})[k]) starts[k] = st.calcStartOverrides[k]; if ((st.calcEndExact || {})[k]) ends[k] = st.calcEndExact[k]; if ((st.calcBackward || {})[k]) back[k] = true; });
-    return { amounts, units, starts, ends, back };
+    const amounts = {}, units = {}, starts = {}, ends = {}, back = {}, nodur = {}, nohol = {};
+    keep.forEach(k => { amounts[k] = A[k] == null ? 0 : A[k]; units[k] = U[k] || 'days'; if ((st.calcStartOverrides || {})[k]) starts[k] = st.calcStartOverrides[k]; if ((st.calcEndExact || {})[k]) ends[k] = st.calcEndExact[k]; if ((st.calcBackward || {})[k]) back[k] = true; if ((st.calcNoDuration || {})[k]) nodur[k] = true; if ((st.calcNoHolidays || {})[k]) nohol[k] = true; });
+    return { amounts, units, starts, ends, back, nodur, nohol };
   }
   // One saved version of an alternative: everything needed to show it again or put it back.
   altSnapshot(a) {
@@ -4421,7 +4538,7 @@ class Component extends DCLogic {
       if (sig(a.stages) === sig(stages)) return { ...a, ...patch };
       return { ...a, ...patch, versions: [...(a.versions || []), this.altSnapshot(a)].slice(-25) };
     };
-    this.setState(x => ({ altTimelines: (x.altTimelines || []).map(a => a.id === st.altEditId ? withVersion(a) : a), altVersionIdx: { ...(x.altVersionIdx || {}), [st.altEditId]: null }, altEditId: null, calcExitConfirmOpen: false, calculatorOpen: false, calcHolidays: null, calcSkipWeekends: null, calcStages: null, calcSubstages: null, calcRemoved: {}, calcStartOverrides: {}, calcEndExact: {}, calcBackward: {}, calcConcurrent: null }), () => this.persistProject());
+    this.setState(x => ({ altTimelines: (x.altTimelines || []).map(a => a.id === st.altEditId ? withVersion(a) : a), altVersionIdx: { ...(x.altVersionIdx || {}), [st.altEditId]: null }, altEditId: null, calcExitConfirmOpen: false, calculatorOpen: false, calcHolidays: null, calcSkipWeekends: null, calcStages: null, calcSubstages: null, calcRemoved: {}, calcStartOverrides: {}, calcEndExact: {}, calcBackward: {}, calcNoDuration: {}, calcNoHolidays: {}, calcConcurrent: null }), () => this.persistProject());
   };
   onCalcDragArm = (key) => this.setState({ calcDragArmed: key });
   onCalcDragStart = (key, e) => { if (e && e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', key); } catch (err) {} } this.setState({ calcDragKey: key }); };
@@ -4447,7 +4564,7 @@ class Component extends DCLogic {
     this.onCloseCalculator();
   };
   onCalcExitKeepEditing = () => this.setState({ calcExitConfirmOpen: false });
-  onCalcExitDiscard = () => this.setState({ calcOwners: null, ownerDrafts: {}, altEditId: null, calcHolidays: null, calcSkipWeekends: null, calcExitConfirmOpen: false, calculatorOpen: false, calcStages: null, calcSubstages: null, calcRemoved: {}, calcStartOverrides: {}, calcEndExact: {}, calcBackward: {}, calcConcurrent: null });
+  onCalcExitDiscard = () => this.setState({ calcOwners: null, ownerDrafts: {}, altEditId: null, calcHolidays: null, calcSkipWeekends: null, calcExitConfirmOpen: false, calculatorOpen: false, calcStages: null, calcSubstages: null, calcRemoved: {}, calcStartOverrides: {}, calcEndExact: {}, calcBackward: {}, calcNoDuration: {}, calcNoHolidays: {}, calcConcurrent: null });
   onResetCalculator = () => { const ea = this.state.altEditId && (this.state.altTimelines || []).find(a => a.id === this.state.altEditId); if (ea) return this.setState({ ...this.altCalcState(ea, false), altEditName: ea.name, altEditNotes: ea.notes || '' }); this.setState(st => ({ calcHolidays: withTeamHolidays(st), calcSkipWeekends: null, ...(this._calcSeed = this.calcSeed()), calcConcurrent: null, calcOwners: { ...(st.stageOwners || {}) }, ownerDrafts: {}, calcRemoved: {}, calcStages: st.customStages.map(s => ({ ...s })), calcSubstages: JSON.parse(JSON.stringify(st.substages || {})) })); };
   onCalcAmountChange = (key, val) => { const n = Math.max(1, parseInt(val, 10) || 1); this.setState(st => ({ calcAmounts: { ...st.calcAmounts, [key]: n } })); };
   onCalcUnitChange = (key, val) => this.setState(st => ({ calcUnits: { ...st.calcUnits, [key]: val } }));
@@ -4461,7 +4578,7 @@ class Component extends DCLogic {
   calcSeed() {
     const st = this.state; const cal = this.mainCal();
     const planned = this.computeStages(false);
-    const calcAmounts = { ...st.amounts }, calcUnits = { ...st.units }, calcStartOverrides = {}, calcEndExact = {}, calcBackward = {};
+    const calcAmounts = { ...st.amounts }, calcUnits = { ...st.units }, calcStartOverrides = {}, calcEndExact = {}, calcBackward = {}, calcNoDuration = {}, calcNoHolidays = {};
     planned.forEach((s, i) => {
       const ov = st.stageDateOverrides[s.key];
       if (!ov) return;
@@ -4469,11 +4586,14 @@ class Component extends DCLogic {
       // A saved end date that the length alone would not land on (it sits on a day off) is kept as picked.
       if (ov.backward || fmtISO(workAdd(s.start, days, cal)) !== fmtISO(s.end)) calcEndExact[s.key] = fmtISO(s.end);
       if (ov.backward) { calcBackward[s.key] = true; calcStartOverrides[s.key] = fmtISO(s.start); }
+      if (ov.noHolidays) calcNoHolidays[s.key] = true;
+      // Duration removed: the stage is exactly the two dates that were picked.
+      if (ov.noDuration) { calcNoDuration[s.key] = true; calcStartOverrides[s.key] = fmtISO(s.start); calcEndExact[s.key] = fmtISO(s.end); }
       const need = Math.max(unitDays(st.amounts[s.key], st.units[s.key], cal), subDaysFor(st.substages, s.key, cal));
       if (days !== need) { calcAmounts[s.key] = days; calcUnits[s.key] = 'days'; }
       const pv = prevSeqStage(planned, i); if (i > 0 && (ov.pinned || fmtISO(s.start) !== fmtISO(pv ? nextWorkDay(pv.end, cal) : planned[0].start))) calcStartOverrides[s.key] = fmtISO(s.start);
     });
-    return { calcAmounts, calcUnits, calcStartOverrides, calcEndExact, calcBackward };
+    return { calcAmounts, calcUnits, calcStartOverrides, calcEndExact, calcBackward, calcNoDuration, calcNoHolidays };
   }
   getCalcChain(stagesComputed, withActuals = true) {
     const st = this.state;
@@ -4481,7 +4601,7 @@ class Component extends DCLogic {
     const calcUnits = Object.keys(st.calcUnits).length ? st.calcUnits : st.units;
     const anchorStart = fmtISO(this.computeStages(false)[0].start);
     const defs = (st.calcStages || st.customStages).filter(s => !(st.calcRemoved || {})[s.key]);
-    const planned = this.buildChain(calcAmounts, calcUnits, st.calcStartOverrides, 'start', anchorStart, defs, st.calcSubstages || st.substages, this.calcCal(), st.calcConcurrent || st.stageConcurrent || {}, { ends: st.calcEndExact || {}, back: st.calcBackward || {} })
+    const planned = this.buildChain(calcAmounts, calcUnits, st.calcStartOverrides, 'start', anchorStart, defs, st.calcSubstages || st.substages, this.calcCal(), st.calcConcurrent || st.stageConcurrent || {}, { ends: st.calcEndExact || {}, back: st.calcBackward || {}, noHol: st.calcNoHolidays || {}, noHolCal: this.calcCalNoHol() })
       .map(s => (st.calcStartOverrides || {})[s.key] || (st.calcBackward || {})[s.key] ? { ...s, pinnedStart: true } : s);
     if (!withActuals) return planned;
     return this.applyActuals(planned).map((s, i) => ({ ...s, amount: planned[i].amount, unit: planned[i].unit }));
@@ -4497,7 +4617,7 @@ class Component extends DCLogic {
     const removeKeys = Object.keys(st.calcRemoved || {}).filter(k => st.calcRemoved[k] && st.customStages.some(s => s.key === k));
     const newDateOverrides = { ...st.stageDateOverrides };
     removeKeys.forEach(k => { delete newDateOverrides[k]; delete newAmounts[k]; delete newUnits[k]; });
-    this.getCalcChain(oldStages, false).forEach(s => { newDateOverrides[s.key] = { start: fmtISO(s.start), end: fmtISO(s.end), durationDays: diffDays(s.end, s.start), fromCalc: true, ...(s.pinnedStart ? { pinned: true } : {}), ...((st.calcBackward || {})[s.key] ? { backward: true } : {}) }; });
+    this.getCalcChain(oldStages, false).forEach(s => { newDateOverrides[s.key] = { start: fmtISO(s.start), end: fmtISO(s.end), durationDays: diffDays(s.end, s.start), fromCalc: true, ...(s.pinnedStart ? { pinned: true } : {}), ...((st.calcBackward || {})[s.key] ? { backward: true } : {}), ...((st.calcNoDuration || {})[s.key] ? { noDuration: true } : {}), ...((st.calcNoHolidays || {})[s.key] ? { noHolidays: true } : {}) }; });
     const diffs = [];
     newStages.forEach(s => {
       const old = oldStages.find(o => o.key === s.key);
@@ -4550,7 +4670,7 @@ class Component extends DCLogic {
     this._altSeeded = false;
     const { subs, stages } = this.altStagesFromCalc();
     const alt = { plan: this.altPlanFromCalc(), id: 'alt_' + Date.now().toString(36), name, notes: (st.altNotesDraft || '').trim(), calcSubstages: JSON.parse(JSON.stringify(subs)), holidays: st.calcHolidays || st.holidays || [], skipWeekends: st.calcSkipWeekends == null ? !!st.skipWeekends : !!st.calcSkipWeekends, teamHolidaysSeen: st.calcHolidays ? teamHolidayKeys() : (st.teamHolidaysSeen || []), createdAt: new Date().toISOString(), stages };
-    this.setState(x => ({ altTimelines: [...(x.altTimelines || []), alt], altEditId: null, altNameOpen: false, altNameDraft: '', altNotesDraft: '', calcExitConfirmOpen: false, calculatorOpen: false, calcStages: null, calcSubstages: null, calcRemoved: {}, calcStartOverrides: {}, calcEndExact: {}, calcBackward: {}, calcConcurrent: null }), () => { this.persistProject(); if (st.altNewOutside && !st.calculatorOpen) this.onEditAlt(alt.id); });
+    this.setState(x => ({ altTimelines: [...(x.altTimelines || []), alt], altEditId: null, altNameOpen: false, altNameDraft: '', altNotesDraft: '', calcExitConfirmOpen: false, calculatorOpen: false, calcStages: null, calcSubstages: null, calcRemoved: {}, calcStartOverrides: {}, calcEndExact: {}, calcBackward: {}, calcNoDuration: {}, calcNoHolidays: {}, calcConcurrent: null }), () => { this.persistProject(); if (st.altNewOutside && !st.calculatorOpen) this.onEditAlt(alt.id); });
   };
   onAltOfficialCancel = () => this.setState({ altOfficialId: null });
   onAltOfficialConfirm = () => {
@@ -5623,7 +5743,8 @@ class Component extends DCLogic {
       calcRows: (() => {
         const chain = this.getCalcChain(stagesComputed);
         const canRemove = chain.length > 1;
-        return chain.map((s, idx) => ({
+        const calAll = calcCal, calNoHol = this.calcCalNoHol();
+        return chain.map((s, idx) => { const calcCal = (st.calcNoHolidays || {})[s.key] ? calNoHol : calAll; return ({
           canRemove, onRemove: () => this.onCalcRemoveStage(s.key),
           isNew: !!s.isNew, notNew: !s.isNew, onLabelChange: (e) => this.onCalcLabelChange(s.key, e.target.value),
           onAddAfter: () => this.onCalcAddStage(s.key),
@@ -5635,13 +5756,38 @@ class Component extends DCLogic {
           subs: subRowsFor(st.calcSubstages || st.substages, s.key, s.start, calcCal).map(x => ({
             key: x.key, label: x.label, amount: String(x.amount), unit: x.unit,
             startValue: fmtISO(x.start), endValue: fmtISO(x.end), hasOffset: x.hasOffset,
-            onStartChange: (e) => { if (!e.target.value) return; this.onCalcSubChange(s.key, x.key, { offset: Math.max(0, workDiff(new Date(e.target.value + 'T00:00:00'), s.start, calcCal)) }); },
-            onEndChange: (e) => { if (!e.target.value) return; this.onCalcSubChange(s.key, x.key, { amount: Math.max(1, workDiff(new Date(e.target.value + 'T00:00:00'), x.start, calcCal)), unit: 'days' }); },
-            onClearStart: () => this.onCalcSubChange(s.key, x.key, { offset: null }),
+            // Same controls as the stage itself: a lock beside Start and End, and a duration that can be removed.
+            ...(() => {
+              const set = (patch) => this.onCalcSubChange(s.key, x.key, patch);
+              const off = (v) => Math.max(0, workDiff(new Date(v + 'T00:00:00'), s.start, calcCal));
+              const nodur = !!x.noDuration, eLock = !nodur && x.endOffset != null, sLock = !nodur && !eLock && x.offset != null;
+              const SHUT = 'M5.25 7.25V5a2.75 2.75 0 0 1 5.5 0v2.25', OPEN = 'M5.25 7.25V5a2.75 2.75 0 0 1 5.4-.75';
+              const look = (on) => ({ bg: on ? 'rgba(0,140,199,0.12)' : 'transparent', c: on ? 'var(--water-blue)' : 'var(--text-secondary)' });
+              return {
+                hasDuration: !nodur, noDuration: nodur,
+                startLockPressed: sLock ? 'true' : 'false', startLockPath: sLock ? SHUT : OPEN, startLockBg: look(sLock).bg, startLockColor: look(sLock).c,
+                startLockTitle: sLock ? 'Start date is locked. Click to unlock.' : 'Lock the start date and set the sub-stage from it',
+                endLockPressed: eLock ? 'true' : 'false', endLockPath: eLock ? SHUT : OPEN, endLockBg: look(eLock).bg, endLockColor: look(eLock).c,
+                endLockTitle: eLock ? 'End date is locked. Click to unlock.' : 'Lock the end date and work backwards from it',
+                // switching a lock keeps the dates on screen; unlocking lets the sub-stage follow the one before it again
+                onStartLock: () => set(sLock ? { offset: undefined } : { offset: x.sOff, endOffset: undefined }),
+                onEndLock: () => set(eLock ? { endOffset: undefined } : { endOffset: x.eOff, offset: undefined }),
+                onStartChange: (e) => { const v = e.target.value; if (!v) return; const o = off(v);
+                  if (nodur) set({ offset: Math.min(o, x.eOff), amount: Math.max(1, x.eOff - Math.min(o, x.eOff)), unit: 'days' });
+                  else if (eLock) set({ amount: Math.max(1, x.eOff - o), unit: 'days' });
+                  else set({ offset: o }); },
+                onEndChange: (e) => { const v = e.target.value; if (!v) return; const o = off(v);
+                  if (eLock) set({ endOffset: Math.max(1, o) });
+                  else set({ amount: Math.max(1, o - x.sOff), unit: 'days' }); },
+                onRemoveDuration: () => set({ noDuration: true, offset: x.sOff, endOffset: undefined, amount: Math.max(1, x.eOff - x.sOff), unit: 'days' }),
+                onAddDuration: () => set({ noDuration: undefined }),
+              };
+            })(),
             onLabelChange: (e) => this.onCalcSubChange(s.key, x.key, { label: e.target.value }),
             onAmountChange: (e) => this.onCalcSubChange(s.key, x.key, { amount: Math.max(1, parseInt(e.target.value, 10) || 1) }),
             onUnitChange: (e) => this.onCalcSubChange(s.key, x.key, { unit: e.target.value }),
             onRemove: () => this.onCalcRemoveSub(s.key, x.key),
+            ...this.ownerCircle(s.key + '/' + x.key, x.owner && TEAM[x.owner] ? x.owner : '', (k) => this.onCalcSubChange(s.key, x.key, { owner: k || undefined, ownerDraft: undefined })),
             // Owner: type @name. An exact name sets it as you type; a partial one is settled when you leave the field.
             ownerText: x.ownerDraft !== undefined ? x.ownerDraft : (x.owner && TEAM[x.owner] ? '@' + TEAM[x.owner].name.split(' ')[0] : ''),
             ...this.ownerFeedbackAs('owner', x.ownerDraft !== undefined ? x.ownerDraft : (x.owner && TEAM[x.owner] ? '@' + TEAM[x.owner].name.split(' ')[0] : '')),
@@ -5655,24 +5801,66 @@ class Component extends DCLogic {
           key: s.key, label: s.label, startValue: fmtISO(s.start), endValue: fmtISO(s.end),
           // Two on/off options at the bottom of the card. Manual Date Input keeps the stage on its dates (a set start);
           // Concurrent means the stage after this one does not wait for it.
-          showConc: idx < chain.length - 1, isConc: !!s.concurrent, isManual: !!(st.calcStartOverrides || {})[s.key] || !!(st.calcBackward || {})[s.key], isBack: !!(st.calcBackward || {})[s.key], noop: () => {},
+          noHol: !!(st.calcNoHolidays || {})[s.key],
+          // Rules are added like a duration: a dashed button until added, then a box that can be removed (which switches the rules off).
+          ...(() => { const on = !!(st.calcRulesOpen || {})[s.key] || !!s.concurrent || !!(st.calcNoHolidays || {})[s.key]; return { hasRules: on, noRules: !on,
+            onAddRules: () => this.setState(x => ({ calcRulesOpen: { ...(x.calcRulesOpen || {}), [s.key]: true } })),
+            onRemoveRules: () => this.setState(x => { const c = { ...(x.calcConcurrent || x.stageConcurrent || {}) }, h = { ...(x.calcNoHolidays || {}) }, o = { ...(x.calcRulesOpen || {}) };
+              const hadC = !!c[s.key]; delete c[s.key]; delete h[s.key]; delete o[s.key];
+              return { calcNoHolidays: h, calcRulesOpen: o, ...(hadC ? { calcConcurrent: c } : {}) }; }) }; })(),
+          onToggleNoHol: () => this.setState(x => { const o = { ...(x.calcNoHolidays || {}) }; if (o[s.key]) delete o[s.key]; else o[s.key] = true; return { calcNoHolidays: o }; }),
+          showConc: idx < chain.length - 1, isConc: !!s.concurrent, isManual: !!(st.calcStartOverrides || {})[s.key] || !!(st.calcBackward || {})[s.key] || !!(st.calcNoDuration || {})[s.key], isBack: !!(st.calcBackward || {})[s.key], noop: () => {},
           isSingle: fmtISO(s.start) === fmtISO(s.end), showLength: true,
+          // Duration is optional. Without it the stage is simply the Start and End that were picked: both are kept exactly.
+          hasDuration: !(st.calcNoDuration || {})[s.key], noDuration: !!(st.calcNoDuration || {})[s.key],
+          onRemoveDuration: () => this.setState(x => { const b = { ...(x.calcBackward || {}) }; delete b[s.key];
+            return { calcNoDuration: { ...(x.calcNoDuration || {}), [s.key]: true }, calcBackward: b, calcStartOverrides: { ...(x.calcStartOverrides || {}), [s.key]: fmtISO(s.start) }, calcEndExact: { ...(x.calcEndExact || {}), [s.key]: fmtISO(s.end) },
+              calcAmounts: { ...x.calcAmounts, [s.key]: Math.max(0, workDiff(s.end, s.start, calcCal)) }, calcUnits: { ...x.calcUnits, [s.key]: 'days' } }; }),
+          onAddDuration: () => this.setState(x => { const n = { ...(x.calcNoDuration || {}) }; delete n[s.key]; return { calcNoDuration: n }; }),
           dateDir: (st.calcBackward || {})[s.key] ? 'row-reverse' : 'row', startLabel: 'Start', endLabel: 'End',
           onToggleManual: () => this.setState(x => { const o = { ...(x.calcStartOverrides || {}) }, e = { ...(x.calcEndExact || {}) }, b = { ...(x.calcBackward || {}) };
-            if (o[s.key] || b[s.key]) { delete o[s.key]; delete e[s.key]; delete b[s.key]; } else o[s.key] = fmtISO(s.start);
-            return { calcStartOverrides: o, calcEndExact: e, calcBackward: b }; }),
+            const nd = { ...(x.calcNoDuration || {}) };
+            if (o[s.key] || b[s.key] || nd[s.key]) { delete o[s.key]; delete e[s.key]; delete b[s.key]; delete nd[s.key]; } else o[s.key] = fmtISO(s.start);
+            return { calcStartOverrides: o, calcEndExact: e, calcBackward: b, calcNoDuration: nd }; }),
           // Work Backwards: the end date is the fixed point. Start = End minus the length, or pick the start by hand.
-          ...(() => { const b = !!(st.calcBackward || {})[s.key]; const on = { bg: 'var(--water-blue)', c: '#fff' }, off = { bg: 'var(--surface-page)', c: 'var(--text-primary)' };
-            return { fromStartPressed: b ? 'false' : 'true', fromEndPressed: b ? 'true' : 'false', fromStartBg: (b ? off : on).bg, fromStartColor: (b ? off : on).c, fromEndBg: (b ? on : off).bg, fromEndColor: (b ? on : off).c,
-              onSetFromStart: () => { if (b) this.setState(x => { const m = { ...(x.calcBackward || {}) }; delete m[s.key]; return { calcBackward: m, calcStartOverrides: { ...(x.calcStartOverrides || {}), [s.key]: fmtISO(s.start) }, calcEndExact: { ...(x.calcEndExact || {}), [s.key]: fmtISO(s.end) } }; }); },
-              onSetFromEnd: () => { if (!b) this.setState(x => ({ calcBackward: { ...(x.calcBackward || {}), [s.key]: true }, calcStartOverrides: { ...(x.calcStartOverrides || {}), [s.key]: fmtISO(s.start) }, calcEndExact: { ...(x.calcEndExact || {}), [s.key]: fmtISO(s.end) } })); },
+          // A lock beside Start and End. Locking Start fixes the start date: the end follows from the length, or is picked.
+          // Locking End fixes the end date and works backwards. Only one can be locked; with neither, the stage follows the one before it.
+          ...(() => { const k = s.key, back = !!(st.calcBackward || {})[k], sLock = !back && !!(st.calcStartOverrides || {})[k], eLock = back;
+            const SHUT = 'M5.25 7.25V5a2.75 2.75 0 0 1 5.5 0v2.25', OPEN = 'M5.25 7.25V5a2.75 2.75 0 0 1 5.4-.75';
+            const look = (on) => ({ bg: on ? 'rgba(0,140,199,0.12)' : 'transparent', c: on ? 'var(--water-blue)' : 'var(--text-secondary)' });
+            const drop = (m) => { const o = { ...(m || {}) }; delete o[k]; return o; };
+            const clear = (x) => ({ calcStartOverrides: drop(x.calcStartOverrides), calcEndExact: drop(x.calcEndExact), calcBackward: drop(x.calcBackward) });
+            return {
+              startLockPressed: sLock ? 'true' : 'false', startLockPath: sLock ? SHUT : OPEN, startLockBg: look(sLock).bg, startLockColor: look(sLock).c,
+              startLockTitle: sLock ? 'Start date is locked. Click to unlock.' : 'Lock the start date and set the stage from it',
+              endLockPressed: eLock ? 'true' : 'false', endLockPath: eLock ? SHUT : OPEN, endLockBg: look(eLock).bg, endLockColor: look(eLock).c,
+              endLockTitle: eLock ? 'End date is locked. Click to unlock.' : 'Lock the end date and work backwards from it',
+              // nothing moves when a lock is switched: the dates on screen are kept
+              onStartLock: () => this.setState(x => sLock ? clear(x) : { calcBackward: drop(x.calcBackward), calcStartOverrides: { ...(x.calcStartOverrides || {}), [k]: fmtISO(s.start) }, ...(back ? { calcEndExact: { ...(x.calcEndExact || {}), [k]: fmtISO(s.end) } } : {}) }),
+              onEndLock: () => this.setState(x => eLock ? clear(x) : { calcBackward: { ...(x.calcBackward || {}), [k]: true }, calcStartOverrides: { ...(x.calcStartOverrides || {}), [k]: fmtISO(s.start) }, calcEndExact: { ...(x.calcEndExact || {}), [k]: fmtISO(s.end) } }),
             }; })(),
           onToggleBack: () => this.setState(x => { const o = { ...(x.calcStartOverrides || {}) }, e = { ...(x.calcEndExact || {}) }, b = { ...(x.calcBackward || {}) };
             if (b[s.key]) delete b[s.key]; else b[s.key] = true;
             o[s.key] = fmtISO(s.start); e[s.key] = fmtISO(s.end); // nothing moves when the option is switched
             return { calcStartOverrides: o, calcEndExact: e, calcBackward: b }; }),
           onToggleConc: () => this.setState(x => { const o = { ...(x.calcConcurrent || x.stageConcurrent || {}) }; if (o[s.key]) delete o[s.key]; else o[s.key] = true; return { calcConcurrent: o }; }),
-          ...(() => { const pk = this.ownerPicker(s.key); return { showOwner: !st.altEditId, ownerText: pk.text, ...this.ownerFeedbackAs('owner', pk.text), ownerOnChange: pk.onChange, ownerOnBlur: pk.onBlur, ownerOnKeyDown: pk.onKeyDown }; })(),
+          ...(() => { const pk = this.ownerPicker(s.key); const open = !st.altEditId && st.ownerMenu === s.key;
+            const pick = (k) => () => { this.setOwner(s.key, k); this.setState({ ownerMenu: null }); };
+            // (sub-stages build the same circle and list through ownerCircle below)
+            const ini = (k) => window.lpInitials ? window.lpInitials(TEAM[k].name, k) : TEAM[k].name[0];
+            const ownerChoices = !open ? [] : [{ key: '', name: 'No owner', mark: '?', photo: '', dot: 'transparent', ring: '1.5px dashed rgba(255,255,255,0.5)' }]
+              .concat(Object.keys(TEAM).filter(k => k === pk.value || (window.lpProfile && window.lpProfile(k))).sort((x, y) => TEAM[x].name.localeCompare(TEAM[y].name)).map(k => { const p2 = window.lpProfile ? window.lpProfile(k) : null;
+                return { key: k, name: TEAM[k].name, mark: ini(k), photo: (p2 && p2.photo) || '', dot: 'var(--water-blue)', ring: 'none' }; }))
+              .map(c => { const on = (pk.value || '') === c.key; return { ...c, initials: !!c.key && !c.photo, none: !c.key, isChecked: on, checked: on ? 'true' : 'false', bg: on ? 'rgba(255,255,255,0.1)' : 'transparent', onPick: pick(c.key) }; });
+            const who = pk.value, pr = who && window.lpProfile ? window.lpProfile(who) : null, nm = who ? TEAM[who].name : '';
+            const photo = (pr && pr.photo) || '';
+            return { showOwner: !st.altEditId, ownerOpen: open, ownerOpenAttr: open ? 'true' : 'false',
+              onOwnerToggle: () => this.setState({ ownerMenu: open ? null : s.key }), onOwnerClose: () => this.setState({ ownerMenu: null }), ownerChoices,
+              ownerTip: who ? 'Owner: ' + nm + '. Click to change.' : 'No owner yet. Click to assign one.',
+              ownerPhoto: photo, ownerInitials: !!who && !photo, ownerNone: !who, ownerMark: who ? (window.lpInitials ? window.lpInitials(nm, who) : nm[0]) : '?',
+              ownerMarkSize: who ? '11px' : '15px',
+              ownerRing: who ? '1px solid transparent' : '1.5px dashed var(--neutral-300)', ownerBg: who ? 'var(--water-blue)' : 'var(--surface-page)', ownerFg: who ? '#fff' : 'var(--text-secondary)',
+              ownerText: pk.text, ...this.ownerFeedbackAs('owner', pk.text), ownerOnChange: pk.onChange, ownerOnBlur: pk.onBlur, ownerOnKeyDown: pk.onKeyDown }; })(),
           amount: String(s.amount), unit: s.unit,
           // Forwards (the default): pick the Start first; End = Start + the length, or pick the End by hand.
           // Work Backwards: pick the End first; Start = End minus the length, or pick the Start by hand.
@@ -5690,14 +5878,20 @@ class Component extends DCLogic {
               return { calcEndExact: { ...(x.calcEndExact || {}), [k]: ev }, calcAmounts: { ...x.calcAmounts, [k]: span(start, ev) }, calcUnits: { ...x.calcUnits, [k]: 'days' } }; }); };
             // Typing a length recalculates the other date from the anchor, so a hand-picked one is let go.
             const unpinOther = (x) => back ? { calcStartOverrides: drop(x.calcStartOverrides, k) } : { calcEndExact: drop(x.calcEndExact, k) };
+            // No duration: each date is set on its own and the other one stays where it is.
+            const pickFree = (which, v) => { if (!v) return; this.setState(x => {
+              let a = which === 'start' ? v : fmtISO(s.start), b = which === 'end' ? v : fmtISO(s.end);
+              if (b < a) { if (which === 'start') b = a; else a = b; }
+              return { calcStartOverrides: { ...(x.calcStartOverrides || {}), [k]: a }, calcEndExact: { ...(x.calcEndExact || {}), [k]: b }, calcAmounts: { ...x.calcAmounts, [k]: span(a, b) }, calcUnits: { ...x.calcUnits, [k]: 'days' } }; }); };
+            const nodur = !!(st.calcNoDuration || {})[k];
             return {
-              onStartChange: (e) => back ? pickOther(e.target.value) : pickAnchor(e.target.value),
-              onEndChange: (e) => back ? pickAnchor(e.target.value) : pickOther(e.target.value),
+              onStartChange: (e) => nodur ? pickFree('start', e.target.value) : back ? pickOther(e.target.value) : pickAnchor(e.target.value),
+              onEndChange: (e) => nodur ? pickFree('end', e.target.value) : back ? pickAnchor(e.target.value) : pickOther(e.target.value),
               onAmountChange: (e) => { const n = Math.max(1, parseInt(e.target.value, 10) || 1); this.setState(x => ({ calcAmounts: { ...x.calcAmounts, [k]: n }, ...unpinOther(x) })); },
               onUnitChange: (e) => { const v = e.target.value; this.setState(x => ({ calcUnits: { ...x.calcUnits, [k]: v }, ...unpinOther(x) })); },
             };
           })(),
-        }));
+        }); });
       })(),
       onToggleTimelineMenu: this.onToggleTimelineMenu,
       onTimelineDownloadCsv: this.onTimelineDownloadCsv, onTimelineDownloadActuals: this.onTimelineDownloadActuals, onTimelineDownloadPng: this.onTimelineDownloadPng, onTimelineShareSlack: this.onTimelineShareSlack, slackOn: !!(window.lpSlackOn && window.lpSlackOn()),
