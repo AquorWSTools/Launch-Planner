@@ -1259,27 +1259,22 @@
           </sc-if>
           <sc-if value="{{ progLaned }}" hint-placeholder-val="{{ false }}">
           <div style="position:relative;padding-top:14px;">
-            <div style="position:relative;display:flex;flex-direction:column;gap:10px;">
-              <sc-for list="{{ tlBarLanes }}" as="lane" hint-placeholder-count="2">
-                <div style="position:relative;height:52px;">
-                  <sc-for list="{{ lane.segs }}" as="seg" hint-placeholder-count="3">
-                    <div title="{{ seg.title }}" style="position:absolute;top:0;left:{{ seg.left }};width:calc({{ seg.width }} - 3px);min-width:6px;display:flex;flex-direction:column;gap:2px;overflow:hidden;">
-                      <div style="height:14px;margin-bottom:6px;flex-shrink:0;"><div style="height:100%;box-sizing:border-box;background:{{ seg.trackColor }};box-shadow:{{ seg.outline }};border-radius:3px;overflow:hidden;position:relative;">
+            <div style="position:relative;height:14px;">
+              <sc-for list="{{ tlBarBase }}" as="seg" hint-placeholder-count="3">
+                <div title="{{ seg.title }}" style="position:absolute;top:0;height:100%;left:{{ seg.left }};width:calc({{ seg.width }} - 3px);min-width:6px;"><div style="height:100%;box-sizing:border-box;background:{{ seg.trackColor }};box-shadow:{{ seg.outline }};border-radius:3px;overflow:hidden;position:relative;">
                     <div style="height:100%;width:{{ seg.fillWidth }};background:{{ seg.fillColor }};"></div>
                     <sc-for list="{{ seg.holidays }}" as="hb" hint-placeholder-count="0">
                       <div title="{{ hb.title }}" style="position:absolute;top:0;bottom:0;left:{{ hb.left }};width:{{ hb.width }};min-width:3px;background:repeating-linear-gradient(135deg, rgba(70,80,92,0.75) 0 3px, rgba(70,80,92,0.35) 3px 6px);"></div>
                     </sc-for>
                   </div></div>
-                      <div style="display:flex;align-items:center;gap:4px;min-width:0;">
-                    <sc-if value="{{ seg.isConc }}" hint-placeholder-val="{{ false }}">
-                      <svg title="Overlapping" width="11" height="9" viewBox="0 0 11 9" fill="none" stroke="var(--water-blue)" stroke-width="2" stroke-linecap="round" style="flex-shrink:0;"><title>Overlapping: runs alongside the plan</title><path d="M1 2h7M3 7h7"></path></svg>
-                    </sc-if>
-                    <span style="font-size:12px;font-weight:600;color:{{ seg.labelColor }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ seg.label }}</span>
-                  </div>
-                  <span style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ seg.dateLabel }}</span>
-                    </div>
-                  </sc-for>
-                </div>
+              </sc-for>
+              <sc-for list="{{ tlBarOver }}" as="seg" hint-placeholder-count="1">
+                <sc-if value="{{ seg.overBox }}" hint-placeholder-val="{{ true }}">
+                  <div title="{{ seg.title }}" style="position:absolute;top:0;height:100%;box-sizing:border-box;left:{{ seg.left }};width:{{ seg.width }};min-width:6px;border:1.5px dashed {{ seg.overColor }};border-radius:3px;"></div>
+                </sc-if>
+                <sc-if value="{{ seg.overLine }}" hint-placeholder-val="{{ false }}">
+                  <div title="{{ seg.title }}" style="position:absolute;top:{{ seg.lineTop }};height:6px;margin-top:-3px;left:{{ seg.left }};width:{{ seg.width }};min-width:6px;display:flex;align-items:center;"><div style="width:100%;border-top:1.5px dashed {{ seg.overColor }};"></div></div>
+                </sc-if>
               </sc-for>
               <sc-if value="{{ tlBarShowToday }}" hint-placeholder-val="{{ false }}">
                 <div style="position:absolute;top:-14px;bottom:0;left:{{ tlBarTodayLeft }};width:0;display:flex;flex-direction:column;align-items:center;pointer-events:none;z-index:1;">
@@ -1287,6 +1282,17 @@
                   <div style="flex:1;width:2px;background:var(--text-primary);border-radius:1px;"></div>
                 </div>
               </sc-if>
+            </div>
+            <div data-tl-labels="1" style="position:relative;height:34px;margin-top:8px;">
+              <sc-for list="{{ tlBarLabels }}" as="seg" hint-placeholder-count="4">
+                <div data-tl-label="1" title="{{ seg.title }}" style="position:absolute;top:0;left:{{ seg.left }};display:flex;flex-direction:column;gap:2px;white-space:nowrap;">
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <span style="font-size:12px;font-weight:600;color:{{ seg.labelColor }};">{{ seg.label }}</span>
+                    <sc-if value="{{ seg.over }}" hint-placeholder-val="{{ false }}"><svg width="20" height="12" viewBox="0 0 20 12" fill="none" stroke="var(--text-secondary)" stroke-width="1.2" stroke-linecap="round" aria-hidden="true" style="flex-shrink:0;"><title>Overlapping: runs alongside the plan</title><circle cx="2.5" cy="3" r="1.7"></circle><circle cx="10" cy="3" r="1.7"></circle><circle cx="17.5" cy="3" r="1.7"></circle><circle cx="10" cy="9.2" r="1.7"></circle><circle cx="17.5" cy="9.2" r="1.7"></circle><path d="M4.2 3h4.1M11.7 3h4.1M11.7 9.2h4.1M10 4.7v2.8"></path></svg></sc-if>
+                  </div>
+                  <span style="font-size:11px;color:var(--text-secondary);">{{ seg.dateLabel }}</span>
+                </div>
+              </sc-for>
             </div>
           </div>
           </sc-if>
@@ -2522,6 +2528,20 @@ function fmtISO(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).pad
 function addDays(d, n) { const r = new Date(d); r.setDate(r.getDate() + n); return r; }
 // The launch date is the latest end of any stage: an overlapping stage can run past the last one in the list.
 const lastEnd = (list) => list.reduce((m, s) => (s.end > m ? s.end : m), list[0].end);
+// Timeline Progress labels sit at each stage's start. Where two would collide the later one is nudged right
+// (and the last ones are kept inside the card), so every name stays readable.
+function lpFixTlLabels() {
+  document.querySelectorAll('[data-tl-labels]').forEach(row => {
+    const W = row.clientWidth; if (!W) return;
+    const items = Array.from(row.querySelectorAll('[data-tl-label]'));
+    items.forEach(e => { e.style.transform = ''; });
+    const pos = items.map(e => ({ e, l: e.offsetLeft, w: e.offsetWidth })).sort((a, b) => a.l - b.l);
+    let x = -Infinity; pos.forEach(p => { p.x = Math.max(p.l, x); x = p.x + p.w + 14; });
+    let r = W; for (let i = pos.length - 1; i >= 0; i--) { const p = pos[i]; if (p.x + p.w > r) p.x = Math.max(0, r - p.w); r = p.x - 14; }
+    pos.forEach(p => { if (Math.abs(p.x - p.l) > 0.5) p.e.style.transform = 'translateX(' + (p.x - p.l).toFixed(1) + 'px)'; });
+  });
+}
+window.addEventListener('resize', () => lpFixTlLabels());
 function diffDays(a, b) { return Math.round((a - b) / 86400000); }
 function durLabel(amount, unit) { if (Number(amount) === 0) return '1 day'; return amount + ' ' + (Number(amount) === 1 ? String(unit || '').replace(/s$/, '') : unit); }
 function localISO(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -4981,7 +5001,7 @@ class Component extends DCLogic {
           subCountLabel: subList.length + ' sub-stage' + (subList.length === 1 ? '' : 's'),
           subExtended: !!s.extendedBySubs, subExtendedNote: s.extendedBySubs ? 'Extended by sub-stages (planned ' + s.ownDays + ' days)' : '',
           subRows: subList.map(x => { const k = x.owner && TEAM[x.owner] ? x.owner : ''; const pr = k && window.lpProfile ? window.lpProfile(k) : null; return { key: x.key, label: x.label, startLabel: fmtDate(x.start), endLabel: fmtDate(x.end), durationLabel: durLabel(x.amount, x.unit), ownerLabel: k ? ((pr && pr.name) || TEAM[k].name.split(' ')[0]) : '' }; }),
-          durationLabel: durLabel(s.amount, s.unit) + (s.concurrent ? ' \u00b7 concurrent' : ''),
+          durationLabel: durLabel(s.amount, s.unit) + (s.concurrent ? ' \u00b7 overlapping' : ''),
           ...(() => { const oi = this.ownerInfo(s.key, s.start, s.end); return { ownerLabel: oi.ownerLabel, ownerColor: oi.ownerColor, ownerCur: oi.key ? 'pointer' : 'default', onAssignOwner: () => this.assignTo(oi.key, s.key) }; })(),
           ...(() => {
             // Status and the one action this stage offers right now.
@@ -5122,6 +5142,19 @@ class Component extends DCLogic {
         if (!lane) { lane = { key: 'lane-' + lanes.length, end: 0, segs: [] }; lanes.push(lane); }
         lane.segs.push(g); lane.end = Math.max(g.t1, g.t0 + 1);
       });
+      // One line: stages that follow one another are solid bars. A stage that overlaps them is drawn over the bars
+      // as a dashed box; where two or more overlapping stages run at the same time each is a dashed line instead.
+      const order = segs.slice().sort((a, b) => a.t0 - b.t0 || (a.isConc ? 1 : 0) - (b.isConc ? 1 : 0));
+      let baseEnd = -Infinity;
+      order.forEach(g => { if (!g.isConc && g.t0 >= baseEnd) { g.over = false; baseEnd = Math.max(g.t1, g.t0 + 1); } else g.over = true; });
+      const overs = order.filter(g => g.over), oLanes = [];
+      overs.forEach(g => {
+        g.overColor = g.done ? 'var(--water-blue)' : g.labelColor === 'var(--status-danger)' ? 'var(--status-danger)' : 'var(--text-primary)';
+        const clash = overs.some(o => o !== g && o.t0 < g.t1 && g.t0 < o.t1);
+        g.overBox = !clash; g.overLine = clash;
+        if (clash) { let li = oLanes.findIndex(e => g.t0 >= e); if (li < 0) { li = oLanes.length; oLanes.push(0); } oLanes[li] = Math.max(g.t1, g.t0 + 1); g.lineIdx = li; }
+      });
+      overs.forEach(g => { if (g.overLine) g.lineTop = ((g.lineIdx + 1) / (oLanes.length + 1) * 100).toFixed(1) + '%'; });
       // Today falls between stages (nothing is under way): mark the start of the next stage still to come.
       if (now >= t0 && now <= t1 && !segs.some(g => g.hasToday)) { const nxt = segs.filter(g => !g.done && g.t0 >= now).sort((a, b) => a.t0 - b.t0)[0]; if (nxt) { nxt.hasToday = true; nxt.todayLeft = '0%'; } }
       const gSpan = Math.max(1, t1 - t0 + 86400000);
@@ -5151,7 +5184,7 @@ class Component extends DCLogic {
       const daysLeft = diffDays(new Date(t1), today);
       const todayPct = Math.max(0, Math.min(100, (now - t0) / span * 100));
       return {
-        segs, lanes, pct, showToday: now >= t0 && now <= t1, todayLeft: todayPct + '%', ganttRows, ganttTicks, ganttTodayLeft, ganttHolidays, barHolidays,
+        segs, lanes, base: order.filter(g => !g.over), overs, labels: order, pct, showToday: now >= t0 && now <= t1, todayLeft: todayPct + '%', ganttRows, ganttTicks, ganttTodayLeft, ganttHolidays, barHolidays,
         startLabel: fmtDate(new Date(t0)), endLabel: fmtDate(new Date(t1)),
         summary: pct + '% complete · ' + (daysLeft > 0 ? lpSpan(daysLeft) + ' to launch' : daysLeft === 0 ? 'Launches today' : 'Launch date passed'),
       };
@@ -5162,6 +5195,7 @@ class Component extends DCLogic {
     const tlBar = mkBar(tlSrc, st.holidays);
     const progAlt = (st.altTimelines || []).find(a => a.id === st.progressSource);
     const altSrc = progAlt ? progAlt.stages.map(x => ({ key: x.key, label: x.label, start: new Date(x.start + 'T00:00:00'), end: new Date(x.end + 'T00:00:00'), concurrent: !!x.concurrent })) : [];
+    setTimeout(lpFixTlLabels, 0);
     const progBar = progAlt ? mkBar(altSrc, progAlt.holidays || st.holidays) : tlBar;
     const progCompare = !!progAlt && !!st.progCompare && tlSrc.length > 0 && altSrc.length > 0;
     const cmp = (() => {
@@ -5568,12 +5602,12 @@ holSectionOpen: !!st.holSectionOpen, holSectionClosed: !st.holSectionOpen, onTog
       onToggleTlView: () => this.setState(x => ({ tlViewMode: (x.tlViewMode || LP_TL_DEFAULT) === 'chart' ? 'table' : 'chart' })),
       tlGanttRows: tlBar.ganttRows, tlGanttTicks: tlBar.ganttTicks, tlGanttTodayLeft: tlBar.ganttTodayLeft, tlGanttHolidays: tlBar.ganttHolidays, tlBarHolidays: progBar.barHolidays, tlHasHolidays: tlBar.ganttHolidays.length > 0,
       altGhostSegs: (tlBar.segs || []).map(g => ({ grow: g.grow, label: g.label, dateLabel: g.dateLabel })),
-      tlBarSegs: progBar.segs, tlBarLanes: progBar.lanes || [], tlBarTodayBottom: (progBar.lanes || []).length > 1 ? '0' : '34px', tlBarSummary: progBar.summary, tlBarStart: progBar.startLabel, tlBarEnd: progBar.endLabel, tlBarShowToday: progBar.showToday, tlBarTodayLeft: progBar.todayLeft, tlGanttShowToday: tlBar.showToday,
+      tlBarSegs: progBar.segs, tlBarBase: progBar.base || [], tlBarOver: progBar.overs || [], tlBarLabels: progBar.labels || [], tlBarLanes: progBar.lanes || [], tlBarTodayBottom: (progBar.lanes || []).length > 1 ? '0' : '34px', tlBarSummary: progBar.summary, tlBarStart: progBar.startLabel, tlBarEnd: progBar.endLabel, tlBarShowToday: progBar.showToday, tlBarTodayLeft: progBar.todayLeft, tlGanttShowToday: tlBar.showToday,
       progHasAlts: (st.altTimelines || []).length > 0, progSourceValue: progAlt ? progAlt.id : 'projected',
       progSourceOptions: [{ value: 'projected', label: 'Projected Timeline' }, ...(st.altTimelines || []).map(a => ({ value: a.id, label: a.name }))],
       onProgSourceChange: (e) => this.setState({ progressSource: e.target.value === 'projected' ? null : e.target.value }),
       ...(progCompare ? { tlBarStart: cmp.start, tlBarEnd: cmp.end, tlBarSummary: 'Projected: ' + tlBar.summary + ' · ' + progAlt.name + ': ' + progBar.summary } : {}),
-      progIsAlt: !!progAlt, progCompare, progSingle: !progCompare, progLaned: !progCompare && (progBar.lanes || []).length > 1, progFlat: !progCompare && (progBar.lanes || []).length <= 1,
+      progIsAlt: !!progAlt, progCompare, progSingle: !progCompare, progLaned: !progCompare && (progBar.overs || []).length > 0, progFlat: !progCompare && !(progBar.overs || []).length,
       progCompareLabel: progCompare ? 'Comparing' : 'Compare',
       progCompareBg: progCompare ? 'var(--text-primary)' : 'var(--surface-page)', progCompareColor: progCompare ? 'var(--surface-page)' : 'var(--text-primary)',
       onToggleProgCompare: () => this.setState(x => ({ progCompare: !x.progCompare })),
