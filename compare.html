@@ -262,6 +262,8 @@
 })();
 function addDays(d, n) { const r = new Date(d); r.setDate(r.getDate() + n); return r; }
 function fmtISO(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+// The launch date is the latest end of any stage: an overlapping stage can run past the last one in the list.
+const lastEnd = (list) => list.reduce((m, s) => (s.end > m ? s.end : m), list[0].end);
 function diffDays(a, b) { return Math.round((a - b) / 86400000); }
 function dateLabel(d) { return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); }
 function fmtDate(s) { return s ? dateLabel(new Date(s + 'T00:00:00')) : 'Not set'; }
@@ -346,7 +348,7 @@ class Component extends DCLogic {
     const items = st.ids.map(id => all.find(p => p.id === id)).filter(Boolean).map(p => {
       const stages = computeStageDates(p);
       const defs = (p.state && p.state.customStages) || [];
-      const own = stages.length ? fmtISO(stages[stages.length - 1].end) : deriveLaunchDate(p);
+      const own = stages.length ? fmtISO(lastEnd(stages)) : deriveLaunchDate(p);
       const pusher = all.filter(k => k.parentId === p.id && k.influencesLaunch !== false)
         .map(k => ({ k, d: deriveLaunchDate(k) })).filter(x => x.d && (!own || x.d > own))
         .sort((a, b) => b.d.localeCompare(a.d))[0];

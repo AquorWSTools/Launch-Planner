@@ -204,7 +204,10 @@
                 <button onClick="{{ onNewSkipYes }}" style="height:32px;padding:0 16px;border:none;background:{{ onNewSkipYesBg }};color:{{ onNewSkipYesColor }};font-size:13px;font-weight:600;font-family:var(--font-body);cursor:pointer;">Yes</button>
               </div>
             </div>
-            <span style="font-size:15px;font-weight:700;color:var(--text-primary);">Holidays</span>
+            <button type="button" onClick="{{ onToggleNewHol }}" aria-expanded="{{ newHolOpen }}" data-lp-notip="1" style="display:flex;align-items:center;gap:8px;width:100%;background:none;border:none;padding:0;font-family:var(--font-body);cursor:pointer;text-align:left;color:var(--text-primary);"><sc-if value="{{ newHolClosed }}" hint-placeholder-val="{{ true }}"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M4.5 2.5 8 6l-3.5 3.5"></path></svg></sc-if><sc-if value="{{ newHolOpen }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M2.5 4.5 6 8l3.5-3.5"></path></svg></sc-if><span style="font-size:15px;font-weight:700;">Holidays</span><span style="font-size:12px;color:var(--text-secondary);">{{ newHolSummary }}</span></button>
+            <sc-if value="{{ newHolOpen }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:10px;">
+            <sc-if value="{{ newCompanyHolNote }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:var(--text-secondary);">{{ newCompanyHolNote }}</span></sc-if>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;">
               <label style="display:flex;flex-direction:column;gap:4px;"><span style="font-size:12px;color:var(--text-secondary);">Holiday start</span><input type="date" value="{{ newHolDate }}" onChange="{{ onNewHolDateChange }}" style="box-sizing:border-box;font-family:var(--font-body);font-size:13px;padding:8px 10px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);background:#fff;outline:none;"></label>
               <label style="display:flex;flex-direction:column;gap:4px;"><span style="font-size:12px;color:var(--text-secondary);">End (optional)</span><input type="date" value="{{ newHolEnd }}" min="{{ newHolDate }}" onChange="{{ onNewHolEndChange }}" style="box-sizing:border-box;font-family:var(--font-body);font-size:13px;padding:8px 10px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);background:#fff;outline:none;"></label>
@@ -223,7 +226,7 @@
               <div style="display:flex;flex-direction:column;gap:6px;">
                 <sc-for list="{{ newHolidayRows }}" as="hd" hint-placeholder-count="1">
                   <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 12px;background:#FFF3D6;border:1px solid {{ hd.rowBorder }};border-radius:var(--radius-sm);font-size:13px;color:#8A5300;">
-                    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;min-width:0;"><strong style="font-weight:700;">{{ hd.name }}</strong><span>{{ hd.label }}</span></div>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;min-width:0;"><strong style="font-weight:700;">{{ hd.name }}</strong><span>{{ hd.label }}</span><sc-if value="{{ hd.isCompany }}" hint-placeholder-val="{{ false }}"><span title="Set for every project by a product manager or admin on the Team page. Removing it here only affects this timeline." style="font-size:11px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#8A5300;background:#FFFFFF;border:1px solid #F2D08A;border-radius:999px;padding:1px 8px;white-space:nowrap;">Company holiday</span></sc-if></div>
                     <div style="display:flex;gap:14px;">
                       <button onClick="{{ hd.onEdit }}" style="background:none;border:none;padding:0;font-size:13px;font-weight:600;font-family:var(--font-body);color:var(--text-link);cursor:pointer;">Edit</button>
                       <button type="button" onClick="{{ hd.onRemove }}" title="Delete holiday" aria-label="Delete holiday" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:none;border:none;border-radius:var(--radius-sm);padding:0;color:var(--status-danger);cursor:pointer;" style-hover="background:#fdecea;"><svg class="lp-trash" width="16" height="17" viewBox="0 0 400 420" fill="currentColor" aria-hidden="true"><path d="M92 156h216l-16 214a24 24 0 0 1-24 22H132a24 24 0 0 1-24-22z"></path><g class="lp-trash-lid"><path d="M166 62h68a14 14 0 0 1 14 14v14h60a14 14 0 0 1 14 14v12a14 14 0 0 1-14 14H92a14 14 0 0 1-14-14v-12a14 14 0 0 1 14-14h60V76a14 14 0 0 1 14-14z"></path></g></svg></button>
@@ -231,6 +234,8 @@
                   </div>
                 </sc-for>
               </div>
+            </sc-if>
+            </div>
             </sc-if>
           </div>
           <div style="display:flex;flex-direction:column;gap:10px;padding-top:16px;border-top:1px solid var(--border-default);">
@@ -833,6 +838,8 @@ function stageDone(s, key) {
   return !!(((s && s.stageComplete) || {})[key] || pr.ended);
 }
 function localISO(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+// Company holidays (set on the Team page by a product manager or admin) are pre-loaded into a new project's list.
+const companyHolKeys = () => (window.lpTeamHolidays ? window.lpTeamHolidays() : []).map(h => h.date + '_' + (h.end && h.end > h.date ? h.end : ''));
 function makeCal(holidays, skipWeekends) {
   const list = (holidays || []).filter(x => x && x.date).slice().sort((a, b) => a.date < b.date ? -1 : 1);
   if (!list.length && !skipWeekends) return null;
@@ -912,6 +919,8 @@ function rawStageDates(p) {
   });
 }
 function stageColor(i) { return 'color-mix(in oklch, var(--water-blue) ' + Math.max(30, 92 - i * 14) + '%, white)'; }
+// The launch date is the latest end of any stage: an overlapping stage can run past the last one in the list.
+const lastEnd = (list) => list.reduce((m, s) => (s.end > m ? s.end : m), list[0].end);
 function diffDays(a, b) { return Math.round((a - b) / 86400000); }
 function dateLabel(d) { return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); }
 // Stages are user-defined, so a colour cannot stand for a stage name. Two alternating shades only mark where one stage ends and the next begins.
@@ -1565,10 +1574,12 @@ class Component extends DCLogic {
           onNewHolNameKeyDown: (e) => { if (e.key === 'Enter') this.onNewAddHoliday(); },
           onNewAddHoliday: this.onNewAddHoliday, onNewCancelEditHoliday: this.onNewCancelEditHoliday,
           newAddHolDisabled: !st.newHolDate, newHolEditing: !!st.newHolEditId, newHolNotEditing: !st.newHolEditId,
+newHolOpen: !!st.newHolOpen, newHolClosed: !st.newHolOpen, onToggleNewHol: () => this.setState(s2 => ({ newHolOpen: !s2.newHolOpen })), newHolSummary: (() => { const l = (st.newHolidays || []), c = l.filter(x => companyHolKeys().includes(x.date + '_' + (x.end && x.end > x.date ? x.end : ''))).length; return !l.length ? 'None added' : l.length + (l.length === 1 ? ' holiday' : ' holidays') + (c ? ', ' + (c === l.length ? (c === 1 ? 'from' : 'all from') : c + ' from') + ' the company list' : ''); })(),
           hasNewHolidays: (st.newHolidays || []).length > 0,
+          newCompanyHolNote: (() => { const n = (st.newHolidays || []).filter(x => companyHolKeys().includes(x.date + '_' + (x.end && x.end > x.date ? x.end : ''))).length; return n ? n + ' company holiday' + (n === 1 ? ' is' : 's are') + ' already included below. Remove any that should not apply to this project.' : ''; })(),
           newHolidayRows: (st.newHolidays || []).map(x => { const id = this.holId(x); const days = x.end && x.end > x.date ? diffDays(new Date(x.end + 'T00:00:00'), new Date(x.date + 'T00:00:00')) + 1 : 1; return {
             key: id, name: x.name || 'Holiday', label: holidayRangeLabel(x, { month: 'short', day: 'numeric', year: 'numeric' }) + (days > 1 ? ' · ' + days + ' days' : ''),
-            rowBorder: st.newHolEditId === id ? 'var(--water-blue)' : '#F2D08A',
+            rowBorder: st.newHolEditId === id ? 'var(--water-blue)' : '#F2D08A', isCompany: companyHolKeys().includes(x.date + '_' + (x.end && x.end > x.date ? x.end : '')),
             onEdit: () => this.setState({ newHolEditId: id, newHolDate: x.date, newHolEnd: x.end || '', newHolName: x.name || '' }),
             onRemove: () => this.setState(s2 => ({ newHolidays: (s2.newHolidays || []).filter(y => this.holId(y) !== id), ...(s2.newHolEditId === id ? { newHolEditId: null, newHolDate: '', newHolEnd: '', newHolName: '' } : {}) })),
           }; }),
@@ -1669,7 +1680,7 @@ class Component extends DCLogic {
               const defs = (p.state && p.state.customStages) || [];
               const lab = (x) => (defs.find(d => d.key === x.key) || {}).label || x.label || x.key;
               const cur = stages.find(x => !x.complete && x.start <= today) || stages.find(x => !x.complete) || null;
-              const launchIso = p._launchDate || (stages.length ? localISO(stages[stages.length - 1].end) : '');
+              const launchIso = p._launchDate || (stages.length ? localISO(lastEnd(stages)) : '');
               const dl = launchIso ? diffDays(new Date(launchIso + 'T00:00:00'), today) : null;
               const ci = cur ? stages.indexOf(cur) : -1;
               // A stage already running alongside the current one (a concurrent stage) is in progress, not "next".

@@ -1257,7 +1257,40 @@
               </div>
             </div>
           </sc-if>
-          <sc-if value="{{ progSingle }}" hint-placeholder-val="{{ true }}">
+          <sc-if value="{{ progLaned }}" hint-placeholder-val="{{ false }}">
+          <div style="position:relative;padding-top:14px;">
+            <div style="position:relative;display:flex;flex-direction:column;gap:10px;">
+              <sc-for list="{{ tlBarLanes }}" as="lane" hint-placeholder-count="2">
+                <div style="position:relative;height:52px;">
+                  <sc-for list="{{ lane.segs }}" as="seg" hint-placeholder-count="3">
+                    <div title="{{ seg.title }}" style="position:absolute;top:0;left:{{ seg.left }};width:calc({{ seg.width }} - 3px);min-width:6px;display:flex;flex-direction:column;gap:2px;overflow:hidden;">
+                      <div style="height:14px;margin-bottom:6px;flex-shrink:0;"><div style="height:100%;box-sizing:border-box;background:{{ seg.trackColor }};box-shadow:{{ seg.outline }};border-radius:3px;overflow:hidden;position:relative;">
+                    <div style="height:100%;width:{{ seg.fillWidth }};background:{{ seg.fillColor }};"></div>
+                    <sc-for list="{{ seg.holidays }}" as="hb" hint-placeholder-count="0">
+                      <div title="{{ hb.title }}" style="position:absolute;top:0;bottom:0;left:{{ hb.left }};width:{{ hb.width }};min-width:3px;background:repeating-linear-gradient(135deg, rgba(70,80,92,0.75) 0 3px, rgba(70,80,92,0.35) 3px 6px);"></div>
+                    </sc-for>
+                  </div></div>
+                      <div style="display:flex;align-items:center;gap:4px;min-width:0;">
+                    <sc-if value="{{ seg.isConc }}" hint-placeholder-val="{{ false }}">
+                      <svg title="Overlapping" width="11" height="9" viewBox="0 0 11 9" fill="none" stroke="var(--water-blue)" stroke-width="2" stroke-linecap="round" style="flex-shrink:0;"><title>Overlapping: runs alongside the plan</title><path d="M1 2h7M3 7h7"></path></svg>
+                    </sc-if>
+                    <span style="font-size:12px;font-weight:600;color:{{ seg.labelColor }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ seg.label }}</span>
+                  </div>
+                  <span style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ seg.dateLabel }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-for>
+              <sc-if value="{{ tlBarShowToday }}" hint-placeholder-val="{{ false }}">
+                <div style="position:absolute;top:-14px;bottom:0;left:{{ tlBarTodayLeft }};width:0;display:flex;flex-direction:column;align-items:center;pointer-events:none;z-index:1;">
+                  <span style="font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-primary);line-height:12px;white-space:nowrap;">Today</span>
+                  <div style="flex:1;width:2px;background:var(--text-primary);border-radius:1px;"></div>
+                </div>
+              </sc-if>
+            </div>
+          </div>
+          </sc-if>
+          <sc-if value="{{ progFlat }}" hint-placeholder-val="{{ true }}">
           <div style="position:relative;padding-top:14px;">
             <div style="display:flex;gap:3px;height:14px;">
               <sc-for list="{{ tlBarSegs }}" as="seg" hint-placeholder-count="6">
@@ -1282,7 +1315,7 @@
                 <div title="{{ seg.title }}" style="flex-grow:{{ seg.grow }};flex-basis:0;min-width:6px;overflow:hidden;display:flex;flex-direction:column;gap:2px;">
                   <div style="display:flex;align-items:center;gap:4px;min-width:0;">
                     <sc-if value="{{ seg.isConc }}" hint-placeholder-val="{{ false }}">
-                      <svg title="Concurrent" width="11" height="9" viewBox="0 0 11 9" fill="none" stroke="var(--water-blue)" stroke-width="2" stroke-linecap="round" style="flex-shrink:0;"><title>Concurrent: runs alongside the plan</title><path d="M1 2h7M3 7h7"></path></svg>
+                      <svg title="Overlapping" width="11" height="9" viewBox="0 0 11 9" fill="none" stroke="var(--water-blue)" stroke-width="2" stroke-linecap="round" style="flex-shrink:0;"><title>Overlapping: runs alongside the plan</title><path d="M1 2h7M3 7h7"></path></svg>
                     </sc-if>
                     <span style="font-size:12px;font-weight:600;color:{{ seg.labelColor }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ seg.label }}</span>
                   </div>
@@ -1507,7 +1540,10 @@
               <button onClick="{{ onSkipWeekendsYes }}" style="height:32px;padding:0 16px;border:none;background:{{ onSkipWeekendsYesBg }};color:{{ onSkipWeekendsYesColor }};font-size:13px;font-weight:600;font-family:var(--font-body);cursor:pointer;">Yes</button>
             </div>
           </div>
-          <span style="font-size:15px;font-weight:700;color:var(--text-primary);">Holidays</span><sc-if value="{{ teamHolidayNote }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:var(--text-secondary);">{{ teamHolidayNote }}</span></sc-if>
+          <button type="button" onClick="{{ onToggleHolSection }}" aria-expanded="{{ holSectionOpen }}" data-lp-notip="1" style="display:flex;align-items:center;gap:8px;width:100%;background:none;border:none;padding:0;font-family:var(--font-body);cursor:pointer;text-align:left;color:var(--text-primary);"><sc-if value="{{ holSectionClosed }}" hint-placeholder-val="{{ true }}"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M4.5 2.5 8 6l-3.5 3.5"></path></svg></sc-if><sc-if value="{{ holSectionOpen }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M2.5 4.5 6 8l3.5-3.5"></path></svg></sc-if><span style="font-size:15px;font-weight:700;">Holidays</span><span style="font-size:12px;color:var(--text-secondary);">{{ holSectionSummary }}</span></button>
+          <sc-if value="{{ holSectionOpen }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-direction:column;gap:10px;">
+          <sc-if value="{{ teamHolidayNote }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:var(--text-secondary);">{{ teamHolidayNote }}</span></sc-if>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;">
             <label style="display:flex;flex-direction:column;gap:4px;"><span style="font-size:12px;color:var(--text-secondary);">Holiday start</span><input type="date" value="{{ holidayDraftDate }}" onChange="{{ onHolidayDraftDateChange }}" style="box-sizing:border-box;font-family:var(--font-body);font-size:13px;padding:8px 10px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);background:#fff;outline:none;"></label>
             <label style="display:flex;flex-direction:column;gap:4px;"><span style="font-size:12px;color:var(--text-secondary);">End (optional)</span><input type="date" value="{{ holidayDraftEnd }}" min="{{ holidayDraftDate }}" onChange="{{ onHolidayDraftEndChange }}" style="box-sizing:border-box;font-family:var(--font-body);font-size:13px;padding:8px 10px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);background:#fff;outline:none;"></label>
@@ -1526,7 +1562,7 @@
             <div style="display:flex;flex-direction:column;gap:6px;">
               <sc-for list="{{ calcHolidayRows }}" as="hd" hint-placeholder-count="2">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 12px;background:#FFF3D6;border:1px solid {{ hd.rowBorder }};border-radius:var(--radius-sm);font-size:13px;color:#8A5300;">
-                  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;min-width:0;"><strong style="font-weight:700;">{{ hd.name }}</strong><span>{{ hd.label }}</span></div>
+                  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;min-width:0;"><strong style="font-weight:700;">{{ hd.name }}</strong><span>{{ hd.label }}</span><sc-if value="{{ hd.isCompany }}" hint-placeholder-val="{{ false }}"><span title="Set for every project by a product manager or admin on the Team page. Removing it here only affects this timeline." style="font-size:11px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#8A5300;background:#FFFFFF;border:1px solid #F2D08A;border-radius:999px;padding:1px 8px;white-space:nowrap;">Company holiday</span></sc-if></div>
                   <div style="display:flex;gap:14px;">
                     <button onClick="{{ hd.onEdit }}" style="background:none;border:none;padding:0;font-size:13px;font-weight:600;font-family:var(--font-body);color:var(--text-link);cursor:pointer;">Edit</button>
                     <button type="button" onClick="{{ hd.onRemove }}" title="Delete holiday" aria-label="Delete holiday" style="width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:none;border:none;border-radius:var(--radius-sm);padding:0;color:var(--status-danger);cursor:pointer;" style-hover="background:#fdecea;"><svg class="lp-trash" width="16" height="17" viewBox="0 0 400 420" fill="currentColor" aria-hidden="true"><path d="M92 156h216l-16 214a24 24 0 0 1-24 22H132a24 24 0 0 1-24-22z"></path><g class="lp-trash-lid"><path d="M166 62h68a14 14 0 0 1 14 14v14h60a14 14 0 0 1 14 14v12a14 14 0 0 1-14 14H92a14 14 0 0 1-14-14v-12a14 14 0 0 1 14-14h60V76a14 14 0 0 1 14-14z"></path></g></svg></button>
@@ -1534,6 +1570,8 @@
                 </div>
               </sc-for>
             </div>
+          </sc-if>
+          </div>
           </sc-if>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px;align-items:start;">
@@ -1613,7 +1651,7 @@
                   </div>
                   <div style="display:flex;gap:20px;row-gap:8px;flex-wrap:wrap;">
                     <sc-if value="{{ row.showConc }}" hint-placeholder-val="{{ true }}">
-                      <label title="Runs alongside the plan. The stage after this one does not wait for it to end." style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-primary);cursor:pointer;"><input type="radio" checked="{{ row.isConc }}" onClick="{{ row.onToggleConc }}" onChange="{{ row.noop }}" style="margin:0;accent-color:var(--water-blue);cursor:pointer;"><span>Overlapping stage</span></label>
+                      <label title="Runs alongside the plan. Its start and end can overlap other stages, and the stage after it does not wait for it to end." style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-primary);cursor:pointer;"><input type="radio" checked="{{ row.isConc }}" onClick="{{ row.onToggleConc }}" onChange="{{ row.noop }}" style="margin:0;accent-color:var(--water-blue);cursor:pointer;"><span>Overlapping stage</span></label>
                     </sc-if>
                     <label title="Count holidays as normal days for this stage, so they do not push its dates out." style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-primary);cursor:pointer;"><input type="radio" checked="{{ row.noHol }}" onClick="{{ row.onToggleNoHol }}" onChange="{{ row.noop }}" style="margin:0;accent-color:var(--water-blue);cursor:pointer;"><span>Ignore holidays</span></label>
                   </div>
@@ -2482,6 +2520,8 @@ function subRowsFor(subs, key, start, cal) {
 function fmtDate(d) { return d ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '-'; }
 function fmtISO(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function addDays(d, n) { const r = new Date(d); r.setDate(r.getDate() + n); return r; }
+// The launch date is the latest end of any stage: an overlapping stage can run past the last one in the list.
+const lastEnd = (list) => list.reduce((m, s) => (s.end > m ? s.end : m), list[0].end);
 function diffDays(a, b) { return Math.round((a - b) / 86400000); }
 function durLabel(amount, unit) { if (Number(amount) === 0) return '1 day'; return amount + ' ' + (Number(amount) === 1 ? String(unit || '').replace(/s$/, '') : unit); }
 function localISO(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -2652,7 +2692,7 @@ function buildTimelineTicks(rangeStart, rangeEnd, totalDays) {
 }
 function buildGantt(stagesComputed, stageComplete) {
   const rangeStart = stagesComputed[0].start;
-  const rangeEnd = stagesComputed[stagesComputed.length - 1].end;
+  const rangeEnd = lastEnd(stagesComputed);
   const totalDays = Math.max(1, diffDays(rangeEnd, rangeStart));
   const rows = stagesComputed.map(s => {
     const offsetDays = diffDays(s.start, rangeStart);
@@ -3024,7 +3064,7 @@ class Component extends DCLogic {
     const snapshot = {};
     PERSISTED_KEYS.forEach(k => { snapshot[k] = st[k] === undefined ? null : st[k]; });
     const stages = this.computeStages();
-    const launchDate = fmtISO(stages[stages.length - 1].end);
+    const launchDate = fmtISO(lastEnd(stages));
     const schedule = stages.map(s => ({ key: s.key, start: fmtISO(s.start), end: fmtISO(s.end), done: this.isStageDone(s.key) }));
     const entry = { id, name: st.productName || 'New Product', targetLaunch: st.targetLaunch || '', launchDate, schedule, updatedAt: new Date().toISOString(), archived: !!st.archived, state: snapshot };
     if (st.parentId) { entry.parentId = st.parentId; entry.influencesLaunch = st.influencesLaunch !== false; }
@@ -4081,7 +4121,7 @@ class Component extends DCLogic {
     });
     const launch = a.stages.length ? a.stages.reduce((m, s) => s.end > m ? s.end : m, a.stages[0].end) : '';
     const stages = this.computeStages();
-    if (false) rows.push(['Launch', 'Launch', launch, launch, '', fmtISO(stages[stages.length - 1].end), fmtISO(stages[stages.length - 1].end)]);
+    if (false) rows.push(['Launch', 'Launch', launch, launch, '', fmtISO(lastEnd(stages)), fmtISO(lastEnd(stages))]);
     const csv = rows.map(r => r.map(csvField).join(',')).join('\n');
     const slug = (t) => (t || '').trim().replace(/[^\w\- ]+/g, '').replace(/\s+/g, '-').toLowerCase();
     this.downloadCsv(slug(this.state.productName || 'New Product') + '-' + (slug(a.name) || 'alternative') + '.csv', csv);
@@ -4090,7 +4130,7 @@ class Component extends DCLogic {
     const stages = this.computeStages();
     const productName = this.state.productName || 'New Product';
     const ownerName = TEAM[this.state.ownerOverride || 'leif'].name;
-    const launchDate = stages[stages.length - 1].end;
+    const launchDate = lastEnd(stages);
     const startDate = stages[0].start;
     // Every timeline CSV also carries what actually happened: when each stage was started and completed, and its notes.
     const rows = [['Name', 'Type', 'Start', 'Est. Launch', 'Speaker', 'Status', 'Actual Start', 'Actual End', 'Notes']];
@@ -4183,7 +4223,7 @@ class Component extends DCLogic {
     const productName = st.productName || 'New Product';
     const ownerKey = st.ownerOverride || 'leif';
     const stages = this.computeStages();
-    const launchDate = stages[stages.length - 1].end;
+    const launchDate = lastEnd(stages);
     const startDate = stages[0].start;
     const ownerName = TEAM[ownerKey].name;
 
@@ -4224,7 +4264,7 @@ class Component extends DCLogic {
     const productName = st.productName || 'New Product';
     const ownerKey = st.ownerOverride || 'leif';
     const stages = this.computeStages();
-    const launchDate = stages[stages.length - 1].end;
+    const launchDate = lastEnd(stages);
     const startDate = stages[0].start;
     const ownerName = TEAM[ownerKey].name;
     const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -4866,10 +4906,10 @@ class Component extends DCLogic {
 
     const stagesComputed = this.computeStages();
     // What Slack posts from this page say by default: the product and its launch date.
-    window.LP_SLACK_CONTEXT = { product: (st.productName || '').trim(), launch: stagesComputed.length ? fmtDate(stagesComputed[stagesComputed.length - 1].end) : '' };
+    window.LP_SLACK_CONTEXT = { product: (st.productName || '').trim(), launch: stagesComputed.length ? fmtDate(lastEnd(stagesComputed)) : '' };
     const plannedStages = this.computeStages(false);
     const mainCal = this.mainCal(), calcCal = this.calcCal();
-    const launchDate = stagesComputed[stagesComputed.length - 1].end;
+    const launchDate = lastEnd(stagesComputed);
     const shipDate = (stagesComputed.find(s => s.key === 'shipping') || stagesComputed[stagesComputed.length - 1]).start;
     const findStageStart = (key) => { const s = stagesComputed.find(x => x.key === key); return s ? fmtDate(s.start) : '-'; };
 
@@ -5071,7 +5111,7 @@ class Component extends DCLogic {
           trackColor: done ? 'var(--water-blue)' : 'var(--neutral-300)',
           outline: !done && fill > 0 ? 'inset 0 0 0 2px ' + (late ? 'var(--status-danger)' : 'var(--water-blue)') : 'none',
           dateLabel: fmtDate(s.start),
-          title: s.label + ' · ' + fmtDate(s.start) + ' – ' + fmtDate(s.end) + ' · ' + status + (s.concurrent ? ' · Concurrent' : ''),
+          title: s.label + ' · ' + fmtDate(s.start) + ' – ' + fmtDate(s.end) + ' · ' + status + (s.concurrent ? ' · Overlapping' : ''),
           labelColor: done ? 'var(--text-secondary)' : late ? 'var(--status-danger)' : 'var(--text-primary)',
         };
       });
@@ -5215,7 +5255,7 @@ class Component extends DCLogic {
     const progressStartedCount = stageOnlyRows.filter(r => r.started).length;
     const progressEndedCount = stageOnlyRows.filter(r => r.ended).length;
     const progressTotalCount = stageOnlyRows.length;
-    const progressTotalDays = stagesComputed.length ? diffDays(stagesComputed[stagesComputed.length - 1].end, stagesComputed[0].start) : 0;
+    const progressTotalDays = stagesComputed.length ? diffDays(lastEnd(stagesComputed), stagesComputed[0].start) : 0;
     const progressTotalDurationLabel = progressTotalDays + ' day' + (progressTotalDays === 1 ? '' : 's') + ' total';
     const progressLogRows = progressRows.map(r => ({
       key: r.key, label: r.isSub ? '↳ ' + r.label : r.label, projectedLabel: r.projectedLabel,
@@ -5513,8 +5553,9 @@ class Component extends DCLogic {
         onSkipWeekendsYesBg: on ? 'var(--water-blue)' : 'transparent', onSkipWeekendsYesColor: on ? '#fff' : 'var(--text-primary)',
         onSkipWeekendsNoBg: on ? 'transparent' : 'var(--water-blue)', onSkipWeekendsNoColor: on ? 'var(--text-primary)' : '#fff',
       }; })(),
-      calcHolidayRows: (st.calcHolidays || st.holidays || []).map(x => { const id = x.date + (x.end ? '_' + x.end : ''); const days = x.end && x.end > x.date ? diffDays(new Date(x.end + 'T00:00:00'), new Date(x.date + 'T00:00:00')) + 1 : 1; return { key: id, label: holidayRangeLabel(x, { month: 'short', day: 'numeric', year: 'numeric' }) + (days > 1 ? ' · ' + days + ' days' : ''), name: x.name || 'Holiday', onRemove: () => this.onRemoveHoliday(id), onEdit: () => this.onEditHoliday(x), rowBorder: st.holidayEditId === id ? 'var(--water-blue)' : '#F2D08A' }; }),
+      calcHolidayRows: (st.calcHolidays || st.holidays || []).map(x => { const id = x.date + (x.end ? '_' + x.end : ''); const days = x.end && x.end > x.date ? diffDays(new Date(x.end + 'T00:00:00'), new Date(x.date + 'T00:00:00')) + 1 : 1; return { key: id, label: holidayRangeLabel(x, { month: 'short', day: 'numeric', year: 'numeric' }) + (days > 1 ? ' · ' + days + ' days' : ''), name: x.name || 'Holiday', isCompany: teamHolidayKeys().includes(holKey(x)), onRemove: () => this.onRemoveHoliday(id), onEdit: () => this.onEditHoliday(x), rowBorder: st.holidayEditId === id ? 'var(--water-blue)' : '#F2D08A' }; }),
       holidayEditing: !!st.holidayEditId, holidayNotEditing: !st.holidayEditId, onCancelEditHoliday: this.onCancelEditHoliday,
+holSectionOpen: !!st.holSectionOpen, holSectionClosed: !st.holSectionOpen, onToggleHolSection: () => this.setState(s2 => ({ holSectionOpen: !s2.holSectionOpen })), holSectionSummary: (() => { const l = (st.calcHolidays || st.holidays || []), c = l.filter(x => teamHolidayKeys().includes(x.date + '_' + (x.end && x.end > x.date ? x.end : ''))).length; return !l.length ? 'None added' : l.length + (l.length === 1 ? ' holiday' : ' holidays') + (c ? ', ' + (c === l.length ? (c === 1 ? 'from' : 'all from') : c + ' from') + ' the company list' : ''); })(),
       hasCalcHolidays: (st.calcHolidays || st.holidays || []).length > 0,
       holidayDraftDate: st.holidayDraftDate || '', holidayDraftEnd: st.holidayDraftEnd || '', holidayDraftName: st.holidayDraftName || '',
       onHolidayDraftEndChange: (e) => this.setState({ holidayDraftEnd: e.target.value }),
@@ -5532,7 +5573,7 @@ class Component extends DCLogic {
       progSourceOptions: [{ value: 'projected', label: 'Projected Timeline' }, ...(st.altTimelines || []).map(a => ({ value: a.id, label: a.name }))],
       onProgSourceChange: (e) => this.setState({ progressSource: e.target.value === 'projected' ? null : e.target.value }),
       ...(progCompare ? { tlBarStart: cmp.start, tlBarEnd: cmp.end, tlBarSummary: 'Projected: ' + tlBar.summary + ' · ' + progAlt.name + ': ' + progBar.summary } : {}),
-      progIsAlt: !!progAlt, progCompare, progSingle: !progCompare,
+      progIsAlt: !!progAlt, progCompare, progSingle: !progCompare, progLaned: !progCompare && (progBar.lanes || []).length > 1, progFlat: !progCompare && (progBar.lanes || []).length <= 1,
       progCompareLabel: progCompare ? 'Comparing' : 'Compare',
       progCompareBg: progCompare ? 'var(--text-primary)' : 'var(--surface-page)', progCompareColor: progCompare ? 'var(--surface-page)' : 'var(--text-primary)',
       onToggleProgCompare: () => this.setState(x => ({ progCompare: !x.progCompare })),
@@ -5871,7 +5912,7 @@ class Component extends DCLogic {
               const hadC = !!c[s.key]; delete c[s.key]; delete h[s.key]; delete o[s.key];
               return { calcNoHolidays: h, calcRulesOpen: o, ...(hadC ? { calcConcurrent: c } : {}) }; }) }; })(),
           onToggleNoHol: () => this.setState(x => { const o = { ...(x.calcNoHolidays || {}) }; if (o[s.key]) delete o[s.key]; else o[s.key] = true; return { calcNoHolidays: o }; }),
-          showConc: idx < chain.length - 1, isConc: !!s.concurrent, isManual: !!(st.calcStartOverrides || {})[s.key] || !!(st.calcBackward || {})[s.key] || !!(st.calcNoDuration || {})[s.key], isBack: !!(st.calcBackward || {})[s.key], noop: () => {},
+          showConc: true, isConc: !!s.concurrent, isManual: !!(st.calcStartOverrides || {})[s.key] || !!(st.calcBackward || {})[s.key] || !!(st.calcNoDuration || {})[s.key], isBack: !!(st.calcBackward || {})[s.key], noop: () => {},
           isSingle: fmtISO(s.start) === fmtISO(s.end), showLength: true,
           // Duration is optional. Without it the stage is simply the Start and End that were picked: both are kept exactly.
           hasDuration: !(st.calcNoDuration || {})[s.key], noDuration: !!(st.calcNoDuration || {})[s.key],

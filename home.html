@@ -345,6 +345,8 @@ const TEAM = {
   aiyoko: { name: 'Aiyoko', role: 'Marketing Manager' },
 };
 function lpHomeIsMyWork() { try { return localStorage.getItem('lp-home') === 'mywork'; } catch (e) { return false; } }
+// The launch date is the latest end of any stage: an overlapping stage can run past the last one in the list.
+const lastEnd = (list) => list.reduce((m, s) => (s.end > m ? s.end : m), list[0].end);
 function diffDays(a, b) { return Math.round((a - b) / 86400000); }
 function dateLabel(d) { return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); }
 function shortLabel(d) { return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
@@ -618,7 +620,7 @@ class Component extends DCLogic {
 
       if (me && po === me) {
         const total = stages.length;
-        const launch = p.launchDate || (stages.length ? stages[stages.length - 1].end : null);
+        const launch = p.launchDate || (stages.length ? lastEnd(stages) : null);
         const launchD = launch ? (launch instanceof Date ? launch : new Date(launch + 'T00:00:00')) : null;
         const chip = launched ? ['Launched', '#e6f4ea', 'var(--status-success)'] : !total ? ['No timeline yet', 'var(--surface-sunken)', 'var(--text-secondary)']
           : !cur ? ['Ready to launch', '#e6f4ea', 'var(--status-success)'] : curLate ? ['Late by ' + plural(diffDays(today, cur.end), 'day'), '#fdecea', 'var(--status-danger)'] : ['On track', 'var(--surface-sunken)', 'var(--text-secondary)'];
