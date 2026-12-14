@@ -192,22 +192,10 @@
           </div>
           <label style="display:flex;flex-direction:column;gap:6px;"><span style="font-size:13px;font-weight:600;color:var(--text-primary);">{{ newAnchorLabel }}</span><input type="date" value="{{ newAnchorDate }}" onChange="{{ onNewAnchorDateChange }}" style="box-sizing:border-box;font-family:var(--font-body);font-size:14px;padding:8px 10px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);background:#fff;outline:none;width:100%;max-width:240px;font-size:15px;padding:10px 12px;"></label>
           <div style="padding:14px 16px;border:1px solid var(--neutral-300);border-radius:var(--radius-md);background:var(--surface-sunken);display:flex;flex-direction:column;gap:12px;">
-            <span style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">Holiday and Weekend Logic</span>
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--neutral-300);border-bottom:1px solid var(--neutral-300);">
-              <div style="display:flex;flex-direction:column;gap:2px;">
-                <span style="font-size:15px;font-weight:700;color:var(--text-primary);">Skip weekends?</span>
-                <span style="font-size:13px;color:var(--text-secondary);">Saturdays and Sundays won't count toward any stage.</span>
-              </div>
-              <div style="display:flex;border:1px solid var(--neutral-300);border-radius:var(--radius-sm);overflow:hidden;background:#fff;">
-                <button onClick="{{ onNewSkipNo }}" style="height:32px;padding:0 16px;border:none;background:{{ onNewSkipNoBg }};color:{{ onNewSkipNoColor }};font-size:13px;font-weight:600;font-family:var(--font-body);cursor:pointer;">No</button>
-                <div style="width:1px;background:var(--neutral-300);"></div>
-                <button onClick="{{ onNewSkipYes }}" style="height:32px;padding:0 16px;border:none;background:{{ onNewSkipYesBg }};color:{{ onNewSkipYesColor }};font-size:13px;font-weight:600;font-family:var(--font-body);cursor:pointer;">Yes</button>
-              </div>
-            </div>
-            <button type="button" onClick="{{ onToggleNewHol }}" aria-expanded="{{ newHolOpen }}" data-lp-notip="1" style="display:flex;align-items:center;gap:8px;width:100%;background:none;border:none;padding:0;font-family:var(--font-body);cursor:pointer;text-align:left;color:var(--text-primary);"><sc-if value="{{ newHolClosed }}" hint-placeholder-val="{{ true }}"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M4.5 2.5 8 6l-3.5 3.5"></path></svg></sc-if><sc-if value="{{ newHolOpen }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M2.5 4.5 6 8l3.5-3.5"></path></svg></sc-if><span style="font-size:15px;font-weight:700;">Holidays</span><span style="font-size:12px;color:var(--text-secondary);">{{ newHolSummary }}</span></button>
+            <button type="button" onClick="{{ onToggleNewHol }}" aria-expanded="{{ newHolOpen }}" data-lp-notip="1" style="display:flex;align-items:center;gap:8px;width:100%;background:none;border:none;padding:0;font-family:var(--font-body);cursor:pointer;text-align:left;color:var(--text-primary);"><sc-if value="{{ newHolClosed }}" hint-placeholder-val="{{ true }}"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M4.5 2.5 8 6l-3.5 3.5"></path></svg></sc-if><sc-if value="{{ newHolOpen }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M2.5 4.5 6 8l3.5-3.5"></path></svg></sc-if><span style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">Exclude Dates</span><span style="font-size:12px;color:var(--text-secondary);">{{ newExclSummary }}</span></button>
             <sc-if value="{{ newHolOpen }}" hint-placeholder-val="{{ false }}">
             <div style="display:flex;flex-direction:column;gap:10px;">
-            <sc-if value="{{ newCompanyHolNote }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:var(--text-secondary);">{{ newCompanyHolNote }}</span></sc-if>
+            <span style="font-size:15px;font-weight:700;color:var(--text-primary);">Holidays</span><sc-if value="{{ newCompanyHolNote }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:var(--text-secondary);">{{ newCompanyHolNote }}</span></sc-if>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;">
               <label style="display:flex;flex-direction:column;gap:4px;"><span style="font-size:12px;color:var(--text-secondary);">Holiday start</span><input type="date" value="{{ newHolDate }}" onChange="{{ onNewHolDateChange }}" style="box-sizing:border-box;font-family:var(--font-body);font-size:13px;padding:8px 10px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);background:#fff;outline:none;"></label>
               <label style="display:flex;flex-direction:column;gap:4px;"><span style="font-size:12px;color:var(--text-secondary);">End (optional)</span><input type="date" value="{{ newHolEnd }}" min="{{ newHolDate }}" onChange="{{ onNewHolEndChange }}" style="box-sizing:border-box;font-family:var(--font-body);font-size:13px;padding:8px 10px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);background:#fff;outline:none;"></label>
@@ -890,8 +878,8 @@ function applyActuals(s, planned) {
     if (ov && ov.start && ov.end) { start = new Date(ov.start + 'T00:00:00'); end = new Date(ov.end + 'T00:00:00'); if (!ov.fromCalc) shift = 0; }
     start = addDays(start, shift); end = addDays(end, shift);
     const pr = prog[st.key] || {};
-    if (pr.started && pr.startedDate) { const a = new Date(pr.startedDate + 'T00:00:00'); const d = diffDays(a, start); start = a; end = addDays(end, d); shift += d; }
-    if (pr.ended && pr.endedDate) { const a = new Date(pr.endedDate + 'T00:00:00'); shift += diffDays(a, end); end = a; }
+    if (pr.started && pr.startedDate && !pr.startedNoShift) { const a = new Date(pr.startedDate + 'T00:00:00'); const d = diffDays(a, start); start = a; end = addDays(end, d); shift += d; }
+    if (pr.ended && pr.endedDate && !pr.endedNoShift) { const a = new Date(pr.endedDate + 'T00:00:00'); shift += diffDays(a, end); end = a; }
     return { ...st, start, end, complete: stageDone(s, st.key) };
   });
 }
@@ -1564,6 +1552,7 @@ class Component extends DCLogic {
           })),
           onNewAddStage: this.onNewAddStage,
           newCreateDisabled: !plan.end,
+          newSkipOn: !!st.newSkipWeekends, onToggleNewSkip: () => this.setState(x => ({ newSkipWeekends: !x.newSkipWeekends })), exclNoop: () => {}, newExclSummary: (() => { const n = (st.newHolidays || []).length, parts = []; if (st.newSkipWeekends) parts.push('Weekends'); if (n) parts.push(n + (n === 1 ? ' holiday' : ' holidays')); return parts.length ? parts.join(', ') : 'Nothing excluded'; })(),
           onNewSkipNo: () => this.setState({ newSkipWeekends: false }), onNewSkipYes: () => this.setState({ newSkipWeekends: true }),
           onNewSkipNoBg: segOn(!st.newSkipWeekends).bg, onNewSkipNoColor: segOn(!st.newSkipWeekends).color,
           onNewSkipYesBg: segOn(!!st.newSkipWeekends).bg, onNewSkipYesColor: segOn(!!st.newSkipWeekends).color,

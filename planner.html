@@ -815,6 +815,7 @@
         <label style="display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--text-primary);">{{ tlActionDateLabel }}
           <input type="date" value="{{ tlActionDate }}" onChange="{{ onTlActionDate }}" style="box-sizing:border-box;height:38px;padding:0 10px;border:1px solid var(--neutral-300);border-radius:var(--radius-sm);background:var(--surface-page);font-family:var(--font-body);font-size:14px;color:var(--text-primary);outline:none;width:180px;">
         </label>
+        <sc-if value="{{ tlActionOpen }}" hint-placeholder-val="{{ true }}"><label title="Move the stages after this one to match the date." style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-primary);cursor:pointer;align-self:flex-start;margin-top:-6px;"><input type="radio" checked="{{ tlActionShift }}" onClick="{{ onTlActionNoShift }}" onChange="{{ tlActionNoop }}" style="margin:0;accent-color:var(--water-blue);cursor:pointer;"><span>Shift the timeline</span></label></sc-if>
         <label style="display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--text-primary);">Note (optional)
           <input type="text" value="{{ tlActionNote }}" onChange="{{ onTlActionNote }}" placeholder="e.g. Approved after second sample" style="box-sizing:border-box;height:38px;padding:0 10px;border:1px solid var(--neutral-300);border-radius:var(--radius-sm);background:var(--surface-page);font-family:var(--font-body);font-size:14px;color:var(--text-primary);outline:none;width:100%;">
         </label>
@@ -1261,7 +1262,7 @@
           <div style="position:relative;padding-top:14px;">
             <div style="position:relative;height:14px;">
               <sc-for list="{{ tlBarBase }}" as="seg" hint-placeholder-count="3">
-                <div title="{{ seg.title }}" style="position:absolute;top:0;height:100%;left:{{ seg.left }};width:calc({{ seg.width }} - 3px);min-width:6px;"><div style="height:100%;box-sizing:border-box;background:{{ seg.trackColor }};box-shadow:{{ seg.outline }};border-radius:3px;overflow:hidden;position:relative;">
+                <div title="{{ seg.title }}" style="position:absolute;top:0;height:100%;left:{{ seg.xl }};width:calc({{ seg.xw }} - 3px);min-width:6px;"><div style="height:100%;box-sizing:border-box;background:{{ seg.trackColor }};box-shadow:{{ seg.outline }};border-radius:3px;overflow:hidden;position:relative;">
                     <div style="height:100%;width:{{ seg.fillWidth }};background:{{ seg.fillColor }};"></div>
                     <sc-for list="{{ seg.holidays }}" as="hb" hint-placeholder-count="0">
                       <div title="{{ hb.title }}" style="position:absolute;top:0;bottom:0;left:{{ hb.left }};width:{{ hb.width }};min-width:3px;background:repeating-linear-gradient(135deg, rgba(70,80,92,0.75) 0 3px, rgba(70,80,92,0.35) 3px 6px);"></div>
@@ -1270,14 +1271,14 @@
               </sc-for>
               <sc-for list="{{ tlBarOver }}" as="seg" hint-placeholder-count="1">
                 <sc-if value="{{ seg.overBox }}" hint-placeholder-val="{{ true }}">
-                  <div title="{{ seg.title }}" style="position:absolute;top:0;height:100%;box-sizing:border-box;left:{{ seg.left }};width:{{ seg.width }};min-width:6px;border:1.5px dashed {{ seg.overColor }};border-radius:3px;"></div>
+                  <div title="{{ seg.title }}" style="position:absolute;top:0;height:100%;box-sizing:border-box;left:{{ seg.xl }};width:{{ seg.xw }};min-width:6px;border:1.5px dashed {{ seg.overColor }};border-radius:3px;"></div>
                 </sc-if>
                 <sc-if value="{{ seg.overLine }}" hint-placeholder-val="{{ false }}">
-                  <div title="{{ seg.title }}" style="position:absolute;top:{{ seg.lineTop }};height:6px;margin-top:-3px;left:{{ seg.left }};width:{{ seg.width }};min-width:6px;display:flex;align-items:center;"><div style="width:100%;border-top:1.5px dashed {{ seg.overColor }};"></div></div>
+                  <div title="{{ seg.title }}" style="position:absolute;top:{{ seg.lineTop }};height:6px;margin-top:-3px;left:{{ seg.xl }};width:{{ seg.xw }};min-width:6px;display:flex;align-items:center;"><div style="width:100%;border-top:1.5px dashed {{ seg.overColor }};"></div></div>
                 </sc-if>
               </sc-for>
               <sc-if value="{{ tlBarShowToday }}" hint-placeholder-val="{{ false }}">
-                <div style="position:absolute;top:-14px;bottom:0;left:{{ tlBarTodayLeft }};width:0;display:flex;flex-direction:column;align-items:center;pointer-events:none;z-index:1;">
+                <div style="position:absolute;top:-14px;bottom:0;left:{{ tlBarTodayX }};width:0;display:flex;flex-direction:column;align-items:center;pointer-events:none;z-index:1;">
                   <span style="font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-primary);line-height:12px;white-space:nowrap;">Today</span>
                   <div style="flex:1;width:2px;background:var(--text-primary);border-radius:1px;"></div>
                 </div>
@@ -1285,7 +1286,7 @@
             </div>
             <div data-tl-labels="1" style="position:relative;height:34px;margin-top:8px;">
               <sc-for list="{{ tlBarLabels }}" as="seg" hint-placeholder-count="4">
-                <div data-tl-label="1" title="{{ seg.title }}" style="position:absolute;top:0;left:{{ seg.left }};display:flex;flex-direction:column;gap:2px;white-space:nowrap;">
+                <div data-tl-label="1" title="{{ seg.title }}" style="position:absolute;top:0;left:{{ seg.xl }};display:flex;flex-direction:column;gap:2px;white-space:nowrap;">
                   <div style="display:flex;align-items:center;gap:6px;">
                     <span style="font-size:12px;font-weight:600;color:{{ seg.labelColor }};">{{ seg.label }}</span>
                     <sc-if value="{{ seg.over }}" hint-placeholder-val="{{ false }}"><svg width="20" height="12" viewBox="0 0 20 12" fill="none" stroke="var(--text-secondary)" stroke-width="1.2" stroke-linecap="round" aria-hidden="true" style="flex-shrink:0;"><title>Overlapping: runs alongside the plan</title><circle cx="2.5" cy="3" r="1.7"></circle><circle cx="10" cy="3" r="1.7"></circle><circle cx="17.5" cy="3" r="1.7"></circle><circle cx="10" cy="9.2" r="1.7"></circle><circle cx="17.5" cy="9.2" r="1.7"></circle><path d="M4.2 3h4.1M11.7 3h4.1M11.7 9.2h4.1M10 4.7v2.8"></path></svg></sc-if>
@@ -1530,26 +1531,12 @@
             <label style="display:flex;flex-direction:column;gap:6px;"><span style="font-size:13px;font-weight:600;color:var(--text-primary);">Timeline Description</span><textarea value="{{ altEditNotes }}" onChange="{{ onAltEditNotesChange }}" placeholder="What's different about this scenario, and when would you use it?" style="width:100%;box-sizing:border-box;font-family:var(--font-body);font-size:14px;padding:10px 12px;border-radius:var(--radius-md);border:1px solid var(--neutral-300);background:#fff;color:var(--text-primary);outline:none;min-height:72px;resize:vertical;line-height:1.5;" style-focus="border-color:var(--water-blue);box-shadow:var(--focus-ring);"></textarea></label>
           </div>
         </sc-if>
-        <div style="font-size:13px;color:var(--text-secondary);margin:14px 0 12px;">Change any stage's start date or duration, and later stages shift to follow.</div>
+        <div style="height:14px;"></div>
         <div style="margin-bottom:16px;padding:14px 16px;border:1px solid var(--neutral-300);border-radius:var(--radius-md);background:var(--surface-sunken);display:flex;flex-direction:column;gap:12px;">
-          <div style="display:flex;flex-direction:column;gap:2px;">
-            <span style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">Holiday and Weekend Logic</span>
-          </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--neutral-300);border-bottom:1px solid var(--neutral-300);">
-            <div style="display:flex;flex-direction:column;gap:2px;">
-              <span style="font-size:15px;font-weight:700;color:var(--text-primary);">Skip Weekends?</span>
-              <span style="font-size:13px;color:var(--text-secondary);">Saturdays and Sundays won't count toward any stage.</span>
-            </div>
-            <div style="display:flex;border:1px solid var(--neutral-300);border-radius:var(--radius-sm);overflow:hidden;background:#fff;">
-              <button onClick="{{ onSkipWeekendsNo }}" style="height:32px;padding:0 16px;border:none;background:{{ onSkipWeekendsNoBg }};color:{{ onSkipWeekendsNoColor }};font-size:13px;font-weight:600;font-family:var(--font-body);cursor:pointer;">No</button>
-              <div style="width:1px;background:var(--neutral-300);"></div>
-              <button onClick="{{ onSkipWeekendsYes }}" style="height:32px;padding:0 16px;border:none;background:{{ onSkipWeekendsYesBg }};color:{{ onSkipWeekendsYesColor }};font-size:13px;font-weight:600;font-family:var(--font-body);cursor:pointer;">Yes</button>
-            </div>
-          </div>
-          <button type="button" onClick="{{ onToggleHolSection }}" aria-expanded="{{ holSectionOpen }}" data-lp-notip="1" style="display:flex;align-items:center;gap:8px;width:100%;background:none;border:none;padding:0;font-family:var(--font-body);cursor:pointer;text-align:left;color:var(--text-primary);"><sc-if value="{{ holSectionClosed }}" hint-placeholder-val="{{ true }}"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M4.5 2.5 8 6l-3.5 3.5"></path></svg></sc-if><sc-if value="{{ holSectionOpen }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M2.5 4.5 6 8l3.5-3.5"></path></svg></sc-if><span style="font-size:15px;font-weight:700;">Holidays</span><span style="font-size:12px;color:var(--text-secondary);">{{ holSectionSummary }}</span></button>
+          <button type="button" onClick="{{ onToggleHolSection }}" aria-expanded="{{ holSectionOpen }}" data-lp-notip="1" style="display:flex;align-items:center;gap:8px;width:100%;background:none;border:none;padding:0;font-family:var(--font-body);cursor:pointer;text-align:left;color:var(--text-primary);"><sc-if value="{{ holSectionClosed }}" hint-placeholder-val="{{ true }}"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M4.5 2.5 8 6l-3.5 3.5"></path></svg></sc-if><sc-if value="{{ holSectionOpen }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M2.5 4.5 6 8l3.5-3.5"></path></svg></sc-if><span style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">Exclude Dates</span><span style="font-size:12px;color:var(--text-secondary);">{{ exclSummary }}</span></button>
           <sc-if value="{{ holSectionOpen }}" hint-placeholder-val="{{ false }}">
           <div style="display:flex;flex-direction:column;gap:10px;">
-          <sc-if value="{{ teamHolidayNote }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:var(--text-secondary);">{{ teamHolidayNote }}</span></sc-if>
+          <span style="font-size:15px;font-weight:700;color:var(--text-primary);">Holidays</span><sc-if value="{{ teamHolidayNote }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:var(--text-secondary);">{{ teamHolidayNote }}</span></sc-if>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;">
             <label style="display:flex;flex-direction:column;gap:4px;"><span style="font-size:12px;color:var(--text-secondary);">Holiday start</span><input type="date" value="{{ holidayDraftDate }}" onChange="{{ onHolidayDraftDateChange }}" style="box-sizing:border-box;font-family:var(--font-body);font-size:13px;padding:8px 10px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);background:#fff;outline:none;"></label>
             <label style="display:flex;flex-direction:column;gap:4px;"><span style="font-size:12px;color:var(--text-secondary);">End (optional)</span><input type="date" value="{{ holidayDraftEnd }}" min="{{ holidayDraftDate }}" onChange="{{ onHolidayDraftEndChange }}" style="box-sizing:border-box;font-family:var(--font-body);font-size:13px;padding:8px 10px;border-radius:var(--radius-sm);border:1px solid var(--neutral-300);color:var(--text-primary);background:#fff;outline:none;"></label>
@@ -3394,12 +3381,13 @@ class Component extends DCLogic {
       const keep = (out) => { if (s.concurrent) shift = shiftIn; return out; }; // a concurrent stage running late does not push the stages after it
       let start = addDays(s.start, shift), end = addDays(s.end, shift);
       let actualStart = false, actualEnd = false;
-      if (pr.started && pr.startedDate) {
+      // "Do not shift dates": the actual start is only recorded; the plan stays where it is.
+      if (pr.started && pr.startedDate && !pr.startedNoShift) {
         const a = new Date(pr.startedDate + 'T00:00:00');
         const d = diffDays(a, start);
         start = a; end = addDays(end, d); shift += d; actualStart = true;
       }
-      if (pr.ended && pr.endedDate) {
+      if (pr.ended && pr.endedDate && !pr.endedNoShift) {
         const a = new Date(pr.endedDate + 'T00:00:00');
         shift += diffDays(a, end); end = a; actualEnd = true;
       }
@@ -3565,7 +3553,7 @@ class Component extends DCLogic {
   };
   // Timeline tab: starting or completing a stage goes through a short confirmation (date + optional note)
   // and is saved straight away, the same data the Stage Notes tab edits.
-  onTlAction = (key, kind, label) => { const pr = this.state.stageProgress[key] || {}; this.setState({ tlAction: { key, kind, label, date: (kind === 'edit' && pr.endedDate) || (kind === 'editstart' && pr.startedDate) || fmtISO(new Date()), note: '', error: '' } }); };
+  onTlAction = (key, kind, label) => { const pr = this.state.stageProgress[key] || {}; this.setState({ tlAction: { key, kind, label, date: (kind === 'edit' && pr.endedDate) || (kind === 'editstart' && pr.startedDate) || fmtISO(new Date()), note: '', error: '', noShift: !((kind === 'editstart' && pr.started && !pr.startedNoShift) || (kind === 'edit' && pr.ended && !pr.endedNoShift)) } }); };
   onTlActionCancel = () => this.setState({ tlAction: null });
   onTlActionConfirm = () => {
     const a = this.state.tlAction;
@@ -3574,8 +3562,8 @@ class Component extends DCLogic {
     this.setState(st => {
       const cur = st.stageProgress[a.key] || {};
       const next = a.kind === 'start' || a.kind === 'editstart'
-        ? { ...cur, started: true, startedUnsure: false, startedDate: a.date }
-        : { ...cur, ended: true, endedUnsure: false, endedDate: a.date, started: true, startedDate: cur.started && cur.startedDate ? cur.startedDate : (cur.startedUnsure ? cur.startedDate : a.date) };
+        ? { ...cur, started: true, startedUnsure: false, startedDate: a.date, startedNoShift: !!a.noShift }
+        : { ...cur, ended: true, endedUnsure: false, endedDate: a.date, endedNoShift: !!a.noShift, started: true, startedDate: cur.started && cur.startedDate ? cur.startedDate : (cur.startedUnsure ? cur.startedDate : a.date) };
       if (a.note.trim()) next.notes = [...(cur.notes || []), { text: a.note.trim(), date: a.date }];
       return { tlAction: null, stageProgress: { ...st.stageProgress, [a.key]: next } };
     }, () => this.persistProject());
@@ -5008,14 +4996,15 @@ class Component extends DCLogic {
             const pr = st.stageProgress[s.key] || {}, done = this.isStageDone(s.key);
             const d = (iso) => iso ? new Date(iso + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
             const firstOpen = stagesComputed.find(x => !this.isStageDone(x.key));
-            const kind = done ? 'edit' : pr.started ? 'complete' : (firstOpen && firstOpen.key === s.key) ? 'start' : '';
+            // Any stage can be started at any time: work sometimes begins well ahead of the plan.
+            const kind = done ? 'edit' : pr.started ? 'complete' : 'start', upNext = !!firstOpen && firstOpen.key === s.key;
             const notes = (pr.notes || []).slice().reverse(), open = !!(st.tlNotesOpen || {})[s.key];
             return {
-              statusLabel: done ? '✓ Done' + (pr.endedDate ? ' ' + d(pr.endedDate) : '') : pr.started ? 'In progress' : kind === 'start' ? 'Up next' : 'Not started',
+              statusLabel: done ? '✓ Done' + (pr.endedDate ? ' ' + d(pr.endedDate) : '') : pr.started ? 'In progress' : upNext ? 'Up next' : 'Not started',
               statusSub: pr.started && pr.startedDate ? (done ? 'started ' : 'since ') + d(pr.startedDate) : '',
               onEditStart: () => this.onTlAction(s.key, 'editstart', s.label),
               statusColor: done ? 'var(--status-success)' : pr.started ? 'var(--text-primary)' : 'var(--text-secondary)',
-              hasAction: !!kind, actionLabel: kind === 'edit' ? 'Edit date' : kind === 'complete' ? 'Complete' : 'Start',
+              hasAction: !!kind, actionLabel: kind === 'edit' ? 'Edit date' : kind === 'complete' ? 'End' : 'Start',
               actionBorder: kind === 'edit' ? 'var(--border-default)' : 'var(--neutral-300)', actionColor: kind === 'edit' ? 'var(--text-secondary)' : 'var(--text-primary)',
               onAction: () => this.onTlAction(s.key, kind, s.label),
               hasNotesToggle: true, notesOpen: open, notesToggleLabel: (open ? '▾ ' : '▸ ') + (notes.length ? notes.length + ' Note' + (notes.length === 1 ? '' : 's') : 'Notes'),
@@ -5155,6 +5144,14 @@ class Component extends DCLogic {
         if (clash) { let li = oLanes.findIndex(e => g.t0 >= e); if (li < 0) { li = oLanes.length; oLanes.push(0); } oLanes[li] = Math.max(g.t1, g.t0 + 1); g.lineIdx = li; }
       });
       overs.forEach(g => { if (g.overLine) g.lineTop = ((g.lineIdx + 1) / (oLanes.length + 1) * 100).toFixed(1) + '%'; });
+      // The bar shows order and relative length, not the calendar: the solid bars sit end to end, each sized by its
+      // own length, and any time between them takes up no room. Overlapping stages are placed along that same scale.
+      const bases = order.filter(g => !g.over), DAY = 86400000;
+      const bLen = (g) => Math.max(DAY, g.t1 - g.t0), bTotal = bases.reduce((n, g) => n + bLen(g), 0) || 1;
+      let bCum = 0; bases.forEach(g => { g.b0 = bCum; bCum += bLen(g); });
+      const xOf = (t) => { let x = 0; for (const g of bases) { if (t >= g.t1) x = g.b0 + bLen(g); else { if (t > g.t0) x = g.b0 + (t - g.t0) / Math.max(1, g.t1 - g.t0) * bLen(g); break; } } return x / bTotal * 100; };
+      order.forEach(g => { const a = xOf(g.t0), b = g.over ? xOf(g.t1) : (g.b0 + bLen(g)) / bTotal * 100; g.xl = 'min(' + a.toFixed(2) + '%, calc(100% - 6px))'; g.xw = Math.max(0, b - a).toFixed(2) + '%'; });
+      const todayX = xOf(now).toFixed(2) + '%';
       // Today falls between stages (nothing is under way): mark the start of the next stage still to come.
       if (now >= t0 && now <= t1 && !segs.some(g => g.hasToday)) { const nxt = segs.filter(g => !g.done && g.t0 >= now).sort((a, b) => a.t0 - b.t0)[0]; if (nxt) { nxt.hasToday = true; nxt.todayLeft = '0%'; } }
       const gSpan = Math.max(1, t1 - t0 + 86400000);
@@ -5184,7 +5181,7 @@ class Component extends DCLogic {
       const daysLeft = diffDays(new Date(t1), today);
       const todayPct = Math.max(0, Math.min(100, (now - t0) / span * 100));
       return {
-        segs, lanes, base: order.filter(g => !g.over), overs, labels: order, pct, showToday: now >= t0 && now <= t1, todayLeft: todayPct + '%', ganttRows, ganttTicks, ganttTodayLeft, ganttHolidays, barHolidays,
+        segs, lanes, base: bases, overs, labels: order, todayX, pct, showToday: now >= t0 && now <= t1, todayLeft: todayPct + '%', ganttRows, ganttTicks, ganttTodayLeft, ganttHolidays, barHolidays,
         startLabel: fmtDate(new Date(t0)), endLabel: fmtDate(new Date(t1)),
         summary: pct + '% complete · ' + (daysLeft > 0 ? lpSpan(daysLeft) + ' to launch' : daysLeft === 0 ? 'Launches today' : 'Launch date passed'),
       };
@@ -5547,9 +5544,10 @@ class Component extends DCLogic {
       overviewRows,
       settingsOpen: !!st.settingsOpen, onToggleSettings: this.onToggleSettings,
       ...(() => { const a = st.tlAction; if (!a) return { tlActionOpen: false }; const name = (a.label || 'stage').trim(); return {
-        tlActionOpen: true, tlActionTitle: a.kind === 'start' ? 'Start ' + name + '?' : a.kind === 'editstart' ? 'Change when ' + name + ' started?' : a.kind === 'edit' ? 'Change when ' + name + ' was completed?' : 'Mark ' + name + ' complete?',
-        tlActionSub: a.kind === 'start' || a.kind === 'editstart' ? 'Records the day work actually began. Later stages shift if it differs from the plan.' : 'Later stages shift if this differs from the plan. This is saved straight away.',
-        tlActionDateLabel: a.kind === 'start' || a.kind === 'editstart' ? 'Started on' : 'Completed on', tlActionDate: a.date, tlActionNote: a.note, tlActionError: a.error, tlActionCanReopen: a.kind === 'edit',
+        tlActionOpen: true, tlActionTitle: a.kind === 'start' ? 'Start ' + name + '?' : a.kind === 'editstart' ? 'Change when ' + name + ' started?' : a.kind === 'edit' ? 'Change when ' + name + ' ended?' : 'End ' + name + '?',
+        tlActionIsStart: a.kind === 'start' || a.kind === 'editstart', tlActionShift: !a.noShift, tlActionNoop: () => {}, onTlActionNoShift: () => this.setState(x => ({ tlAction: { ...x.tlAction, noShift: !x.tlAction.noShift } })),
+        tlActionSub: a.kind === 'start' || a.kind === 'editstart' ? (a.noShift ? 'Only the start date is recorded. The timeline stays as planned.' : 'The timeline will shift to match this start date.') : (a.noShift ? 'Only the end date is recorded. The timeline stays as planned.' : 'The timeline will shift to match this end date.'),
+        tlActionDateLabel: a.kind === 'start' || a.kind === 'editstart' ? 'Started on' : 'Ended on', tlActionDate: a.date, tlActionNote: a.note, tlActionError: a.error, tlActionCanReopen: a.kind === 'edit',
         onTlActionDate: (e) => { const v = e.target.value; this.setState(x => ({ tlAction: { ...x.tlAction, date: v, error: '' } })); },
         onTlActionNote: (e) => { const v = e.target.value; this.setState(x => ({ tlAction: { ...x.tlAction, note: v } })); },
         onTlActionCancel: this.onTlActionCancel, onTlActionConfirm: this.onTlActionConfirm, onTlActionReopen: this.onTlActionReopen }; })(),
@@ -5583,6 +5581,7 @@ class Component extends DCLogic {
       calcSkipWeekends: st.calcSkipWeekends == null ? !!st.skipWeekends : !!st.calcSkipWeekends,
       onCalcToggleSkipWeekends: this.onCalcToggleSkipWeekends,
       ...(() => { const on = st.calcSkipWeekends == null ? !!st.skipWeekends : !!st.calcSkipWeekends; return {
+        skipWeekendsOn: on, onToggleSkipWeekends: () => this.setState({ calcSkipWeekends: !on }), exclNoop: () => {}, exclSummary: (() => { const n = (st.calcHolidays || st.holidays || []).length, parts = []; if (on) parts.push('Weekends'); if (n) parts.push(n + (n === 1 ? ' holiday' : ' holidays')); return parts.length ? parts.join(', ') : 'Nothing excluded'; })(),
         onSkipWeekendsYes: () => this.setState({ calcSkipWeekends: true }), onSkipWeekendsNo: () => this.setState({ calcSkipWeekends: false }),
         onSkipWeekendsYesBg: on ? 'var(--water-blue)' : 'transparent', onSkipWeekendsYesColor: on ? '#fff' : 'var(--text-primary)',
         onSkipWeekendsNoBg: on ? 'transparent' : 'var(--water-blue)', onSkipWeekendsNoColor: on ? 'var(--text-primary)' : '#fff',
@@ -5602,7 +5601,7 @@ holSectionOpen: !!st.holSectionOpen, holSectionClosed: !st.holSectionOpen, onTog
       onToggleTlView: () => this.setState(x => ({ tlViewMode: (x.tlViewMode || LP_TL_DEFAULT) === 'chart' ? 'table' : 'chart' })),
       tlGanttRows: tlBar.ganttRows, tlGanttTicks: tlBar.ganttTicks, tlGanttTodayLeft: tlBar.ganttTodayLeft, tlGanttHolidays: tlBar.ganttHolidays, tlBarHolidays: progBar.barHolidays, tlHasHolidays: tlBar.ganttHolidays.length > 0,
       altGhostSegs: (tlBar.segs || []).map(g => ({ grow: g.grow, label: g.label, dateLabel: g.dateLabel })),
-      tlBarSegs: progBar.segs, tlBarBase: progBar.base || [], tlBarOver: progBar.overs || [], tlBarLabels: progBar.labels || [], tlBarLanes: progBar.lanes || [], tlBarTodayBottom: (progBar.lanes || []).length > 1 ? '0' : '34px', tlBarSummary: progBar.summary, tlBarStart: progBar.startLabel, tlBarEnd: progBar.endLabel, tlBarShowToday: progBar.showToday, tlBarTodayLeft: progBar.todayLeft, tlGanttShowToday: tlBar.showToday,
+      tlBarSegs: progBar.segs, tlBarBase: progBar.base || [], tlBarOver: progBar.overs || [], tlBarLabels: progBar.labels || [], tlBarTodayX: progBar.todayX || '0%', tlBarLanes: progBar.lanes || [], tlBarTodayBottom: (progBar.lanes || []).length > 1 ? '0' : '34px', tlBarSummary: progBar.summary, tlBarStart: progBar.startLabel, tlBarEnd: progBar.endLabel, tlBarShowToday: progBar.showToday, tlBarTodayLeft: progBar.todayLeft, tlGanttShowToday: tlBar.showToday,
       progHasAlts: (st.altTimelines || []).length > 0, progSourceValue: progAlt ? progAlt.id : 'projected',
       progSourceOptions: [{ value: 'projected', label: 'Projected Timeline' }, ...(st.altTimelines || []).map(a => ({ value: a.id, label: a.name }))],
       onProgSourceChange: (e) => this.setState({ progressSource: e.target.value === 'projected' ? null : e.target.value }),

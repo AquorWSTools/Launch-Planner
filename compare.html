@@ -294,8 +294,8 @@ function applyActuals(s, planned) {
     if (ov && ov.start && ov.end) { start = new Date(ov.start + 'T00:00:00'); end = new Date(ov.end + 'T00:00:00'); if (!ov.fromCalc) shift = 0; }
     start = addDays(start, shift); end = addDays(end, shift);
     const pr = prog[st.key] || {};
-    if (pr.started && pr.startedDate) { const a = new Date(pr.startedDate + 'T00:00:00'); const d = diffDays(a, start); start = a; end = addDays(end, d); shift += d; }
-    if (pr.ended && pr.endedDate) { const a = new Date(pr.endedDate + 'T00:00:00'); shift += diffDays(a, end); end = a; }
+    if (pr.started && pr.startedDate && !pr.startedNoShift) { const a = new Date(pr.startedDate + 'T00:00:00'); const d = diffDays(a, start); start = a; end = addDays(end, d); shift += d; }
+    if (pr.ended && pr.endedDate && !pr.endedNoShift) { const a = new Date(pr.endedDate + 'T00:00:00'); shift += diffDays(a, end); end = a; }
     return { ...st, start, end, complete: stageDone(s, st.key) };
   });
 }
